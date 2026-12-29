@@ -7,12 +7,13 @@
 - [AHA-0037](AHA-0037) (Entry)
 - [ontology-grid4d-blueprint](ontology-grid4d-blueprint) (Rule)
 - [ontology-lineage-blueprint](ontology-lineage-blueprint) (Rule)
-- [00-ahabase-ontology-index](00-ahabase-ontology-index) (Entry)
 - [implementation-grid4d-format-core-blueprint](implementation-grid4d-format-core-blueprint) (Rule)
-- [implementation-story-lifecycle-blueprint](implementation-story-lifecycle-blueprint) (Rule)
 - [AHA-0037-tests](AHA-0037-tests) (Check)
 
 ## Updated
+
+- [implementation-story-lifecycle-blueprint](implementation-story-lifecycle-blueprint) (Rule)
+- [00-ahabase-ontology-index](00-ahabase-ontology-index) (Entry)
 
 ## Created
 

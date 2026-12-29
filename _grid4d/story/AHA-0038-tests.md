@@ -54,8 +54,7 @@ tests:
 | R5_decision_shape_checked_and_suite_green | ✅ | 2026-12-29 |
 | R6_index_lists_the_three_concepts | ✅ | 2026-12-29 |
 
-Run at bf29c2f40f478ae270cd18f59d3b81d23393f96e
-
+Run at d7056f341f6d9f911e762356febfc622d442e50c
 ## Related
 
 - [AHA-0038](AHA-0038) - Parent story
