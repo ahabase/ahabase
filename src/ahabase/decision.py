@@ -27,10 +27,11 @@ names exists inside the Epic; a supersession names an earlier entry that exists.
 entry with no answer yet is an ask still open - a finding only once
 the story is completed.
 
-Stated coverage: HTML comments and fenced code blocks after the
-``### Decisions`` heading are removed before the block's end is
-sought, so a heading-like line inside them neither ends the block nor
-reads as an entry (the pattern's guidance rides a comment); the block
+Stated coverage: well-formed HTML comments and fenced code blocks
+(backtick or tilde fences) are removed from the whole document before
+the block's start and end are sought, so a heading-like line inside
+them neither starts or ends the block nor reads as an entry; an
+unclosed comment or fence is malformed input and hides what follows (the pattern's guidance rides a comment); the block
 ends at the next heading of level 1 to 3; only the first ``###
 Decisions`` block of a document is checked (the pattern places one);
 a changed path is relative and stays inside the Epic's root; a story
@@ -53,7 +54,7 @@ from pathlib import Path
 _BLOCK = re.compile(r"^### Decisions[ \t]*$", re.MULTILINE)
 _END = re.compile(r"^#{1,3} ", re.MULTILINE)
 _COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
-_FENCE = re.compile(r"^```.*?^```[ \t]*$", re.DOTALL | re.MULTILINE)
+_FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.DOTALL | re.MULTILINE)
 _ENTRY = re.compile(r"^\*\*D-(\d+)\b", re.MULTILINE)
 _FIELD = re.compile(r"^- \*\*([A-Z][a-z]+):\*\*[ \t]*(.*)$")
 _OPTION = re.compile(r"^[ \t]+- \*\*([^*]+)\*\*[ \t]*(.*)$")
@@ -74,10 +75,11 @@ class Entry:
 
 def block(text: str) -> str | None:
     """The body of the ``### Decisions`` block, comments and fences removed; None when absent."""
-    start = _BLOCK.search(text)
+    clean = _FENCE.sub("", _COMMENT.sub("", text))
+    start = _BLOCK.search(clean)
     if start is None:
         return None
-    rest = _FENCE.sub("", _COMMENT.sub("", text[start.end():]))
+    rest = clean[start.end():]
     end = _END.search(rest)
     return rest[:end.start()] if end else rest
 

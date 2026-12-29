@@ -107,11 +107,23 @@ def test_unindented_prose_ends_the_entry_fields(tmp_path: Path) -> None:
 @pytest.mark.parametrize("hidden", [
     "<!--\n## hidden heading\n-->\n",
     "```\n## Example heading inside a fence\n```\n",
+    "~~~\n## tilde fence\n~~~\n",
 ])
 def test_a_heading_inside_a_comment_or_fence_does_not_end_the_block(tmp_path: Path, hidden: str) -> None:
     """A heading-like line in a comment or fence is skipped, so later entries
     are still checked (review of AHA-0038: it ended the block, a false green)."""
     text = GOOD.replace("**D-1 - where", hidden + "\n**D-1 - where", 1).replace("Again?", "Again", 1)
+    assert _check(text, tmp_path) == ["D-2: the question does not end in '?'"]
+
+
+@pytest.mark.parametrize("decoy", [
+    "```\n### Decisions\n```\n\n",
+    "<!-- ### Decisions -->\n<!--\n### Decisions\n-->\n\n",
+])
+def test_a_decisions_heading_inside_a_comment_or_fence_does_not_start_the_block(
+        tmp_path: Path, decoy: str) -> None:
+    """A decoy heading before the real block is skipped (review home-6385, note 1)."""
+    text = decoy + GOOD.replace("Again?", "Again", 1)
     assert _check(text, tmp_path) == ["D-2: the question does not end in '?'"]
 
 

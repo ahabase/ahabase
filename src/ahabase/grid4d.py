@@ -320,7 +320,7 @@ def _check_decisions(epic: Epic, structure: list[tuple[Path, str, str | None]],
         if doc_type != "story":
             continue
         text = _read(path)
-        completed = (header(text, "Status") or "").startswith("completed")
+        completed = header(text, "Status") == "completed"
         for problem in decision.check(text, epic.root, path.parent, completed):
             findings.append(Finding("decision", _rel(epic, path), problem))
 
