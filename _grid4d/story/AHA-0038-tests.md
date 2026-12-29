@@ -47,12 +47,14 @@ tests:
 
 | Test | Result | Date |
 |------|--------|------|
-| R1_story_blueprint_in_the_base | ⚪ | |
-| R2_decision_blueprint_parts_and_rule | ⚪ | |
-| R3_competence_boundary_three_sides | ⚪ | |
-| R4_story_pattern_carries_the_decisions_block | ⚪ | |
-| R5_decision_shape_checked_and_suite_green | ⚪ | |
-| R6_index_lists_the_three_concepts | ⚪ | |
+| R1_story_blueprint_in_the_base | ✅ | 2026-12-29 |
+| R2_decision_blueprint_parts_and_rule | ✅ | 2026-12-29 |
+| R3_competence_boundary_three_sides | ✅ | 2026-12-29 |
+| R4_story_pattern_carries_the_decisions_block | ✅ | 2026-12-29 |
+| R5_decision_shape_checked_and_suite_green | ✅ | 2026-12-29 |
+| R6_index_lists_the_three_concepts | ✅ | 2026-12-29 |
+
+Run at 2ff4b648bdf561a910005a86655941af40c3d03b
 
 ## Related
 
