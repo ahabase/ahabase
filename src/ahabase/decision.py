@@ -31,7 +31,9 @@ Stated coverage: well-formed HTML comments and fenced code blocks
 (backtick or tilde fences) are removed from the whole document before
 the block's start and end are sought, so a heading-like line inside
 them neither starts or ends the block nor reads as an entry; an
-unclosed comment or fence is malformed input and hides what follows (the pattern's guidance rides a comment); the block
+unclosed comment or fence is malformed input: depending on a later
+terminator it either swallows what follows or leaks into the check,
+so results on such input are not trustworthy (the pattern's guidance rides a comment); the block
 ends at the next heading of level 1 to 3; only the first ``###
 Decisions`` block of a document is checked (the pattern places one);
 a changed path is relative and stays inside the Epic's root; a story
