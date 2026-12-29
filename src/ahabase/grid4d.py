@@ -28,6 +28,9 @@ What the format is - this module is the one home of each rule:
   name-neutral default, looked up last and overriding nothing). A
   template is a WHOLE FILE, first match wins; there is no per-key
   merge.
+- **Decisions:** every story document's ``### Decisions`` entries
+  carry the shape of an ask to the Human (``decision.check``, AHA-0038)
+  - the shape only, never the judgement.
 - **Links:** resolved by the package's own open-zone link check
   (``containment.compute``) - one implementation, two entry points.
 - **Init:** ``init`` writes a fresh tree's skeleton from the package's
@@ -62,7 +65,7 @@ from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
 
-from . import containment
+from . import containment, decision
 from .epic import Epic, header, prefix_from, subepics
 
 #: The knowledge folders of ``_grid4d/`` and of every subepic directory.
@@ -94,7 +97,7 @@ class Finding:
     """One format violation: the rule, the path, the detail - not a boolean."""
 
     rule: str    # unknown-folder | misnamed-artifact | identity | duplicate-name |
-                 # missing-section | unresolved-link
+                 # missing-section | unresolved-link | decision
     path: str    # posix path relative to the Epic's root
     detail: str
 
@@ -310,6 +313,18 @@ def _check_structure(epic: Epic, structure: list[tuple[Path, str, str | None]],
                     f"no '## {section}' - the {doc_type} pattern requires it"))
 
 
+def _check_decisions(epic: Epic, structure: list[tuple[Path, str, str | None]],
+                     findings: list[Finding]) -> None:
+    """Every active story document's decision entries carry the ask's shape."""
+    for path, doc_type, _ in structure:
+        if doc_type != "story":
+            continue
+        text = _read(path)
+        completed = header(text, "Status") == "completed"
+        for problem in decision.check(text, epic.root, path.parent, completed):
+            findings.append(Finding("decision", _rel(epic, path), problem))
+
+
 def _subepic_scopes(epic: Epic, findings: list[Finding]) -> list[_Scope]:
     """A scope for every subepic that grew its own story/ folder; a subepic
     whose story folder has no readable index is reported, not guessed."""
@@ -373,6 +388,7 @@ def validate(epic: Epic) -> list[Finding]:
             _check_story_folder(epic, scope, findings, structure)
 
     _check_structure(epic, structure, findings)
+    _check_decisions(epic, structure, findings)
 
     links = containment.compute(epic)
     for where, targets in links.unresolved.items():

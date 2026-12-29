@@ -2,7 +2,7 @@
 
 > The basics of Priorities row 8: the local story lifecycle in the consumer's own git repository - mint by scan-numbering, worktree + branch, status read from the documents, complete with tag + merge + archive. No state beside the tree.
 
-**Implements:** [ontology-grid4d-blueprint](ontology-grid4d-blueprint) - within [implementation-ahabase-architecture-blueprint](implementation-ahabase-architecture-blueprint)
+**Implements:** [ontology-story-blueprint](ontology-story-blueprint) - within [implementation-ahabase-architecture-blueprint](implementation-ahabase-architecture-blueprint)
 **Story:** [AHA-0030](AHA-0030)
 **Code:** story, cli_story
 
