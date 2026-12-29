@@ -54,7 +54,7 @@ tests:
 | R5_decision_shape_checked_and_suite_green | ✅ | 2026-12-29 |
 | R6_index_lists_the_three_concepts | ✅ | 2026-12-29 |
 
-Run at 2ff4b648bdf561a910005a86655941af40c3d03b
+Run at 4fcc9a8bf2fe7c6382324f4ae50b83bd3b1ac760
 
 ## Related
 
