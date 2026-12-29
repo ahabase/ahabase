@@ -1,0 +1,49 @@
+# ahabase Decision Check Blueprint
+
+> The structural check of every ask to the Human: a story's Decisions block, parsed and held to the shape of a decision ask by `ahabase validate`.
+
+**Implements:** [ontology-decision-blueprint](ontology-decision-blueprint), [ontology-competence-boundary-blueprint](ontology-competence-boundary-blueprint) - within [implementation-grid4d-format-core-blueprint](implementation-grid4d-format-core-blueprint)
+**Story:** [AHA-0038](AHA-0038)
+**Code:** decision
+
+## Overview
+
+The software side of the [Competence Boundary](ontology-competence-boundary-blueprint) for the Human side's record: the LLM writes each ask as a `D-<n>` entry of the story's `### Decisions` block, the Human answers, and `ahabase validate` checks the entry's shape. The check is a fold of the format core: its findings carry the rule `decision` beside the format's other rules, at the story document's path.
+
+## Rules
+
+1. **The shape, never the judgement** - The check verifies presence and form: the situation, a question ending in '?', at least two options each naming what it enables, excludes and obliges, an answer that names an option and carries a date, the paths it changed, a supersession that resolves. Whether the question hides its answer, whether the picture is minimal and whether the consequences differ materially stay with review and the Human. Reason: what software can validate it must validate - and nothing more.
+2. **Identical consequences are a lint** - Two options whose consequence text is identical (case and whitespace folded) are flagged: an ask whose options lead to the same place is not asked. Reason: the only part of the meaningfulness rule that is deterministic.
+3. **An open ask is not a defect until completion** - An entry with no answer is an ask still waiting; it becomes a finding when the story's `**Status:**` is `completed`. Reason: a story records its asks while they are open.
+4. **Changed paths exist** - Every backticked path in `Changed` resolves against the Epic's root; `none` is the explicit empty answer. Reason: an answer that changed nothing nameable is said so, not left blank.
+5. **Active stories only** - The check runs over the story documents the format core structure-checks; `story/history/` is exempt, as for sections. Reason: archived stories predate the block.
+6. **Comments and fences are skipped** - The pattern's guidance rides an HTML comment inside the block; fenced code blocks may show an example. Reason: the guidance must not be read as an entry.
+
+## Template
+
+| Path | Purpose |
+|------|---------|
+| `src/ahabase/decision.py` | `block(text)` (the block body), `entries(body)` (the parsed `D-<n>` entries), `check(text, root, story_folder, completed)` (the shape violations) |
+| `src/ahabase/grid4d.py` | `_check_decisions` folds the violations into `validate` as `decision` findings |
+| `src/ahabase/patterns/story.md` | the `### Decisions` subsection under Notes, with the form and the meaningfulness rule in its comment |
+| `tests/test_decision.py` | each finding, positive and negative |
+
+## Structure
+
+| Section | Required |
+|---------|:--------:|
+| Overview | ✅ |
+| Rules | ✅ |
+| Template | ✅ |
+| Structure | ✅ |
+| Example | ✅ |
+| Related | optional |
+
+## Example
+
+[AHA-0038](AHA-0038) D-1 is the first entry the check held: its first draft wrote the changed paths inside the Answer line, and `ahabase validate` reported `D-1: answered but says nothing of what it changed`.
+
+## Related
+
+- [ontology-decision-blueprint](ontology-decision-blueprint) - the concept whose shape is checked
+- [implementation-grid4d-format-core-blueprint](implementation-grid4d-format-core-blueprint) - the validator this check folds into

@@ -1,0 +1,186 @@
+"""The decision entries of a story: the shape of every ask to the Human, checked (AHA-0038, R5).
+
+A story's ``### Decisions`` block (under ``## Notes``) holds one entry
+per ask the LLM put to the Human, numbered ``D-1``, ``D-2``, ... An
+entry starts with a bold ``**D-<n> ...**`` line and carries its parts
+as top-level bullets::
+
+    **D-1 - <title>** (<context>, <date>)
+
+    - **Situation:** the picture at the coarsest level where the options differ
+    - **Question:** one sentence, ending in '?'
+    - **Options:**
+      - **A - <name>** - enables: ...; excludes: ...; obliges: ...
+      - **B - <name>** - enables: ...; excludes: ...; obliges: ...
+    - **Answer:** A (Human, 2026-12-29)
+    - **Changed:** `path/one`, `path/two` (or: none)
+    - **Supersedes:** D-<k> or <STORY> D-<k> (optional)
+
+What is checked - the shape, never the judgement: the numbering runs
+1, 2, 3 without gaps; the situation and the question are present, the
+question ends in '?'; at least two options, each naming what it
+enables, excludes and obliges; two options whose consequence text is
+identical are flagged (a lint - a material difference stays with
+review and the Human); an answer names one of the options and carries
+a date; an answered entry says what it changed, and every path it
+names exists; a supersession names an earlier entry that exists. An
+entry with no answer yet is an ask still open - a finding only once
+the story is completed.
+
+Stated coverage: HTML comments and fenced code blocks inside the block
+are skipped (the pattern's guidance rides a comment); the block ends
+at the next heading of level 1 to 3; whether the question contains
+its answer, whether the picture is minimal and whether the options
+differ materially are judgement - not checked.
+
+Implements: implementation-decision-check-blueprint
+Blueprint: implementation-decision-check-blueprint
+
+Capability: grid4d-format
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+_BLOCK = re.compile(r"^### Decisions[ \t]*$", re.MULTILINE)
+_END = re.compile(r"^#{1,3} ", re.MULTILINE)
+_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+_FENCE = re.compile(r"^```.*?^```[ \t]*$", re.DOTALL | re.MULTILINE)
+_ENTRY = re.compile(r"^\*\*D-(\d+)\b", re.MULTILINE)
+_FIELD = re.compile(r"^- \*\*([A-Z][a-z]+):\*\*[ \t]*(.*)$")
+_OPTION = re.compile(r"^[ \t]+- \*\*([^*]+)\*\*[ \t]*(.*)$")
+_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+_CODE = re.compile(r"`([^`]+)`")
+_SUPERSEDES = re.compile(r"^(?:(?P<story>[A-Z][A-Z0-9-]*-\d+) )?D-(?P<n>\d+)$")
+CONSEQUENCES = ("enables:", "excludes:", "obliges:")
+
+
+@dataclass
+class Entry:
+    """One ``D-<n>`` entry: its number, its fields, its options in order."""
+
+    number: int
+    fields: dict[str, str] = field(default_factory=dict)
+    options: list[tuple[str, str]] = field(default_factory=list)  # (label, consequences)
+
+
+def block(text: str) -> str | None:
+    """The body of the ``### Decisions`` block, comments and fences removed; None when absent."""
+    start = _BLOCK.search(text)
+    if start is None:
+        return None
+    rest = text[start.end():]
+    end = _END.search(rest)
+    body = rest[:end.start()] if end else rest
+    return _FENCE.sub("", _COMMENT.sub("", body))
+
+
+def entries(body: str) -> list[Entry]:
+    """Parse the block body into entries; text before the first entry is ignored."""
+    starts = list(_ENTRY.finditer(body))
+    parsed = []
+    for i, start in enumerate(starts):
+        chunk = body[start.start():starts[i + 1].start() if i + 1 < len(starts) else len(body)]
+        entry = Entry(number=int(start.group(1)))
+        current: str | None = None
+        for line in chunk.splitlines()[1:]:
+            top = _FIELD.match(line)
+            if top:
+                current = top.group(1)
+                entry.fields[current] = top.group(2).strip()
+                continue
+            option = _OPTION.match(line)
+            if option and current == "Options":
+                label = option.group(1).split(" - ", 1)[0].strip()
+                entry.options.append((label, option.group(2).strip()))
+                continue
+            if line.strip() and not line[0].isspace():
+                current = None  # unindented prose after the bullets: the entry's fields end
+                continue
+            if line.strip() and current is not None:  # an indented continuation line
+                if current == "Options" and entry.options:
+                    label, text = entry.options[-1]
+                    entry.options[-1] = (label, f"{text} {line.strip()}")
+                else:
+                    entry.fields[current] = f"{entry.fields[current]} {line.strip()}".strip()
+        parsed.append(entry)
+    return parsed
+
+
+def _supersession_target(story_folder: Path, story: str, number: int) -> bool:
+    """Whether ``<story> D-<number>`` exists in the story folder or its history."""
+    for folder in (story_folder, story_folder / "history"):
+        path = folder / f"{story}.md"
+        if path.is_file():
+            body = block(path.read_text(encoding="utf-8", errors="replace")) or ""
+            return any(e.number == number for e in entries(body))
+    return False
+
+
+def check(text: str, root: Path, story_folder: Path, completed: bool) -> list[str]:
+    """Every shape violation of the story's decision entries, as ``D-<n>: <detail>`` lines."""
+    body = block(text)
+    if body is None:
+        return []
+    problems: list[str] = []
+    found = entries(body)
+    for expected, entry in enumerate(found, start=1):
+        tag = f"D-{entry.number}"
+        if entry.number != expected:
+            problems.append(f"{tag}: numbered out of sequence (expected D-{expected})")
+        for part in ("Situation", "Question"):
+            if not entry.fields.get(part):
+                problems.append(f"{tag}: no {part.lower()}")
+        question = entry.fields.get("Question", "")
+        if question and not question.rstrip().endswith("?"):
+            problems.append(f"{tag}: the question is one sentence ending in '?'")
+        if len(entry.options) < 2:
+            problems.append(f"{tag}: {len(entry.options)} option(s) - an ask offers at least two")
+        seen: dict[str, str] = {}
+        for label, consequences in entry.options:
+            for word in CONSEQUENCES:
+                if word not in consequences:
+                    problems.append(f"{tag}: option {label} names no '{word[:-1]}'")
+            key = " ".join(consequences.lower().split())
+            if key and key in seen:
+                problems.append(f"{tag}: options {seen[key]} and {label} carry identical "
+                                "consequences - an ask whose options lead to the same place "
+                                "is not asked")
+            seen.setdefault(key, label)
+        answer = entry.fields.get("Answer")
+        if not answer:
+            if completed:
+                problems.append(f"{tag}: unanswered in a completed story")
+        else:
+            labels = {label for label, _ in entry.options}
+            chosen = re.split(r"[\s(,.]", answer.strip(), maxsplit=1)[0]
+            if chosen not in labels:
+                problems.append(f"{tag}: the answer names no option ({chosen!r} not in "
+                                f"{', '.join(sorted(labels)) or 'none'})")
+            if not _DATE.search(answer):
+                problems.append(f"{tag}: the answer carries no date (YYYY-MM-DD)")
+            changed = entry.fields.get("Changed")
+            if not changed:
+                problems.append(f"{tag}: answered but says nothing of what it changed")
+            elif changed.strip().rstrip(".").lower() != "none":
+                paths = _CODE.findall(changed)
+                if not paths:
+                    problems.append(f"{tag}: 'Changed' names no path in backticks (or: none)")
+                for path in paths:
+                    if not (root / path).exists():
+                        problems.append(f"{tag}: changed path does not exist: {path}")
+        supersedes = entry.fields.get("Supersedes")
+        if supersedes:
+            target = _SUPERSEDES.match(supersedes.strip().rstrip("."))
+            if target is None:
+                problems.append(f"{tag}: 'Supersedes' reads D-<k> or <STORY> D-<k>")
+            elif target.group("story") is None:
+                k = int(target.group("n"))
+                if k >= entry.number or all(e.number != k for e in found):
+                    problems.append(f"{tag}: supersedes D-{k}, no earlier entry of this story")
+            elif not _supersession_target(story_folder, target.group("story"), int(target.group("n"))):
+                problems.append(f"{tag}: supersedes {supersedes.strip()}, which does not exist")
+    return problems
