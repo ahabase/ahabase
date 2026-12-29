@@ -23,13 +23,18 @@ enables, excludes and obliges; two options whose consequence text is
 identical are flagged (a lint - a material difference stays with
 review and the Human); an answer names one of the options and carries
 a date; an answered entry says what it changed, and every path it
-names exists; a supersession names an earlier entry that exists. An
+names exists inside the Epic; a supersession names an earlier entry that exists. An
 entry with no answer yet is an ask still open - a finding only once
 the story is completed.
 
-Stated coverage: HTML comments and fenced code blocks inside the block
-are skipped (the pattern's guidance rides a comment); the block ends
-at the next heading of level 1 to 3; whether the question contains
+Stated coverage: HTML comments and fenced code blocks after the
+``### Decisions`` heading are removed before the block's end is
+sought, so a heading-like line inside them neither ends the block nor
+reads as an entry (the pattern's guidance rides a comment); the block
+ends at the next heading of level 1 to 3; only the first ``###
+Decisions`` block of a document is checked (the pattern places one);
+a changed path is relative and stays inside the Epic's root; a story
+counts as completed when its status starts with ``completed``; whether the question contains
 its answer, whether the picture is minimal and whether the options
 differ materially are judgement - not checked.
 
@@ -72,10 +77,9 @@ def block(text: str) -> str | None:
     start = _BLOCK.search(text)
     if start is None:
         return None
-    rest = text[start.end():]
+    rest = _FENCE.sub("", _COMMENT.sub("", text[start.end():]))
     end = _END.search(rest)
-    body = rest[:end.start()] if end else rest
-    return _FENCE.sub("", _COMMENT.sub("", body))
+    return rest[:end.start()] if end else rest
 
 
 def entries(body: str) -> list[Entry]:
@@ -136,7 +140,7 @@ def check(text: str, root: Path, story_folder: Path, completed: bool) -> list[st
                 problems.append(f"{tag}: no {part.lower()}")
         question = entry.fields.get("Question", "")
         if question and not question.rstrip().endswith("?"):
-            problems.append(f"{tag}: the question is one sentence ending in '?'")
+            problems.append(f"{tag}: the question does not end in '?'")
         if len(entry.options) < 2:
             problems.append(f"{tag}: {len(entry.options)} option(s) - an ask offers at least two")
         seen: dict[str, str] = {}
@@ -170,7 +174,10 @@ def check(text: str, root: Path, story_folder: Path, completed: bool) -> list[st
                 if not paths:
                     problems.append(f"{tag}: 'Changed' names no path in backticks (or: none)")
                 for path in paths:
-                    if not (root / path).exists():
+                    target = (root / path).resolve()
+                    if Path(path).is_absolute() or root.resolve() not in target.parents:
+                        problems.append(f"{tag}: changed path leaves the Epic: {path}")
+                    elif not target.exists():
                         problems.append(f"{tag}: changed path does not exist: {path}")
         supersedes = entry.fields.get("Supersedes")
         if supersedes:

@@ -69,7 +69,7 @@ def test_comment_is_not_an_entry_and_block_ends_at_heading() -> None:
 @pytest.mark.parametrize("old, new, expected", [
     ("**D-2 - a second", "**D-3 - a second", "D-3: numbered out of sequence (expected D-2)"),
     ("- **Situation:** s\n", "", "D-2: no situation"),
-    ("Again?", "Again", "D-2: the question is one sentence ending in '?'"),
+    ("Again?", "Again", "D-2: the question does not end in '?'"),
     ("  - **B - no** - enables: 4; excludes: 5; obliges: 6\n", "",
      "D-2: 1 option(s) - an ask offers at least two"),
     ("excludes: 5; obliges: 6", "excludes: 5", "D-2: option B names no 'obliges'"),
@@ -82,6 +82,10 @@ def test_comment_is_not_an_entry_and_block_ends_at_heading() -> None:
     ("- **Changed:** none", "- **Changed:** the docs", "D-2: 'Changed' names no path"),
     ("- **Changed:** none", "- **Changed:** `missing.md`",
      "D-2: changed path does not exist: missing.md"),
+    ("- **Changed:** none", "- **Changed:** `/etc/hosts`",
+     "D-2: changed path leaves the Epic: /etc/hosts"),
+    ("- **Changed:** none", "- **Changed:** `../outside.md`",
+     "D-2: changed path leaves the Epic: ../outside.md"),
     ("- **Supersedes:** D-1", "- **Supersedes:** D-2", "D-2: supersedes D-2, no earlier entry"),
     ("- **Supersedes:** D-1", "- **Supersedes:** the first", "D-2: 'Supersedes' reads"),
     ("- **Supersedes:** D-1", "- **Supersedes:** DEMO-0007 D-1",
@@ -98,6 +102,17 @@ def test_unindented_prose_ends_the_entry_fields(tmp_path: Path) -> None:
     (measured on AHA-0038: an out-of-scope note read as a changed path)."""
     text = GOOD.replace("- **Supersedes:** D-1\n", "- **Supersedes:** D-1\n\nA note `nowhere.md`.\n", 1)
     assert _check(text, tmp_path) == []
+
+
+@pytest.mark.parametrize("hidden", [
+    "<!--\n## hidden heading\n-->\n",
+    "```\n## Example heading inside a fence\n```\n",
+])
+def test_a_heading_inside_a_comment_or_fence_does_not_end_the_block(tmp_path: Path, hidden: str) -> None:
+    """A heading-like line in a comment or fence is skipped, so later entries
+    are still checked (review of AHA-0038: it ended the block, a false green)."""
+    text = GOOD.replace("**D-1 - where", hidden + "\n**D-1 - where", 1).replace("Again?", "Again", 1)
+    assert _check(text, tmp_path) == ["D-2: the question does not end in '?'"]
 
 
 def test_open_ask_is_a_finding_only_once_completed(tmp_path: Path) -> None:
@@ -126,7 +141,7 @@ def test_the_check_folds_into_validate(tmp_path: Path) -> None:
     (tmp_path / "doc.md").write_text("x", encoding="utf-8")
     findings = [f for f in grid4d.validate(load(tmp_path)) if f.rule == "decision"]
     assert [(f.path, f.detail) for f in findings] == [
-        ("_grid4d/story/DEMO-0001.md", "D-2: the question is one sentence ending in '?'")]
+        ("_grid4d/story/DEMO-0001.md", "D-2: the question does not end in '?'")]
 
 
 def test_the_package_story_pattern_carries_the_block() -> None:
@@ -134,3 +149,12 @@ def test_the_package_story_pattern_carries_the_block() -> None:
     assert decision.block(template) is not None
     assert "Ask only when the consequences differ" in template
     assert "### Decisions" not in grid4d._sections(template)  # an H3: no new required section
+
+
+def test_a_story_minted_from_the_pattern_carries_the_block() -> None:
+    """The mint's fill keeps the Decisions block (R4: a minted story carries it)."""
+    template = (Path(decision.__file__).parent / "patterns" / "story.md").read_text(encoding="utf-8")
+    minted = grid4d.fill(template, {"STORY": "DEMO-0001", "TITLE": "t", "EPIC": "DEMO",
+                                    "TYPE": "default", "STATUS": "in_progress", "DATE": "2026-12-29"})
+    assert decision.block(minted) is not None
+    assert "Ask only when the consequences differ" in minted
