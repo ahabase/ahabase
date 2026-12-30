@@ -340,6 +340,15 @@ def test_init_mints_a_skeleton_that_validates(tmp_path: Path) -> None:
     epic = load(root)
     assert epic.story_prefix == "DEMO"
     assert grid4d.validate(epic) == []
+    # the empty capability vocabulary (AHA-0041): verify holds on the fresh
+    # tree, so the completion's rehearsal passes its first story
+    index = root / "_grid4d/ontology/ontology-capabilities-index.md"
+    assert index.read_text(encoding="utf-8").startswith("# DEMO Capabilities Index\n")
+    from ahabase import capabilities
+    report = capabilities.compute(epic)
+    assert report.holds and report.declared == 0
+    from ahabase import story
+    assert story._findings(epic) == []  # the rehearsal's own judgement: nothing
 
 
 def test_init_adopts_a_non_empty_directory_without_git(tmp_path: Path) -> None:

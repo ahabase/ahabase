@@ -100,6 +100,7 @@ _grid4d/implementation
 _grid4d/issue
 _grid4d/metric
 _grid4d/ontology
+_grid4d/ontology/ontology-capabilities-index.md
 _grid4d/pattern
 _grid4d/playbook
 _grid4d/story
@@ -169,6 +170,7 @@ one_story_cycle() {
     note "one document edit, committed"
     ( cd "$WT/DEMO-$NUMBER" \
         && perl -pi -e "s/\\{GOAL\\}/the edited goal $NUMBER/" "_grid4d/story/DEMO-$NUMBER.md" \
+        && perl -pi -e 's/name: R1_placeholder/name: R1_filled/; s/^\| R1_placeholder \|/| R1_filled |/; s/echo "TODO"/echo filled/' "_grid4d/story/DEMO-$NUMBER-tests.md" \
         && git add -A \
         && git commit -q -m "DEMO-$NUMBER(docs): the one edit" )
     note "story status: the active story"
@@ -188,6 +190,7 @@ _grid4d/implementation
 _grid4d/issue
 _grid4d/metric
 _grid4d/ontology
+_grid4d/ontology/ontology-capabilities-index.md
 _grid4d/pattern
 _grid4d/playbook
 _grid4d/story
@@ -207,6 +210,7 @@ _grid4d/implementation
 _grid4d/issue
 _grid4d/metric
 _grid4d/ontology
+_grid4d/ontology/ontology-capabilities-index.md
 _grid4d/pattern
 _grid4d/playbook
 _grid4d/story

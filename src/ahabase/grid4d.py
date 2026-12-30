@@ -139,6 +139,12 @@ def init(root: Path, name: str, prefix: str | None = None) -> Path:
                       count=1, flags=re.MULTILINE)
     identity = grid / "story" / f"{name}.md"
     identity.write_text(skeleton, encoding="utf-8")
+    # the empty capability vocabulary: verify holds on the fresh tree, so
+    # the completion's rehearsal (which refuses any finding) passes the
+    # first story of a fresh Epic
+    index = (files("ahabase") / "patterns" / "capabilities-index.md").read_text(encoding="utf-8")
+    (grid / "ontology" / "ontology-capabilities-index.md").write_text(
+        fill(index, {"EPIC": name}), encoding="utf-8")
     return identity
 
 

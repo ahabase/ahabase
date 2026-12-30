@@ -3,7 +3,7 @@
 > What developing ahabase itself needs, capability by capability, and whether the base provides it: the map the next stories pick from, so that each one makes the base carry more of its own development.
 
 **Implements:** [ontology-capabilities-index](ontology-capabilities-index) - the vocabulary each provided row names
-**Story:** [AHA-0040](AHA-0040)
+**Story:** [AHA-0040](AHA-0040), [AHA-0041](AHA-0041) - rows 6, 15 and 16
 
 ## Overview
 
@@ -30,7 +30,7 @@ Use is the frequency class measured in the stories that developed this map (AHA-
 | 3 | Verify lineage, capability vocabulary and inward links | every story | provided | lineage-validation, capability-vocabulary, link-containment | 3, 4 |
 | 4 | Validate a document against its pattern as it is written | every story | partial - the tree is validated on demand, not on every write | grid4d-format | 3 |
 | 5 | Record the knowledge a story consumes into its knowledge map | every story | missing | - | 8 |
-| 6 | Run a story's test rows, fill the Execution table, stamp the head | every story | missing | - | 8 |
+| 6 | Run a story's test rows, fill the Execution table, stamp the head | every story | provided | story-test-runner | 8 |
 | 7 | A Status-line vocabulary for issues and ideas | every story | missing | - | 3 |
 
 ### Reviewing a story
@@ -49,8 +49,8 @@ Use is the frequency class measured in the stories that developed this map (AHA-
 | # | Capability | Use | Coverage | Base capability | Priority row |
 |---|---|---|---|---|---|
 | 14 | Complete: mark, merge, archive beyond the window, remove the worktree | every story | provided | story-lifecycle | 8 |
-| 15 | The completion gate: test rows run, story set present, trees clean | every story | partial - the set and clean trees are checked, the test rows are not run | story-lifecycle | 8 |
-| 16 | Validate the tree as the archive will leave it, before completing | every story | missing | - | 8 |
+| 15 | The completion gate: test rows run, story set present, trees clean | every story | provided | story-lifecycle, story-test-runner | 8 |
+| 16 | Validate the tree as the archive will leave it, before completing | every story | provided | story-lifecycle | 8 |
 | 17 | Release: the version tag, the hosted release, the push | every story | partial - the tag reads `v<STORY>`, no release, no push | story-lifecycle | 8 |
 | 18 | The artifact map of a completed story | every story | missing | - | 8 |
 | 19 | The cold run on a clean export before a public push | every push | missing - run by hand | - | 4 |
@@ -70,7 +70,7 @@ Use is the frequency class measured in the stories that developed this map (AHA-
 
 ## Reading the map
 
-The base provides 7 of the 27 rows and part of 4 more. The review fabric, rows 8 to 13, is the largest missing block and the one used most: every round of every seat sends, lists and reads chat. Priority row 5 names it.
+The base provides 10 of the 27 rows and part of 3 more. The review fabric, rows 8 to 13, is the largest missing block and the one used most: every round of every seat sends, lists and reads chat. Priority row 5 names it.
 
 Three rows have no priority row: the session start, the stop panel and the sensor readings. They are inputs to the Human's next priorities, not rankings this map sets.
 
@@ -80,5 +80,5 @@ A row changes when a story changes the base: a story that makes a capability pro
 
 - [ontology-capabilities-index](ontology-capabilities-index) - the capabilities the provided rows name
 - [AHABASE-Priorities](AHABASE-Priorities) - the rows the capabilities serve
-- [implementation-story-lifecycle-blueprint](implementation-story-lifecycle-blueprint) - rows 1, 14, 15 and 17
+- [implementation-story-lifecycle-blueprint](implementation-story-lifecycle-blueprint) - rows 1, 14, 15, 16 and 17
 - [AHA-0040](AHA-0040) - the story that drew the map, with the census behind each Use cell
