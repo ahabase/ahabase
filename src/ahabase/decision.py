@@ -46,7 +46,7 @@ picture is sought only in the Situation field's lines (a table or fence
 at column 0 ends the field and does not count): a table is a delimiter
 row (dash cells, at least one pipe) under a row with the same number
 of cells, a fence is an opening line and a later closing line of the
-same marker, an image link resolves from the story document's folder; whether the question contains
+same marker, at least as long, an image link resolves from the story document's folder; whether the question contains
 its answer, whether the picture is minimal, at the coarsest level and
 evidenced, and whether the options differ materially are judgement -
 not checked.
@@ -75,7 +75,7 @@ _CODE = re.compile(r"`([^`]+)`")
 _SUPERSEDES = re.compile(r"^(?:(?P<story>[A-Z][A-Z0-9-]*-\d+) )?D-(?P<n>\d+)$")
 CONSEQUENCES = ("enables:", "excludes:", "obliges:")
 _SEPARATOR = re.compile(r"^\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?$")  # GFM delimiter row
-_FENCE_OPEN = re.compile(r"^(```|~~~)")
+_FENCE_OPEN = re.compile(r"^(`{3,}|~{3,})")  # the whole run: a closer is at least as long
 _IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
 
 

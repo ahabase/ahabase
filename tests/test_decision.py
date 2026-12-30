@@ -177,6 +177,7 @@ def test_each_picture_form_holds(tmp_path: Path, situation: str) -> None:
     "- **Situation:** s, inline ```code``` only\n",
     "- **Situation:** s\n\n  plain header\n  ---\n  1\n",  # setext underline, no pipe: no table
     "- **Situation:** s\n\n  plain text\n  | `x` --- |\n",  # no delimiter row (home-6412)
+    "- **Situation:** s\n\n  ````\n  code\n  ```\n",  # a shorter line does not close the fence (home-6417)
     "- **Situation:** s\n\n  `| a | b |`\n  `|---|---|`\n",  # inline code (review home-6404, N1)
 ])
 def test_a_situation_without_a_picture_is_reported(tmp_path: Path, situation: str) -> None:
