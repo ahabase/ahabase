@@ -13,6 +13,7 @@
 - [AHA-0039](AHA-0039) (Entry)
 - [ontology-capabilities-index](ontology-capabilities-index) (Entry)
 - [AHABASE](AHABASE) (Entry)
+- [idea-single-push-story-completion](idea-single-push-story-completion) (Entry)
 - {DOC} - why it was consumed
 
 ## Updated
