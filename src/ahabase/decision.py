@@ -171,6 +171,13 @@ def _has_picture(lines: list[str], root: Path, story_folder: Path) -> bool:
     return False
 
 
+def _archived(target: Path) -> bool:
+    """Whether a story-folder path now lives in ``history/`` beside it - the
+    archive moves completed sets there, and a record naming the path it had
+    stays true (AHA-0040)."""
+    return target.parent.name == "story" and (target.parent / "history" / target.name).is_file()
+
+
 def check(text: str, root: Path, story_folder: Path, completed: bool) -> list[str]:
     """Every shape violation of the story's decision entries, as ``D-<n>: <detail>`` lines."""
     body = block(text)
@@ -229,7 +236,7 @@ def check(text: str, root: Path, story_folder: Path, completed: bool) -> list[st
                     target = (root / path).resolve()
                     if Path(path).is_absolute() or root.resolve() not in target.parents:
                         problems.append(f"{tag}: changed path leaves the Epic: {path}")
-                    elif not target.exists():
+                    elif not target.exists() and not _archived(target):
                         problems.append(f"{tag}: changed path does not exist: {path}")
         supersedes = entry.fields.get("Supersedes")
         if supersedes:

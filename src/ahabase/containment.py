@@ -96,13 +96,18 @@ def _resolves(target: str, path: Path, targets: set[str], root: Path) -> bool:
 
     Three forms, all in the real tree: a name-only stem, a ``.md``-suffixed
     stem, and a relative path from the linking file (``..`` included,
-    suffix or not). Whatever resolves must land inside the Epic's root.
+    suffix or not). Whatever resolves must land inside the Epic's root. A
+    path into a story folder also resolves in its ``history/``: the archive
+    moves completed sets there, and the link that named the path stays true
+    (AHA-0040).
     """
     name = target[:-3] if target.endswith(".md") else target
     if "/" not in target and name in targets:
         return True
     resolved = (path.parent / target).resolve()
-    candidates = (resolved, resolved.parent / (resolved.name + ".md"))
+    candidates = [resolved, resolved.parent / (resolved.name + ".md")]
+    if resolved.parent.name == "story":
+        candidates += [resolved.parent / "history" / c.name for c in candidates]
     for candidate in candidates:
         if candidate.is_file() and root in candidate.parents:
             return True
