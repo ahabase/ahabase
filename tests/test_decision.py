@@ -155,6 +155,7 @@ NO_PICTURE = "D-2: the situation carries no picture"
     "- **Situation:** s\n\n  a | b\n  --- | ---\n  1 | 4\n",  # no outer pipes (review home-6402, 3)
     "- **Situation:** s\n\n  plain header\n  | --- |\n  1\n",  # one column, pipeless header (home-6405)
     "- **Situation:** s\n\n  | `a|b` | c |\n  |---|---|---|\n",  # GFM splits the code span's pipe (home-6412)
+    "- **Situation:** s\n\n  `A` | `B`\n  --- | ---\n  1 | 2\n",  # code-span edge cells, no outer pipes (home-6413)
 ])
 def test_each_picture_form_holds(tmp_path: Path, situation: str) -> None:
     """AHA-0039, R4: a table, a fence or an image resolving inside the Epic."""
