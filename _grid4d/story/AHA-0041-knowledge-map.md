@@ -4,17 +4,18 @@
 
 ## Consumed
 
-- [ontology-capabilities-index](ontology-capabilities-index) (Entry)
-- [ontology-story-blueprint](ontology-story-blueprint) (Rule)
 - [evolucean-ahabase-test-runner-dossier](evolucean/evolucean-ahabase-test-runner-dossier) (Entry)
 - [implementation-ahabase-wiki-door-blueprint](implementation-ahabase-wiki-door-blueprint) (Rule)
-- [implementation-story-lifecycle-blueprint](implementation-story-lifecycle-blueprint) (Rule)
 - [AHA-0036-tests](AHA-0036-tests) (Check)
 - [AHA-0040-tests](AHA-0040-tests) (Check)
-- [implementation-ahabase-development-capability-map](implementation-ahabase-development-capability-map) (Entry)
-- [implementation-grid4d-format-core-blueprint](implementation-grid4d-format-core-blueprint) (Rule)
 
 ## Updated
+
+- [implementation-ahabase-development-capability-map](implementation-ahabase-development-capability-map) (Entry)
+- [implementation-grid4d-format-core-blueprint](implementation-grid4d-format-core-blueprint) (Rule)
+- [implementation-story-lifecycle-blueprint](implementation-story-lifecycle-blueprint) (Rule)
+- [ontology-capabilities-index](ontology-capabilities-index) (Entry)
+- [ontology-story-blueprint](ontology-story-blueprint) (Rule)
 
 ## Created
 
