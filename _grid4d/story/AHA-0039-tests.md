@@ -42,7 +42,9 @@ tests:
 | R3_ci_runs_validate_and_verify | ✅ | 2026-12-30 |
 | R4_an_ask_carries_a_picture_and_suite_green | ✅ | 2026-12-30 |
 
-Run at 0e52c4b (row polarity rehearsed: R1 red on an added mention, R3 red on a dropped verify step).
+Row polarity rehearsed at 0e52c4b (R1 red on an added mention, R3 red on a dropped verify step).
+
+Run at c6515c34476126975fe57a7053067c7a9f5a0aba
 
 ## Related
 
