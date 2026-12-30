@@ -61,8 +61,38 @@ WORKTREE="$WS/_worktrees/messy/MESSY-0001"
 [ ! -e "$WS/repos/messy/_worktrees" ] \
     || fail "an in-repo _worktrees survived the mint (AHA-0035)"
 perl -pi -e 's/\{GOAL\}/carry the code on the declared branch/' "$WORKTREE/_grid4d/story/MESSY-0001.md"
+# the completion gate (AHA-0041 R4) refuses the unfilled template row
+perl -pi -e 's/name: R1_placeholder/name: R1_filled/; s/^\| R1_placeholder \|/| R1_filled |/; s/echo "TODO"/echo filled/' "$WORKTREE/_grid4d/story/MESSY-0001-tests.md"
 git -C "$WORKTREE" add -A
 git -C "$WORKTREE" $GITUSER commit -q -m "MESSY-0001(docs): the one edit"
+
+note "story complete refuses the ungrounded code (AHA-0041 D-1, D-2)"
+# the rehearsal judges the whole tree: the adopted module carries no lineage
+if "$AHABASE" story complete MESSY-0001 --root . >"$SANDBOX/ungrounded.txt" 2>&1; then
+    fail "complete accepted a tree whose code carries no lineage"
+fi
+grep -q "DIVERGENCE unclaimed-module: lib" "$SANDBOX/ungrounded.txt" \
+    || fail "the refusal does not name the unclaimed module"
+[ -z "$(git tag -l vMESSY-0001)" ] || fail "the refused completion wrote the tag"
+
+note "the first story grounds the code: one blueprint, one Implements line"
+# git carries no empty folder: the worktree has no implementation/ until a file lands
+mkdir -p "$WORKTREE/_grid4d/implementation"
+cat > "$WORKTREE/_grid4d/implementation/implementation-messy-tool-blueprint.md" <<'EOF'
+# Messy Tool Blueprint
+
+**Code:** lib
+
+## Overview
+
+The adopted tool module.
+
+## Related
+EOF
+printf '"""The adopted tool.\n\nImplements: implementation-messy-tool-blueprint\n"""\n\n' \
+    | cat - "$WORKTREE/src/lib.py" > "$SANDBOX/lib.py" && mv "$SANDBOX/lib.py" "$WORKTREE/src/lib.py"
+git -C "$WORKTREE" add -A
+git -C "$WORKTREE" $GITUSER commit -q -m "MESSY-0001(docs): ground the adopted code"
 
 note "story complete: the landing on trunk"
 [ "$(git branch --show-current)" = "trunk" ] || fail "the root left trunk mid-scenario"
@@ -91,6 +121,7 @@ git add -A && git $GITUSER commit -q -m "chore: shape the scratch Epic"
 "$AHABASE" story create "no branch declared" --root . || fail "story create refused the scratch repo"
 CTRL="$WS/_worktrees/scratch/SCRATCH-0001"
 perl -pi -e 's/\{GOAL\}/land on the default branch/' "$CTRL/_grid4d/story/SCRATCH-0001.md"
+perl -pi -e 's/name: R1_placeholder/name: R1_filled/; s/^\| R1_placeholder \|/| R1_filled |/; s/echo "TODO"/echo filled/' "$CTRL/_grid4d/story/SCRATCH-0001-tests.md"
 git -C "$CTRL" add -A && git -C "$CTRL" $GITUSER commit -q -m "SCRATCH-0001(docs): the one edit"
 "$AHABASE" story complete SCRATCH-0001 --root . || fail "the control complete refused"
 CTRL_MERGE="$(git log --merges -n1 --format=%H)"

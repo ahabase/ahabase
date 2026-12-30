@@ -18,6 +18,7 @@
 - **Type** - the `**Type:**` line; `default` is the package's type.
 - **Document set** - the story document `<STORY>.md`, the tests `<STORY>-tests.md` and the knowledge map `<STORY>-knowledge-map.md`, minted together from the resolved pattern templates.
 - **Sections** - the `##` headings of the resolved story pattern: Goal, Requirements, Acceptance Criteria, Notes, References. Notes holds the `### Decisions` block.
+- **Tests** - the `## Definition` yaml rows of `<STORY>-tests.md` (a `name`, a `description`, a `command`, an `expect` block; a file-level `pipefail: true`) and their `## Execution` table: a run flips each row's cell and stamps `Run at <head>`, the commit the run saw; a table whose tree changed since that commit reads stale.
 - **Branch and worktree** - `feature/<STORY>-<short-desc>`, checked out in `<workspace>/_worktrees/<repo>/<STORY>`, outside the repository.
 - **Window** - completed sets beyond the def file's `**StoryHistoryKeep:**` window move to `story/history/`; archived, never deleted.
 

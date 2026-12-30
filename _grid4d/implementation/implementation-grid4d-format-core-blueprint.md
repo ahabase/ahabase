@@ -21,7 +21,7 @@ One door over one reading of the Epic's tree, standard library only (click for t
 7. **Take structure from the pattern** - A document's required sections are the `##` headings of its resolved template; `story/history/` is structure-exempt, `_archive/` and `_generated/` skipped. Reason: archived documents predate sections (measured: the kept history stories lack `## References`), and the archive holds historical names.
 8. **Call the one link checker** - Fold `containment.compute`'s unresolved links into findings; it exempts no name, only the knowledge-map hook rows that declare themselves. Reason: one implementation, two entry points; a second checker would drift.
 9. **Fail closed at the door** - A tree that is not an Epic reports as an `identity` finding with exit 1; exit 0 holds, 1 findings, 2 a usage problem. Reason: the consumer leg's expected-failure rows must be able to match a broken tree (checkpoint 0, seat b39ec132).
-10. **Init writes what only a fresh tree needs** - `ahabase init NAME [--prefix NS]` creates the folder skeleton and the identity file from the package's epic pattern (no tree exists yet, so nothing can override it), declares NO `**CodeArtifacts:**` line (the loader reads one as a real declaration - measured; the line is the consumer's to add when the Epic carries code), and refuses an existing `_grid4d/`. Reason: the self-registration starts at the pattern; init never touches a tree that already is one.
+10. **Init writes what only a fresh tree needs** - `ahabase init NAME [--prefix NS]` creates the folder skeleton, the identity file from the package's epic pattern (no tree exists yet, so nothing can override it) and the empty capability vocabulary (`ontology/ontology-capabilities-index.md` from the package's capabilities-index pattern - verify holds on the fresh tree, so its first story completes), declares NO `**CodeArtifacts:**` line (the loader reads one as a real declaration - measured; the line is the consumer's to add when the Epic carries code), and refuses an existing `_grid4d/`. Reason: the self-registration starts at the pattern; init never touches a tree that already is one.
 
 ## Template
 
@@ -33,7 +33,7 @@ The modules and their purposes:
 | `src/ahabase/cli_grid4d.py` | the doors: `ahabase validate [--root DIR]`, `ahabase init NAME [--prefix NS]` |
 | `src/ahabase/patterns/*.md` | the name-neutral default templates: epic, story, tests, knowledge-map (package data, pinned in the containment allowlist, AHA-0030 R3) |
 | `src/ahabase/epic.py` | the identity split: `prefix_from`, optional `CodeArtifacts` |
-| `tests/test_grid4d.py` | the suite: knowledge-only scratch Epic, valid tree green, seeded violations with locations, grammar derivation, duplicates, pattern order, placeholders, links fold, the init skeleton |
+| `tests/test_grid4d.py` | the suite: knowledge-only scratch Epic, valid tree green, seeded violations with locations, grammar derivation, duplicates, pattern order, placeholders, links fold, the init skeleton and its empty capability vocabulary |
 
 ## Structure
 

@@ -86,6 +86,8 @@ CYCLE="$(
     [ -n "$NEXT" ] || { echo "no story minted" >&2; exit 1; }
     WTN="$PLAYGROUND/_worktrees/scratch/$NEXT"  # the workspace home (AHA-0035)
     perl -pi -e "s/\\{GOAL\\}/the isolation witness/" "$WTN/_grid4d/story/$NEXT.md"
+    # the completion gate (AHA-0041 R4) refuses the unfilled template row
+    perl -pi -e 's/name: R1_placeholder/name: R1_filled/; s/^\| R1_placeholder \|/| R1_filled |/; s/echo "TODO"/echo filled/' "$WTN/_grid4d/story/$NEXT-tests.md"
     git -C "$WTN" add -A
     git -C "$WTN" commit -q -m "$NEXT(docs): the one edit"
     "$AHABASE" story complete "$NEXT" --root .

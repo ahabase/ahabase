@@ -46,6 +46,8 @@ cycle() {  # cycle NUMBER EDIT: create, one committed edit, status, complete
     (
         cd "$WT"
         eval "$EDIT"
+        # the completion gate (AHA-0041 R4) refuses the unfilled template row
+        perl -pi -e 's/name: R1_placeholder/name: R1_filled/; s/^\| R1_placeholder \|/| R1_filled |/; s/echo "TODO"/echo filled/' "_grid4d/story/SCRATCH-$NUMBER-tests.md"
         git add -A && git commit -q -m "SCRATCH-$NUMBER(docs): the one edit"
     )
     [ -z "$(git -C "$WT" status --porcelain)" ] \
@@ -84,6 +86,8 @@ note "archetype 4: a real conflict - the same def-file line on both sides"
 WT="$WTS/SCRATCH-0003"
 perl -pi -e 's/\{GOAL\}/the conflicted goal/' "$WT/_grid4d/story/SCRATCH-0003.md"
 perl -pi -e 's/a scratch consumer Epic/the story-side def edit/' "$WT/_grid4d/story/SCRATCH.md"
+# the completion gate (AHA-0041 R4) refuses the unfilled template row
+perl -pi -e 's/name: R1_placeholder/name: R1_filled/; s/^\| R1_placeholder \|/| R1_filled |/; s/echo "TODO"/echo filled/' "$WT/_grid4d/story/SCRATCH-0003-tests.md"
 git -C "$WT" add -A && git -C "$WT" commit -q -m "SCRATCH-0003(docs): the story-side edits"
 perl -pi -e 's/a scratch consumer Epic/the main-side def edit/' _grid4d/story/SCRATCH.md
 git add -A && git commit -q -m "chore: the main-side def edit"

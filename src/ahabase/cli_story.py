@@ -4,7 +4,8 @@ Three commands over the consumer's own git repository: ``create``
 (mint: number by scan, worktree + branch, the story set from the
 pattern templates), ``status`` (what is: open stories, completed
 count) and ``complete`` (mark, tag ``v<STORY>``, merge to the main
-branch, archive, remove the worktree). No collab, no team log, no
+branch, archive, remove the worktree), plus ``test`` - a tests file's
+rows through the story test runner. No collab, no team log, no
 phases - the local lifecycle only. Every refusal names its reason;
 exit codes: 0 done, 1 refused, 2 a usage problem.
 
@@ -21,7 +22,7 @@ from pathlib import Path
 
 import click
 
-from . import story
+from . import story, story_tests
 from .epic import EpicError, load
 
 
@@ -87,3 +88,18 @@ def complete(root: Path, story_id: str):
         click.echo(f"story: {error}")
         sys.exit(1)
     click.echo(f"story: {story_id} completed - tagged, merged, archived")
+
+
+@story_group.command("test")
+@click.argument("tests_file", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.option("--dry-run", is_flag=True, help="List the rows, execute nothing.")
+@click.option("--only", default=None, help="Comma-separated row names to run.")
+def test_command(tests_file: Path, dry_run: bool, only: str | None):
+    """Run a tests file's rows: PASS/FAIL per row, the Execution table flipped, the head stamped.
+
+    TESTS_FILE is a story's -tests.md (its rows run from the tree root,
+    the _grid4d anchor's parent). Exit 0 when every row passed, 1 otherwise.
+    """
+    names = [n.strip() for n in only.split(",") if n.strip()] if only else None
+    _, code = story_tests.run_tests_from_file(tests_file, dry_run=dry_run, only=names)
+    sys.exit(code)
