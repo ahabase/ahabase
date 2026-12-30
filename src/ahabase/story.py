@@ -499,9 +499,11 @@ def _gate(worktree: Path, story: str) -> None:
     undefined row refuses. The gate is a check, not a recorder - the tests
     file is restored byte for byte after the run, red or green (the
     Execution table is the author's record of ``ahabase story test``) - and
-    rows that leave the worktree dirty refuse, naming the paths."""
+    rows that leave the worktree dirty or move its head refuse: the
+    rehearsal judged the tip, and the tag must name that same commit."""
     tests = worktree / "_grid4d" / "story" / f"{story}-tests.md"
     before = tests.read_bytes()
+    head = _git(worktree, "rev-parse", "HEAD")
     try:
         results, code = story_tests.run_tests_from_file(tests)
     finally:
@@ -515,6 +517,11 @@ def _gate(worktree: Path, story: str) -> None:
     if left:
         raise StoryError(f"the completion gate refuses {story}: the rows left the worktree "
                          f"dirty - {'; '.join(left.splitlines())}")
+    moved = _git(worktree, "rev-parse", "HEAD")
+    if moved != head:
+        raise StoryError(f"the completion gate refuses {story}: the rows moved the worktree's "
+                         f"head from {head[:12]} to {moved[:12]} - the rehearsed tip is no longer "
+                         f"the tip; drop the rows' commits, re-run complete {story}")
 
 
 def _archive_window(epic: Epic) -> None:

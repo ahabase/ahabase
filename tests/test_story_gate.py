@@ -186,6 +186,24 @@ def test_r4_rows_that_dirty_the_worktree_refuse(repo: Path) -> None:
     assert _snapshot(repo, "DEMO-0002") == before
 
 
+def test_r4_rows_that_move_the_head_refuse(repo: Path) -> None:
+    """A row that commits leaves a clean tree; the tag would then name a
+    commit the rehearsal never saw (review home-6455)."""
+    worktree = story.create(load(repo), "first story")
+    _rows(worktree, "DEMO-0002", """  - name: R1_commits
+    description: green, but commits in the worktree
+    command: git commit -q --allow-empty -m 'ROW COMMIT'
+    expect:
+      exit_code: 0""")
+    before = _snapshot(repo, "DEMO-0002")
+    with pytest.raises(story.StoryError, match="the rows moved the worktree's head"):
+        story.complete(load(repo), "DEMO-0002")
+    after = _snapshot(repo, "DEMO-0002")
+    assert after.pop("worktree_head") != before.pop("worktree_head")
+    assert after == before
+    assert "ROW COMMIT" not in _git_out(repo, "log", "--format=%s", "main")
+
+
 # --- R5: the archive rehearsal -------------------------------------------------
 
 POINTER = """# Demo Pointer
@@ -322,6 +340,8 @@ STORY_MUTANTS = [
      "test_r4_the_green_fixture_completes"),
     ("r4_gate_dirty_tree_ignored", [("    if left:\n", "    if False:\n")],
      "test_r4_rows_that_dirty_the_worktree_refuse"),
+    ("r4_gate_head_moved_ignored", [("    if moved != head:\n", "    if False:\n")],
+     "test_r4_rows_that_move_the_head_refuse"),
     ("r5_rehearsal_skipped", [("findings = _rehearse(worktree, story)", "findings = []")], REHEARSAL),
     ("r5_rehearsal_window_skipped", [("        _archive_window(load(export))\n", "")], REHEARSAL),
     ("r5_archive_window_no_op", [("    if not beyond:\n        return\n", "    return\n")], REHEARSAL),

@@ -31,7 +31,7 @@ tests:
     exit_code: 0
     timeout: 300
 - name: R4_the_completion_gate_runs_the_rows
-  description: a red row, the unfilled template row, a definition that cannot run and rows that dirty the worktree each refuse with none of the six writes made (mark, tag, merge commit, archive commit, worktree removal, branch deletion) and the tests file restored; the green fixture completes; the gate mutants (skipped, after the merge, red ignored, file not restored, dirt ignored) are killed; the lifecycle suites and the consumer leg complete through the gate
+  description: a red row, the unfilled template row, a definition that cannot run, rows that dirty the worktree and rows that move its head each refuse with none of the six writes made (mark, tag, merge commit, archive commit, worktree removal, branch deletion) and the tests file restored; the green fixture completes; the gate mutants (skipped, after the merge, red ignored, file not restored, dirt ignored, head move ignored) are killed; the lifecycle suites and the consumer leg complete through the gate
   command: '.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_gate.py -k r4 && .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story.py tests/test_story_parallel.py && AHABASE_LEG_PYTHON=python3.13 ./tests/consumer-leg.sh | grep -c "R1_filled: PASS" | grep -qx 2'
   expect:
     exit_code: 0
