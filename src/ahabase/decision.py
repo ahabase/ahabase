@@ -41,10 +41,12 @@ so results on such input are not trustworthy (the pattern's guidance rides a com
 ends at the next heading of level 1 to 3; only the first ``###
 Decisions`` block of a document is checked (the pattern places one);
 a changed path is relative and stays inside the Epic's root; a story
-counts as completed when its status starts with ``completed``; a
-picture is sought only in the Situation field's text (a table or fence
-at column 0 ends the field and does not count), an image link resolves
-from the story document's folder; whether the question contains
+counts as completed when its status is exactly ``completed``; a
+picture is sought only in the Situation field's lines (a table or fence
+at column 0 ends the field and does not count): a table is a separator
+row (dash cells, at least one pipe) under a row with the same number
+of cells, a fence is an opening line and a later closing line of the
+same marker, an image link resolves from the story document's folder; whether the question contains
 its answer, whether the picture is minimal, at the coarsest level and
 evidenced, and whether the options differ materially are judgement -
 not checked.
@@ -72,8 +74,8 @@ _DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 _CODE = re.compile(r"`([^`]+)`")
 _SUPERSEDES = re.compile(r"^(?:(?P<story>[A-Z][A-Z0-9-]*-\d+) )?D-(?P<n>\d+)$")
 CONSEQUENCES = ("enables:", "excludes:", "obliges:")
-_TABLE = re.compile(r"\|[ \t]*:?-+:?[ \t]*\|")  # a separator row cell, as GFM reads it
-_FENCE_MARK = re.compile(r"```|~~~")
+_SEPARATOR = re.compile(r"^\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?$")  # GFM delimiter row
+_FENCE_OPEN = re.compile(r"^(```|~~~)")
 _IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
 
 
@@ -84,6 +86,7 @@ class Entry:
     number: int
     fields: dict[str, str] = field(default_factory=dict)
     options: list[tuple[str, str]] = field(default_factory=list)  # (label, consequences)
+    lines: dict[str, list[str]] = field(default_factory=dict)  # each field's lines, stripped
 
 
 def block(text: str) -> str | None:
@@ -110,6 +113,7 @@ def entries(body: str) -> list[Entry]:
             if top:
                 current = top.group(1)
                 entry.fields[current] = top.group(2).strip()
+                entry.lines[current] = [top.group(2).strip()]
                 continue
             option = _OPTION.match(line)
             if option and current == "Options":
@@ -125,6 +129,7 @@ def entries(body: str) -> list[Entry]:
                     entry.options[-1] = (label, f"{text} {line.strip()}")
                 else:
                     entry.fields[current] = f"{entry.fields[current]} {line.strip()}".strip()
+                    entry.lines[current].append(line.strip())
         parsed.append(entry)
     return parsed
 
@@ -139,11 +144,25 @@ def _supersession_target(story_folder: Path, story: str, number: int) -> bool:
     return False
 
 
-def _has_picture(situation: str, root: Path, story_folder: Path) -> bool:
-    """Whether the Situation text carries a table, a fence or an image resolving inside root."""
-    if _TABLE.search(situation) or _FENCE_MARK.search(situation):
-        return True
-    for target in _IMAGE.findall(situation):
+def _cells(row: str) -> int:
+    """The number of cells of a table row, outer pipes optional."""
+    inner = row.strip()
+    inner = inner[1:] if inner.startswith("|") else inner
+    inner = inner[:-1] if inner.endswith("|") else inner
+    return inner.count("|") + 1
+
+
+def _has_picture(lines: list[str], root: Path, story_folder: Path) -> bool:
+    """Whether the Situation lines carry a table, a closed fence or an image resolving inside root."""
+    for i, line in enumerate(lines):
+        if (i and "|" in line and _SEPARATOR.match(line) and "|" in lines[i - 1]
+                and _cells(lines[i - 1]) == _cells(line)):
+            return True
+        opening = _FENCE_OPEN.match(line)
+        if opening and any(later.startswith(opening.group(1)) and not later.strip(opening.group(1)).strip()
+                           for later in lines[i + 1:]):
+            return True
+    for target in _IMAGE.findall(" ".join(lines)):
         if "://" in target or Path(target).is_absolute():
             continue
         path = (story_folder / target).resolve()
@@ -167,7 +186,8 @@ def check(text: str, root: Path, story_folder: Path, completed: bool) -> list[st
             if not entry.fields.get(part):
                 problems.append(f"{tag}: no {part.lower()}")
         situation = entry.fields.get("Situation", "")
-        if situation and not completed and not _has_picture(situation, root, story_folder):
+        if situation and not completed and not _has_picture(entry.lines["Situation"], root,
+                                                           story_folder):
             problems.append(f"{tag}: the situation carries no picture (a table, a fenced "
                             "block or an image inside the Epic, indented under the bullet)")
         question = entry.fields.get("Question", "")
