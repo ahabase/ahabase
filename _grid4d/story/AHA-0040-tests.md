@@ -36,7 +36,7 @@ tests:
 | R2_the_next_archive_is_validated | ✅ | 2026-12-30 |
 | R3_the_capability_map_and_suite_green | ✅ | 2026-12-30 |
 
-Run at c5cd7bda4a83f2fd63757490c6d148348e7ba692
+Run at 4e2b3572133ad78daa0aec2b30946f1a99a3d8e8
 ## Related
 
 - [AHA-0040](AHA-0040) - the parent story

@@ -7,19 +7,20 @@
 
 ## Consumed
 
-- [implementation-ahabase-development-capability-map](implementation-ahabase-development-capability-map) (Entry)
-- [AHA-0040-tests](AHA-0040-tests) (Check)
 - [AHA-0039-tests](AHA-0039-tests) (Check)
 - [AHA-0039](AHA-0039) (Entry)
-- [ontology-capabilities-index](ontology-capabilities-index) (Entry)
 - [AHABASE](AHABASE) (Entry)
-- [idea-single-push-story-completion](idea-single-push-story-completion) (Entry)
+- [implementation-story-lifecycle-blueprint](implementation-story-lifecycle-blueprint) (Rule)
 - {DOC} - why it was consumed
 
 ## Updated
 
+- [idea-single-push-story-completion](idea-single-push-story-completion) (Entry)
+- [ontology-capabilities-index](ontology-capabilities-index) (Entry)
 - {DOC} - what changed in it
 
 ## Created
 
+- [implementation-ahabase-development-capability-map](implementation-ahabase-development-capability-map) (Entry)
+- [AHA-0040-tests](AHA-0040-tests) (Check)
 - {DOC} - why it was created
