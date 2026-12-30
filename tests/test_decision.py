@@ -153,6 +153,7 @@ NO_PICTURE = "D-2: the situation carries no picture"
     "- **Situation:** s\n\n  ~~~\n  A -> 1\n  ~~~\n",
     "- **Situation:** s\n\n  ![the options](pictures/d2.png)\n",
     "- **Situation:** s\n\n  a | b\n  --- | ---\n  1 | 4\n",  # no outer pipes (review home-6402, 3)
+    "- **Situation:** s\n\n  plain header\n  | --- |\n  1\n",  # one column, pipeless header (home-6405)
 ])
 def test_each_picture_form_holds(tmp_path: Path, situation: str) -> None:
     """AHA-0039, R4: a table, a fence or an image resolving inside the Epic."""
@@ -172,6 +173,7 @@ def test_each_picture_form_holds(tmp_path: Path, situation: str) -> None:
     "- **Situation:** s\n\n  | a | b | c |\n  |---|---|\n",  # column count differs
     "- **Situation:** s\n\n  ```\n  an unclosed fence\n",
     "- **Situation:** s, inline ```code``` only\n",
+    "- **Situation:** s\n\n  plain header\n  ---\n  1\n",  # setext underline, no pipe: no table
     "- **Situation:** s\n\n  `| a | b |`\n  `|---|---|`\n",  # inline code (review home-6404, N1)
 ])
 def test_a_situation_without_a_picture_is_reported(tmp_path: Path, situation: str) -> None:

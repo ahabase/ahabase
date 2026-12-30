@@ -158,7 +158,7 @@ def _has_picture(lines: list[str], root: Path, story_folder: Path) -> bool:
     rows = [_INLINE.sub("", line) for line in lines]
     for i, line in enumerate(lines):
         row = rows[i]
-        if (i and "|" in row and _SEPARATOR.match(row) and "|" in rows[i - 1]
+        if (i and "|" in row and _SEPARATOR.match(row)
                 and _cells(rows[i - 1]) == _cells(row)):
             return True
         opening = _FENCE_OPEN.match(line)
