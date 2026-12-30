@@ -42,6 +42,13 @@ tests:
   expect:
     exit_code: 0
     timeout: 600
+- name: R6_knowledge_kept_true
+  description: the capability map names rows 6, 15 and 16 provided with the index's vocabulary and its summary counts them; validate and verify hold on a cold export of the head
+  command: '.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_capability_map.py && grep -qx "| 6 | .* | provided | story-test-runner | 8 |" _grid4d/implementation/implementation-ahabase-development-capability-map.md && d=$(mktemp -d) && git archive HEAD | tar -x -C "$d" && env -u PYTHONPATH .venv/bin/ahabase validate --root "$d" && env -u PYTHONPATH .venv/bin/ahabase verify --root "$d" && rm -rf "$d" && echo R6_OK'
+  expect:
+    exit_code: 0
+    stdout_contains: R6_OK
+    timeout: 300
 ```
 
 ## Execution

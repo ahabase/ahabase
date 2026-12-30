@@ -11,6 +11,7 @@
 - [implementation-story-lifecycle-blueprint](implementation-story-lifecycle-blueprint) (Rule)
 - [AHA-0036-tests](AHA-0036-tests) (Check)
 - [AHA-0040-tests](AHA-0040-tests) (Check)
+- [implementation-ahabase-development-capability-map](implementation-ahabase-development-capability-map) (Entry)
 
 ## Updated
 
