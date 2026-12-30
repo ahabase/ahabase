@@ -146,6 +146,20 @@ def test_history_and_archive_are_not_scanned_but_resolve(epic_tree):
     assert check.holds
 
 
+def test_a_path_link_into_the_story_folder_survives_the_archive(epic_tree):
+    """The archive moves a completed set into story/history/; a relative
+    path link that named it stays resolved (AHA-0040: the idea that named
+    ../story/AHA-0037 turned main red at the archive commit)."""
+    _write(epic_tree / "_grid4d/story/history/DEMO-0007.md", "# DEMO-0007\n")
+    _write(epic_tree / "_grid4d/idea/linked.md",
+           "- [the story](../story/DEMO-0007) and [its file](../story/DEMO-0007.md)\n")
+    check = containment.compute(load(epic_tree))
+    assert check.holds, check.unresolved
+    _write(epic_tree / "_grid4d/idea/linked.md", "- [the story](../story/DEMO-0008)\n")
+    check = containment.compute(load(epic_tree))
+    assert "../story/DEMO-0008" in check.unresolved["_grid4d/idea/linked.md"]
+
+
 def test_the_cli_gates_links(epic_tree):
     doc = epic_tree / "_grid4d/ontology/ontology-beta-blueprint.md"
     doc.write_text(doc.read_text(encoding="utf-8")

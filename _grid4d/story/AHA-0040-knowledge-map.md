@@ -7,6 +7,11 @@
 
 ## Consumed
 
+- [implementation-ahabase-development-capability-map](implementation-ahabase-development-capability-map) (Entry)
+- [AHA-0040-tests](AHA-0040-tests) (Check)
+- [AHA-0039-tests](AHA-0039-tests) (Check)
+- [AHA-0039](AHA-0039) (Entry)
+- [ontology-capabilities-index](ontology-capabilities-index) (Entry)
 - {DOC} - why it was consumed
 
 ## Updated

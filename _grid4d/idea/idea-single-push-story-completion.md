@@ -3,7 +3,7 @@
 > The operating engine's story completion pushes main twice within seconds; one combined push (or a guard on the archive-only commit) removes a cancelled-run oddity.
 
 **Type:** idea
-**Epic:** [AHABASE](../story/AHABASE)
+**Epic:** [AHABASE](AHABASE)
 **Raised by:** AHA-0037, 2026-11-23
 
 ## Observation
@@ -19,4 +19,4 @@ The completion flow lives in the operating engine (the evolucean `story complete
 
 ## Related
 
-- [AHA-0037](../story/AHA-0037) - the story that stops the cancellation
+- [AHA-0037](AHA-0037) - the story that stops the cancellation

@@ -9,19 +9,32 @@ Test requirements for AHA-0040. One test per requirement.
 ## Definition
 
 ```yaml
+pipefail: true
 tests:
-  - name: R1
-    description: TODO - describe what R1 verifies
-    command: echo "TODO"
-    expect:
-      exit_code: 0
+- name: R1_paths_survive_the_archive
+  description: an archived story path resolves as a link and as a Changed path; a story path that exists nowhere and a non-story path found only in another history/ are reported
+  command: PYTHONPATH=$PWD/src ~/ahabase/ahabase/.venv/bin/python -m pytest -q tests/test_vocabulary.py::test_a_path_link_into_the_story_folder_survives_the_archive tests/test_decision.py::test_a_changed_story_path_resolves_after_its_archival
+  expect:
+    exit_code: 0
+- name: R2_the_next_archive_is_validated
+  description: an export of the head with every completed story set moved to history/ validates and verifies; the same simulation on the AHA-0039 merge (before R1) reports the AHA-0037 findings main showed (control)
+  command: sim() { d=$(mktemp -d) && git archive $1 | tar -x -C $d && (cd $d && git init -q && n=0 && for s in _grid4d/story/AHA-[0-9][0-9][0-9][0-9].md; do if grep -q "^\*\*Status:\*\* completed" $s; then i=$(basename $s .md); mv _grid4d/story/$i.md _grid4d/story/$i-*.md _grid4d/story/history/; n=$((n+1)); fi; done; test $n -ge 1 && PYTHONPATH=$d/src ~/ahabase/ahabase/.venv/bin/python -m ahabase validate && PYTHONPATH=$d/src ~/ahabase/ahabase/.venv/bin/python -m ahabase verify); }; sim HEAD && ! sim 73a3662 >/dev/null 2>&1 && test "$(sim 73a3662 2>&1 | grep -c AHA-0037)" -ge 2
+  expect:
+    exit_code: 0
+- name: R3_the_capability_map_and_suite_green
+  description: every map row names an index capability exactly when covered, the summary counts the rows, the map names no method, and the full suite stays green
+  command: '! grep -n -i -E "evolucean|knowledge.usage" _grid4d/implementation/implementation-ahabase-development-capability-map.md && PYTHONPATH=$PWD/src ~/ahabase/ahabase/.venv/bin/python -m pytest -q tests/test_capability_map.py && PYTHONPATH=$PWD/src ~/ahabase/ahabase/.venv/bin/python -m pytest -q'
+  expect:
+    exit_code: 0
 ```
 
 ## Execution
 
 | Test | Result | Date |
 |------|--------|------|
-| R1 | pending | |
+| R1_paths_survive_the_archive | pending | |
+| R2_the_next_archive_is_validated | pending | |
+| R3_the_capability_map_and_suite_green | pending | |
 
 ## Related
 
