@@ -130,25 +130,58 @@ def test_no_plugins(monkeypatch):
     assert doctor.exit_code == 0 and "plugins: none installed" in doctor.output
 
 
-def test_package_never_imports_the_core():
-    """The dependency points from the core to this package, never back.
+def _declared_modules():
+    """The top-level modules the package may import: its own, and its declared dependencies'."""
+    import re
+    import tomllib
+    from importlib.metadata import packages_distributions
 
-    Static imports, and string literals naming the core anywhere in the
-    code (importlib.import_module, __import__, a subprocess call of the
-    core's CLI) - a dynamic import built from pieces is beyond a parse.
+    pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    declared = tomllib.loads(pyproject.read_text())["project"]["dependencies"]
+    dists = {re.split(r"[<>=!~\[; ]", d, maxsplit=1)[0].lower().replace("_", "-") for d in declared}
+    return {"ahabase"} | {module for module, owners in packages_distributions().items()
+                          if any(o.lower().replace("_", "-") in dists for o in owners)}
+
+
+def imports_outside(src: Path, allowed: set[str]):
+    """Every (file, name) whose top-level module is neither stdlib nor allowed.
+
+    Static imports, and a string literal handed to importlib.import_module
+    or __import__ - a dynamic import built from pieces is beyond a parse.
     """
-    forbidden = {"evolucean", "knowledge_usage_cli"}
-    src = Path(__file__).resolve().parents[1] / "src" / "ahabase"
-    for path in src.rglob("*.py"):
-        tree = ast.parse(path.read_text())
-        for node in ast.walk(tree):
+    import sys
+
+    for path in sorted(src.rglob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text())):
             names = []
             if isinstance(node, ast.Import):
                 names = [a.name for a in node.names]
-            elif isinstance(node, ast.ImportFrom) and node.module:
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
                 names = [node.module]
+            elif (isinstance(node, ast.Call) and node.args
+                  and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)
+                  and getattr(node.func, "attr", getattr(node.func, "id", None))
+                  in ("import_module", "__import__")):
+                names = [node.args[0].value]
             for name in names:
-                assert name.split(".")[0] not in forbidden, (path, name)
-            if isinstance(node, ast.Constant) and isinstance(node.value, str):
-                for word in forbidden | {"knowledge-usage"}:
-                    assert word not in node.value, (path, node.value)
+                top = name.split(".")[0]
+                if top not in sys.stdlib_module_names and top not in allowed:
+                    yield path.name, name
+
+
+def test_package_never_imports_the_core():
+    """The dependency points from a method to this package, never back.
+
+    Structural, so it names no method: every import of the package is the
+    standard library, the package itself, or a dependency pyproject declares.
+    """
+    src = Path(__file__).resolve().parents[1] / "src" / "ahabase"
+    assert not list(imports_outside(src, _declared_modules()))
+
+
+def test_the_import_guard_catches_an_undeclared_import(tmp_path):
+    """Control: an undeclared package, static or by import_module, is reported."""
+    (tmp_path / "m.py").write_text("import a_method_cli\nimport importlib\n"
+                                   "importlib.import_module('other_method.core')\nimport click\n")
+    found = [name for _, name in imports_outside(tmp_path, _declared_modules())]
+    assert found == ["a_method_cli", "other_method.core"]

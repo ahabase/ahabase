@@ -9,7 +9,7 @@
 
 ## Overview
 
-The graduation's Phase 1 (the dossier: `evolucean/_grid4d/subepic/evolucean-ahabase/implementation/evolucean-ahabase-wiki-dossier.md`): the method CLI's wiki layer - page generation into a local mirror, measured dormant there (stale mirror, no publish loop) - moved into the base as `ahabase.wiki` behind the one registry, and the missing publish tail built here so the capability completes its loop: the mirror becomes a clone of the repository's wiki remote, the synced delta commits, and the push rides the safe's credential chain under the Epic's declared GitHub account. This blueprint fixes the seam contract the method's flip story quotes, and records every departure from ported behavior.
+The graduation's Phase 1 (its dossier is kept on the method's side): the method CLI's wiki layer - page generation into a local mirror, measured dormant there (stale mirror, no publish loop) - moved into the base as `ahabase.wiki` behind the one registry, and the missing publish tail built here so the capability completes its loop: the mirror becomes a clone of the repository's wiki remote, the synced delta commits, and the push rides the safe's credential chain under the Epic's declared GitHub account. This blueprint fixes the seam contract the method's flip story quotes, and records every departure from ported behavior.
 
 ## Rules
 

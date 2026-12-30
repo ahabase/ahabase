@@ -91,7 +91,7 @@ def test_workspace_trio(tmp_path, monkeypatch):
 # ---- settings --------------------------------------------------------------------
 
 def test_missing_settings_is_normal_and_per_epic(workspace):
-    assert config.load_settings(epic="evolucean") == {}
+    assert config.load_settings(epic="amethod") == {}
     write_settings(workspace, "epicone",
                    "data_dir: ~/somewhere\nsession_stale_seconds: 120\n")
     settings = config.load_settings(epic="epicone")

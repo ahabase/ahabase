@@ -1,4 +1,4 @@
-"""The decision check's suite (AHA-0038, R5).
+"""The decision check's suite (AHA-0038, R5; the picture: AHA-0039, R4).
 
 Each shape violation of a ``### Decisions`` entry is reported, and a
 well-formed entry holds; the check folds into ``validate``.
@@ -24,6 +24,11 @@ GOOD = """## Notes
 **D-1 - where it lives** (pre-story ask, 2026-12-29)
 
 - **Situation:** a table of option -> consequences
+
+  | | A | B |
+  |---|---|---|
+  | lives | here | there |
+
 - **Question:** Where does it live?
 - **Options:**
   - **A - here** - enables: x; excludes: y;
@@ -35,6 +40,10 @@ GOOD = """## Notes
 **D-2 - a second thought** (2026-12-30)
 
 - **Situation:** s
+
+  ```
+  A -> 1   B -> 4
+  ```
 - **Question:** Again?
 - **Options:**
   - **A - yes** - enables: 1; excludes: 2; obliges: 3
@@ -68,7 +77,7 @@ def test_comment_is_not_an_entry_and_block_ends_at_heading() -> None:
 
 @pytest.mark.parametrize("old, new, expected", [
     ("**D-2 - a second", "**D-3 - a second", "D-3: numbered out of sequence (expected D-2)"),
-    ("- **Situation:** s\n", "", "D-2: no situation"),
+    ("- **Situation:** s\n\n  ```\n  A -> 1   B -> 4\n  ```\n", "", "D-2: no situation"),
     ("Again?", "Again", "D-2: the question does not end in '?'"),
     ("  - **B - no** - enables: 4; excludes: 5; obliges: 6\n", "",
      "D-2: 1 option(s) - an ask offers at least two"),
@@ -132,6 +141,57 @@ def test_open_ask_is_a_finding_only_once_completed(tmp_path: Path) -> None:
         "- **Changed:** none\n", "", 1)
     assert _check(text, tmp_path) == []
     assert _check(text, tmp_path, completed=True) == ["D-2: unanswered in a completed story"]
+
+
+D2_PICTURE = "- **Situation:** s\n\n  ```\n  A -> 1   B -> 4\n  ```\n"
+NO_PICTURE = "D-2: the situation carries no picture"
+
+
+@pytest.mark.parametrize("situation", [
+    "- **Situation:** s\n\n  | | A | B |\n  |---|---|---|\n  | x | 1 | 4 |\n",
+    "- **Situation:** s\n\n  | A | B |\n  |:--|--:|\n",
+    "- **Situation:** s\n\n  ~~~\n  A -> 1\n  ~~~\n",
+    "- **Situation:** s\n\n  ![the options](pictures/d2.png)\n",
+    "- **Situation:** s\n\n  a | b\n  --- | ---\n  1 | 4\n",  # no outer pipes (review home-6402, 3)
+    "- **Situation:** s\n\n  plain header\n  | --- |\n  1\n",  # one column, pipeless header (home-6405)
+    "- **Situation:** s\n\n  | `a|b` | c |\n  |---|---|---|\n",  # GFM splits the code span's pipe (home-6412)
+    "- **Situation:** s\n\n  `A` | `B`\n  --- | ---\n  1 | 2\n",  # code-span edge cells, no outer pipes (home-6413)
+])
+def test_each_picture_form_holds(tmp_path: Path, situation: str) -> None:
+    """AHA-0039, R4: a table, a fence or an image resolving inside the Epic."""
+    (tmp_path / "pictures").mkdir()
+    (tmp_path / "pictures" / "d2.png").write_bytes(b"png")
+    assert _check(GOOD.replace(D2_PICTURE, situation, 1), tmp_path) == []
+
+
+@pytest.mark.parametrize("situation", [
+    "- **Situation:** s, words only\n",
+    "- **Situation:** s\n\n| | A | B |\n|---|---|---|\n| x | 1 | 4 |\n\n",  # column 0
+    "- **Situation:** s\n\n  ![gone](pictures/missing.png)\n",
+    "- **Situation:** s\n\n  ![outside](../outside.png)\n",
+    "- **Situation:** s\n\n  ![remote](https://example.org/d2.png)\n",
+    "- **Situation:** s | no separator | row\n",
+    "- **Situation:** s, prose naming |---| inline\n",  # a cell token, no row (review home-6402, 3)
+    "- **Situation:** s\n\n  | a | b | c |\n  |---|---|\n",  # column count differs
+    "- **Situation:** s\n\n  ```\n  an unclosed fence\n",
+    "- **Situation:** s, inline ```code``` only\n",
+    "- **Situation:** s\n\n  plain header\n  ---\n  1\n",  # setext underline, no pipe: no table
+    "- **Situation:** s\n\n  plain text\n  | `x` --- |\n",  # no delimiter row (home-6412)
+    "- **Situation:** s\n\n  ````\n  code\n  ```\n",  # a shorter line does not close the fence (home-6417)
+    "- **Situation:** s\n\n  `| a | b |`\n  `|---|---|`\n",  # inline code (review home-6404, N1)
+])
+def test_a_situation_without_a_picture_is_reported(tmp_path: Path, situation: str) -> None:
+    (tmp_path.parent / "outside.png").write_bytes(b"png")
+    problems = _check(GOOD.replace(D2_PICTURE, situation, 1), tmp_path)
+    assert [p for p in problems if p.startswith("D-2")] == [problems[0]]
+    assert problems[0].startswith(NO_PICTURE), problems
+
+
+def test_a_completed_story_is_not_re_judged_for_its_picture(tmp_path: Path) -> None:
+    """D-1 of AHA-0039, option C: records stay true - an old ask gets no picture afterwards."""
+    text = GOOD.replace(D2_PICTURE, "- **Situation:** s, words only\n", 1)
+    assert _check(text, tmp_path, completed=True) == []
+    assert _check(text, tmp_path, completed=False)[0].startswith(NO_PICTURE)
 
 
 def test_cross_story_supersession_resolves_in_history(tmp_path: Path) -> None:

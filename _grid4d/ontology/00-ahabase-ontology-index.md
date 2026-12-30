@@ -1,6 +1,6 @@
 # ahabase Ontology
 
-> The open foundation of ahabase: the concepts of a tool for building a knowledge base in which everyone shares their knowledge under control or protects it - the base that methods such as evolucean extend.
+> The open foundation of ahabase: the concepts of a tool for building a knowledge base in which everyone shares their knowledge under control or protects it - the base that methods extend.
 
 **Status:** accepted by the Human (2026-10-25, [AHA-0004](AHA-0004))
 
@@ -8,9 +8,9 @@
 
 The premise (Human, 2026-10-25): the value of knowledge grows and must be protectable, while the cost of work - the creation of software included - falls. ahabase is therefore the tool to build a knowledge base where one's knowledge can be shared under control or protected. Its mechanism is open, because open code builds trust, adoption and contributions and a closed tool is cheap to rebuild anyway; what is protected is knowledge.
 
-This ontology is the **base** of the architecture. A method - evolucean is the first - is built on it and extends its concepts; the base never depends on a method. The same direction holds for code (a method imports the package) and for knowledge (a method's documents link to these, never the reverse).
+This ontology is the **base** of the architecture. A method is built on it and extends its concepts; the base never depends on a method. The same direction holds for code (a method imports the package) and for knowledge (a method's documents link to these, never the reverse).
 
-| | ahabase - the base (open) | a method, e.g. evolucean (protected) |
+| | ahabase - the base (open) | a method (protected) |
 |---|---|---|
 | What | the mechanism: structure that software can verify | the know-how: how to work well |
 | Contents | primitives, the knowledge format, trust and boundaries, the safe, the doors and the plugin contract, the basis of collaboration | shaping, gradients, measurement, karma, tuned patterns and playbooks, the coordination of review seats |
@@ -70,7 +70,7 @@ The safe's concepts - Safe Value through Scan Finding - moved to the ahabase-saf
 - **The boundary criterion** (Human, 2026-10-25) - a concept belongs to the base when it describes structure and can be verified deterministically: what a thing is, what it looks like, how it is checked. It belongs to a method when it describes how to work well, so that publishing it would hand over the method's advantage. Applying the criterion is a reviewed judgment: every concept blueprint states its **Placement** with the reason, a test checks that the line exists, and review checks the reason.
 - **Never back** (Human, 2026-10-25) - what enters the open zone stays open. The base takes in less, but for good: an open project that later closes what was open loses its community's trust.
 - **Collaboration in three layers** (Human, 2026-10-25) - the basis of collaboration of individuals and small teams (instances, sharing by zone, review, boundaries) is open, because it drives adoption; the collaboration of organizations (central policies, corporate identity, audit, compliance) is a paid layer; tuned playbooks and the coordination of review seats are a method's know-how.
-- **Direction** - a method's documents link to the base; the base names no document of a method. The Epic header still says that ahabase inherits evolucean, because the story workflow lives in evolucean's tooling: a known exception until the knowledge format and the story workflow move into the package; then the direction turns (the steps and the gate are in the architecture blueprint).
+- **Direction** - a method's documents link to the base; the base names no document of a method. The base declares no parent: the relationship to the method that incubates its capabilities is recorded on the method's side only. The Epic header's remaining **Inherits** line is the last mark of the time when the story workflow lived in the method's tooling; it is removed together with the method's own reader of it (the steps are in the architecture blueprint).
 - **Minimal** - every concept of the base is a public contract; it is defined when the next steps build on it, not in advance, and its **State** says whether it is implemented, implemented in part or planned.
 
 ## Ontology map

@@ -1,7 +1,7 @@
 """The workspace folders suite (AHA-0035, R2).
 
 The seven standard folders at the workspace root - the Human ruling of
-2026-11-22 (the proven evolucean topology, outside every repository):
+2026-11-22 (the method-proven topology, outside every repository):
 ``ensure`` creates the set in a fresh workspace, is idempotent, recreates
 what a consumer deletes, never touches existing contents, and no Epic
 repository ever receives any of the seven. The census holds both
