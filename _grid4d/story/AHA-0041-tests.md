@@ -55,7 +55,14 @@ tests:
 
 | Test | Result | Date |
 |------|--------|------|
+| R3_parity_with_the_recorded_reference | ✅ | 2026-12-30 |
+| R6_knowledge_kept_true | ✅ | 2026-12-30 |
+| R5_the_archive_rehearsal | ✅ | 2026-12-30 |
+| R1_engine_surface_and_mutants | ✅ | 2026-12-30 |
+| R4_the_completion_gate_runs_the_rows | ✅ | 2026-12-30 |
+| R2_door_green_from_a_cold_export | ✅ | 2026-12-30 |
 
+Run at a405e392297e94794df4f3b0b6d23640ebbd713a
 ## Related
 
 - [AHA-0041](AHA-0041) - Parent story
