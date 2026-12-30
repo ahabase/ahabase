@@ -33,11 +33,10 @@ tests:
 | Test | Result | Date |
 |------|--------|------|
 | R1_paths_survive_the_archive | ✅ | 2026-12-30 |
-| R2_the_next_archive_is_validated | ❌ | 2026-12-30 |
+| R2_the_next_archive_is_validated | ✅ | 2026-12-30 |
 | R3_the_capability_map_and_suite_green | ✅ | 2026-12-30 |
 
-Run at f3d711d3686b13ad8df2b7b7bd150e29da6fa9d0
-
+Run at c5cd7bda4a83f2fd63757490c6d148348e7ba692
 ## Related
 
 - [AHA-0040](AHA-0040) - the parent story
