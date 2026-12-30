@@ -62,7 +62,7 @@ tests:
 | R4_the_completion_gate_runs_the_rows | ✅ | 2026-12-30 |
 | R2_door_green_from_a_cold_export | ✅ | 2026-12-30 |
 
-Run at 8017d7ca41276125bc2f3c9508628d170e9bfc8f
+Run at 4870b0785f67ff0d001029a2ec60b5df1491a13e
 ## Related
 
 - [AHA-0041](AHA-0041) - Parent story
