@@ -17,8 +17,8 @@ tests:
   expect:
     exit_code: 0
 - name: R2_the_next_archive_is_validated
-  description: an export of the head with every completed story set moved to history/ validates and verifies; the same simulation on the AHA-0039 merge (before R1) reports the AHA-0037 findings main showed (control)
-  command: sim() { d=$(mktemp -d) && git archive $1 | tar -x -C $d && (cd $d && git init -q && n=0 && for s in _grid4d/story/AHA-[0-9][0-9][0-9][0-9].md; do if grep -q "^\*\*Status:\*\* completed" $s; then i=$(basename $s .md); mv _grid4d/story/$i.md _grid4d/story/$i-*.md _grid4d/story/history/; n=$((n+1)); fi; done; test $n -ge 1 && PYTHONPATH=$d/src ~/ahabase/ahabase/.venv/bin/python -m ahabase validate && PYTHONPATH=$d/src ~/ahabase/ahabase/.venv/bin/python -m ahabase verify); }; sim HEAD && ! sim 73a3662 >/dev/null 2>&1 && test "$(sim 73a3662 2>&1 | grep -c AHA-0037)" -ge 2
+  description: an export of the head, its in-progress story marked completed and the archive window applied by the engine itself, validates and verifies; the same simulation on the AHA-0039 merge (before R1) moves AHA-0037 and reports both findings main showed (control)
+  command: sim() { d=$(mktemp -d) && git archive $1 | tar -x -C $d && (cd $d && git init -q && for f in _grid4d/story/AHA-[0-9][0-9][0-9][0-9].md; do sed -i.bak "s/^\*\*Status:\*\* in_progress$/**Status:** completed/" $f && rm $f.bak; done && PYTHONPATH=$d/src ~/ahabase/ahabase/.venv/bin/python -c "from pathlib import Path; from ahabase.epic import load; from ahabase.story import _archive_window; _archive_window(load(Path.cwd()))" && ls _grid4d/story/history/ > /dev/null && git status --porcelain --untracked-files=all | grep -q "^?? _grid4d/story/history/" && PYTHONPATH=$d/src ~/ahabase/ahabase/.venv/bin/python -m ahabase validate && PYTHONPATH=$d/src ~/ahabase/ahabase/.venv/bin/python -m ahabase verify); }; sim HEAD && ! sim 73a3662 >/dev/null 2>&1 && test "$(sim 73a3662 2>&1 | grep -c AHA-0037)" -ge 2
   expect:
     exit_code: 0
 - name: R3_the_capability_map_and_suite_green
@@ -32,9 +32,11 @@ tests:
 
 | Test | Result | Date |
 |------|--------|------|
-| R1_paths_survive_the_archive | pending | |
-| R2_the_next_archive_is_validated | pending | |
-| R3_the_capability_map_and_suite_green | pending | |
+| R1_paths_survive_the_archive | ✅ | 2026-12-30 |
+| R2_the_next_archive_is_validated | ❌ | 2026-12-30 |
+| R3_the_capability_map_and_suite_green | ✅ | 2026-12-30 |
+
+Run at f3d711d3686b13ad8df2b7b7bd150e29da6fa9d0
 
 ## Related
 
