@@ -18,8 +18,8 @@ tests:
     exit_code: 0
     timeout: 600
 - name: R2_door_green_from_a_cold_export
-  description: an export of the head with a fresh venv holding only the base runs this file's other rows green through the ahabase door
-  command: 'd=$(mktemp -d) && git archive HEAD | tar -x -C "$d" && cd "$d" && git init -q && git add -A && git -c user.name=cold -c user.email=cold@example.invalid commit -qm export && uv venv -q --python 3.13 .venv && uv pip install -q --python .venv/bin/python -e ".[test]" && env -u PYTHONPATH .venv/bin/ahabase story test _grid4d/story/AHA-0041-tests.md --only R1_engine_surface_and_mutants,R3_parity_with_the_recorded_reference && cd / && rm -rf "$d" && echo R2_OK'
+  description: an export of the head (no history) with a fresh venv holding the base and its test extra runs every row the export can run - R1, R3, R4 and R6 - green through the ahabase door (R2 is this run, R5's history leg needs the history; D-3)
+  command: 'd=$(mktemp -d) && git archive HEAD | tar -x -C "$d" && cd "$d" && git init -q && git add -A && git -c user.name=cold -c user.email=cold@example.invalid commit -qm export && uv venv -q --python 3.13 .venv && uv pip install -q --python .venv/bin/python -e ".[test]" && env -u PYTHONPATH .venv/bin/ahabase story test _grid4d/story/AHA-0041-tests.md --only R1_engine_surface_and_mutants,R3_parity_with_the_recorded_reference,R4_the_completion_gate_runs_the_rows,R6_knowledge_kept_true && cd / && rm -rf "$d" && echo R2_OK'
   expect:
     exit_code: 0
     stdout_contains: R2_OK
