@@ -347,6 +347,8 @@ def test_init_mints_a_skeleton_that_validates(tmp_path: Path) -> None:
     from ahabase import capabilities
     report = capabilities.compute(epic)
     assert report.holds and report.declared == 0
+    from ahabase import story
+    assert story._findings(epic) == []  # the rehearsal's own judgement: nothing
 
 
 def test_init_adopts_a_non_empty_directory_without_git(tmp_path: Path) -> None:
