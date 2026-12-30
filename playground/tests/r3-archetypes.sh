@@ -46,6 +46,8 @@ cycle() {  # cycle NUMBER EDIT: create, one committed edit, status, complete
     (
         cd "$WT"
         eval "$EDIT"
+        # the completion gate (AHA-0041 R4) refuses the unfilled template row
+        perl -pi -e 's/name: R1_placeholder/name: R1_filled/; s/^\| R1_placeholder \|/| R1_filled |/; s/echo "TODO"/echo filled/' "_grid4d/story/SCRATCH-$NUMBER-tests.md"
         git add -A && git commit -q -m "SCRATCH-$NUMBER(docs): the one edit"
     )
     [ -z "$(git -C "$WT" status --porcelain)" ] \

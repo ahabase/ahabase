@@ -67,8 +67,12 @@ cd ../../../repos/scratch   # return to the Epic's main tree, on the declared br
   (`_worktrees/<repo>/<STORY>/`) - nothing worktree-shaped ever lands inside
   an Epic repository; `complete` runs from the Epic's main tree, on the
   branch the def file declares (`**Branch:**`, else git's default).
-- `complete` tags `v<STORY>`, merges `--no-ff`, archives beyond the declared
-  history window (`**StoryHistoryKeep:**`), and removes the worktree.
+- `complete` first runs the story's tests rows (`<STORY>-tests.md`) and
+  rehearses the archive on an export of the tip; a red row, the unfilled
+  template row `R1_placeholder`, or a finding the completion would add
+  refuses. Then it tags `v<STORY>`, merges `--no-ff`, archives beyond the
+  declared history window (`**StoryHistoryKeep:**`), and removes the worktree.
+  `ahabase story test <file>` runs the rows alone and records the table.
 - Every refusal names its reason - read it, fix what it names, re-run.
   Nothing is written before a refusal is cleared.
 - A conflicted merge aborts clean: resolve the conflict on the main branch,

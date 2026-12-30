@@ -10,8 +10,8 @@ Test requirements for {STORY}. One test per requirement.
 
 ```yaml
 tests:
-  - name: R1
-    description: TODO - describe what R1 verifies
+  - name: R1_placeholder
+    description: TODO - replace this row with one test per requirement (the completion gate refuses it)
     command: echo "TODO"
     expect:
       exit_code: 0
@@ -21,7 +21,7 @@ tests:
 
 | Test | Result | Date |
 |------|--------|------|
-| R1 | pending | |
+| R1_placeholder | pending | |
 
 ## Related
 

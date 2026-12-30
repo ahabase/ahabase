@@ -54,6 +54,37 @@ none
 """
 
 
+GREEN_TESTS = """# {STORY}-tests
+
+> Test definition for {STORY}.
+
+## Design
+
+One green row.
+
+## Definition
+
+```yaml
+tests:
+  - name: R1_green
+    description: a row that passes
+    command: echo green
+    expect:
+      stdout_contains: green
+```
+
+## Execution
+
+| Test | Result | Date |
+|------|--------|------|
+| R1_green | pending | |
+
+## Related
+
+- {STORY} - the parent story
+"""
+
+
 def _git(cwd: Path, *args: str) -> None:
     subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True)
 
@@ -73,6 +104,11 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
            "# DEMO-0001-tests\n\n## Design\n\n## Definition\n\n## Execution\n\n## Related\n")
     _write(root / "_grid4d/ontology/00-demo-ontology-index.md",
            "# demo Ontology\n\n## Vocabulary\n\n- [Alpha](ontology-alpha-blueprint)\n")
+    # the Epic's own tests template (it overrides the package default): one
+    # green row, so the completion gate (AHA-0041 R4) passes every story the
+    # lifecycle suites complete - the default's unfilled row is refused,
+    # proven in test_story_gate.py
+    _write(root / "_grid4d/pattern/demo-tests.md", GREEN_TESTS)
     _write(root / "_grid4d/ontology/ontology-alpha-blueprint.md",
            "# Alpha Blueprint\n\n**State:** planned\n\n## Overview\n\nA concept.\n\n## Related\n")
     _git(root, "init", "-q", "-b", "main")

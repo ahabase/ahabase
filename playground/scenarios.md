@@ -99,6 +99,10 @@ commit), re-run `complete`: exactly one merge commit and one tag result.
 - **Incomplete story set at complete**: create a story, delete its `-tests.md`
   from the worktree (committed), run `complete` - refused, naming the missing
   file; nothing written.
+- **Unfilled or red rows at complete**: create a story and leave its tests
+  template untouched (or commit a row that fails), run `complete` - refused,
+  naming the row (`R1_placeholder`, or the red row's name); nothing written,
+  the tests file unchanged.
 
 ## The isolation contract (always true, measured by the story's tests)
 

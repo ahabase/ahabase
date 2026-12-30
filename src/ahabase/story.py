@@ -29,8 +29,14 @@ whichever tree the command runs from.
   completed sets in ``story/`` within the window and the archived in
   ``history/``).
 - ``complete`` refuses a dirty worktree, an incomplete set, a root not
-  on the declared main branch (naming both branches), or a dirty root
-  - every refusal precedes every write - then marks the story
+  on the declared main branch (naming both branches), a dirty root, an
+  archive rehearsal with new findings (AHA-0041 R5: an export of the
+  tip, marked and archived by the same two functions the real completion
+  calls, then validated and verified - a finding the tip itself does not
+  show refuses) or a red row (AHA-0041 R4: the
+  completion gate runs the story's tests rows through the engine and
+  restores the tests file, so the gate itself writes nothing) - every
+  refusal precedes every write - then marks the story
   completed, tags ``v<STORY>`` at the head, merges ``--no-ff`` into
   the declared main branch, and archives: completed sets beyond the
   declared window move to ``story/history/`` - archived, never
@@ -52,16 +58,20 @@ Capability: story-lifecycle
 from __future__ import annotations
 
 import contextlib
+import io
 import re
 import subprocess
 import sys
+import tarfile
+import tempfile
 from datetime import date
 from pathlib import Path
 
 from filelock import Timeout
 
+from . import capabilities, containment, grid4d, lineage, story_tests
 from .config import get_workspace_dir
-from .epic import Epic, header
+from .epic import Epic, header, load
 from .grid4d import fill, pattern_template
 
 if sys.platform == "win32":  # pragma: no cover - exercised on the CI Windows lane
@@ -398,12 +408,17 @@ def complete(epic: Epic, story: str) -> None:
                 f"the root is on '{on}', not the main branch '{main}' - "
                 f"checkout {main} before completing {story}")
         _require_clean(root)
+        findings = _rehearse(worktree, story)
+        if findings:
+            raise StoryError(
+                f"the archive rehearsal of {story} reports {len(findings)} new finding(s) - "
+                f"the tree the completion would leave does not hold, nothing was written:\n"
+                + "\n".join(f"  {line}" for line in findings))
+        _gate(worktree, story)
 
         doc = story_dir / f"{story}.md"
         if _status_of(doc) != "completed":
-            doc.write_text(re.sub(r"^(\*\*Status:\*\*).*$", r"\1 completed",
-                                  doc.read_text(encoding="utf-8"), count=1, flags=re.MULTILINE),
-                           encoding="utf-8")
+            doc.write_text(_mark_completed(doc.read_text(encoding="utf-8")), encoding="utf-8")
             _git(worktree, "add", "-A")
             _git(worktree, "commit", "-m", f"{story}(chore): mark completed")
         if not _git(worktree, "tag", "-l", f"v{story}"):
@@ -428,6 +443,78 @@ def complete(epic: Epic, story: str) -> None:
 
         _git(root, "worktree", "remove", str(worktree))
         _git(root, "branch", "-d", branch)
+
+
+def _mark_completed(text: str) -> str:
+    """The story document marked completed - the one marking the rehearsal
+    and the real completion share."""
+    return re.sub(r"^(\*\*Status:\*\*).*$", r"\1 completed", text, count=1, flags=re.MULTILINE)
+
+
+def _findings(epic: Epic) -> list[str]:
+    """Every finding validate and verify report on a tree, one line each
+    (the verdict and summary lines left out)."""
+    lines = [str(finding) for finding in grid4d.validate(epic)]
+    lines += [line for line in capabilities.report(capabilities.compute(epic))
+              if line.startswith("CAPABILITY ")]
+    lines += [line for line in containment.report(containment.compute(epic))
+              if line.startswith("LINK ")]
+    lines += [line for line in lineage.report(lineage.compute(epic))
+              if line.startswith("DIVERGENCE ")]
+    return lines
+
+
+def _rehearse(worktree: Path, story: str) -> list[str]:
+    """The archive rehearsal: an export of the worktree's tip (its
+    committed tree, nothing beside it), the story marked completed and the
+    archive window applied by the functions the real completion calls,
+    then validate and verify on the result. Returns the findings the
+    completion would introduce - those the export shows after the marking
+    and the archive but not before (a tree that already carries a finding,
+    a fresh Epic without a capability vocabulary among them, still
+    completes; the completion never adds one). The export lives in a
+    temporary directory; nothing in the worktree or the root is touched."""
+    archive = subprocess.run(["git", "archive", "--format=tar", "HEAD"],
+                             cwd=worktree, capture_output=True)
+    if archive.returncode != 0:
+        raise StoryError(f"git archive HEAD failed: {archive.stderr.decode(errors='replace').strip()}")
+    with tempfile.TemporaryDirectory() as tmp:
+        export = Path(tmp) / worktree.name
+        export.mkdir()
+        with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
+            if hasattr(tarfile, "data_filter"):
+                tar.extractall(export, filter="data")
+            else:  # pragma: no cover - Python 3.11 before 3.11.4
+                tar.extractall(export)
+        before = set(_findings(load(export)))
+        doc = export / "_grid4d" / "story" / f"{story}.md"
+        doc.write_text(_mark_completed(doc.read_text(encoding="utf-8")), encoding="utf-8")
+        _archive_window(load(export))
+        return [line for line in _findings(load(export)) if line not in before]
+
+
+def _gate(worktree: Path, story: str) -> None:
+    """The completion gate: the story's tests rows run through the engine
+    (the engine's own variables, no caller refusal) and any red or
+    undefined row refuses. The gate is a check, not a recorder - the tests
+    file is restored byte for byte after the run, red or green (the
+    Execution table is the author's record of ``ahabase story test``) - and
+    rows that leave the worktree dirty refuse, naming the paths."""
+    tests = worktree / "_grid4d" / "story" / f"{story}-tests.md"
+    before = tests.read_bytes()
+    try:
+        results, code = story_tests.run_tests_from_file(tests)
+    finally:
+        tests.write_bytes(before)
+    if code != 0:
+        red = [result.name for result in results if not result.passed]
+        named = ", ".join(red) if red else "the definition does not run (no rows or no parse)"
+        raise StoryError(f"the completion gate refuses {story}: {named} - "
+                         f"nothing was written; fix the rows, commit, re-run complete {story}")
+    left = _git(worktree, "status", "--porcelain")
+    if left:
+        raise StoryError(f"the completion gate refuses {story}: the rows left the worktree "
+                         f"dirty - {'; '.join(left.splitlines())}")
 
 
 def _archive_window(epic: Epic) -> None:

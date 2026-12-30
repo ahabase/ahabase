@@ -30,6 +30,18 @@ tests:
   expect:
     exit_code: 0
     timeout: 300
+- name: R4_the_completion_gate_runs_the_rows
+  description: a red row, the unfilled template row, a definition that cannot run and rows that dirty the worktree each refuse with none of the six writes made (mark, tag, merge commit, archive commit, worktree removal, branch deletion) and the tests file restored; the green fixture completes; the gate mutants (skipped, after the merge, red ignored, file not restored, dirt ignored) are killed; the lifecycle suites and the consumer leg complete through the gate
+  command: '.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_gate.py -k r4 && .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story.py tests/test_story_parallel.py && AHABASE_LEG_PYTHON=python3.13 ./tests/consumer-leg.sh | grep -c "R1_filled: PASS" | grep -qx 2'
+  expect:
+    exit_code: 0
+    timeout: 900
+- name: R5_the_archive_rehearsal
+  description: an archive that leaves an unresolved link and an open ask that the marking turns into a finding each refuse with nothing written; a finding the tip already carries does not; the rehearsal and the completion share one marking and one window; the rehearsal mutants (skipped, window skipped, window no-op, marking skipped, absolute not delta, real marking diverging) are killed; and the AHA-0040 R2 simulation still passes, its tests file located in story/ or story/history/ and restored after the run
+  command: '.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_gate.py -k r5 && f= && for c in _grid4d/story/AHA-0040-tests.md _grid4d/story/history/AHA-0040-tests.md; do if [ -f "$c" ]; then f=$c; fi; done && test -n "$f" && k=$(mktemp) && cp "$f" "$k" && rc=0 && { env -u PYTHONPATH .venv/bin/ahabase story test "$f" --only R2_the_next_archive_is_validated || rc=$?; } && cp "$k" "$f" && rm "$k" && git diff --quiet -- "$f" && test "$rc" = 0'
+  expect:
+    exit_code: 0
+    timeout: 600
 ```
 
 ## Execution
