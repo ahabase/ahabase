@@ -172,6 +172,7 @@ def test_each_picture_form_holds(tmp_path: Path, situation: str) -> None:
     "- **Situation:** s\n\n  | a | b | c |\n  |---|---|\n",  # column count differs
     "- **Situation:** s\n\n  ```\n  an unclosed fence\n",
     "- **Situation:** s, inline ```code``` only\n",
+    "- **Situation:** s\n\n  `| a | b |`\n  `|---|---|`\n",  # inline code (review home-6404, N1)
 ])
 def test_a_situation_without_a_picture_is_reported(tmp_path: Path, situation: str) -> None:
     (tmp_path.parent / "outside.png").write_bytes(b"png")

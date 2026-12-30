@@ -76,6 +76,7 @@ _SUPERSEDES = re.compile(r"^(?:(?P<story>[A-Z][A-Z0-9-]*-\d+) )?D-(?P<n>\d+)$")
 CONSEQUENCES = ("enables:", "excludes:", "obliges:")
 _SEPARATOR = re.compile(r"^\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?$")  # GFM delimiter row
 _FENCE_OPEN = re.compile(r"^(```|~~~)")
+_INLINE = re.compile(r"(`+)[^`\n]*?\1")  # an inline code span: rendered literally, not a table
 _IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
 
 
@@ -154,9 +155,11 @@ def _cells(row: str) -> int:
 
 def _has_picture(lines: list[str], root: Path, story_folder: Path) -> bool:
     """Whether the Situation lines carry a table, a closed fence or an image resolving inside root."""
+    rows = [_INLINE.sub("", line) for line in lines]
     for i, line in enumerate(lines):
-        if (i and "|" in line and _SEPARATOR.match(line) and "|" in lines[i - 1]
-                and _cells(lines[i - 1]) == _cells(line)):
+        row = rows[i]
+        if (i and "|" in row and _SEPARATOR.match(row) and "|" in rows[i - 1]
+                and _cells(rows[i - 1]) == _cells(row)):
             return True
         opening = _FENCE_OPEN.match(line)
         if opening and any(later.startswith(opening.group(1)) and not later.strip(opening.group(1)).strip()
