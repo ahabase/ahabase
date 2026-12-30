@@ -109,6 +109,10 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     # lifecycle suites complete - the default's unfilled row is refused,
     # proven in test_story_gate.py
     _write(root / "_grid4d/pattern/demo-tests.md", GREEN_TESTS)
+    # the empty capability vocabulary init writes: the archive rehearsal
+    # (AHA-0041 R5) refuses any finding, so the scratch Epic verifies clean
+    _write(root / "_grid4d/ontology/ontology-capabilities-index.md",
+           "# demo Capabilities Index\n\n## Taxonomy\n")
     _write(root / "_grid4d/ontology/ontology-alpha-blueprint.md",
            "# Alpha Blueprint\n\n**State:** planned\n\n## Overview\n\nA concept.\n\n## Related\n")
     _git(root, "init", "-q", "-b", "main")

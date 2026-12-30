@@ -288,12 +288,43 @@ def test_r5_an_open_ask_refuses_once_the_marking_completes_the_story(repo: Path)
     assert _snapshot(repo, "DEMO-0002") == before
 
 
-def test_r5_a_finding_the_tip_already_carries_does_not_refuse(repo: Path) -> None:
-    """The scratch Epic declares no capability vocabulary - verify reports
-    it at the tip; the completion adds nothing, so it completes."""
+def test_r5_a_finding_the_tip_already_carries_refuses(repo: Path) -> None:
+    """The rule holds for the whole tree, not only for the increment: the
+    tip drops the capability vocabulary, verify reports it at the tip
+    already, and the completion is refused all the same, nothing written."""
     worktree = story.create(load(repo), "first story")
+    (worktree / "_grid4d/ontology/ontology-capabilities-index.md").unlink()
+    _git(worktree, "add", "-A")
+    _git(worktree, "commit", "-q", "-m", "DEMO-0002(docs): drop the vocabulary")
     assert any(line.startswith("CAPABILITY index missing") for line in
                story._findings(load(worktree)))
+    before = _snapshot(repo, "DEMO-0002")
+    with pytest.raises(story.StoryError, match="(?s)archive rehearsal of DEMO-0002.*"
+                                               "CAPABILITY index missing"):
+        story.complete(load(repo), "DEMO-0002")
+    assert _snapshot(repo, "DEMO-0002") == before
+
+
+def test_r5_a_link_the_story_itself_breaks_refuses(repo: Path) -> None:
+    """The story's own commit breaks a link (no archive involved): the tip
+    carries the finding, and the completion refuses it."""
+    worktree = story.create(load(repo), "first story")
+    _write(worktree / "_grid4d/idea/idea-dangling.md",
+           "# Dangling\n\n## Overview\n\nSee [gone](story/DEMO-9999.md).\n")
+    _git(worktree, "add", "-A")
+    _git(worktree, "commit", "-q", "-m", "DEMO-0002(docs): a dangling pointer")
+    before = _snapshot(repo, "DEMO-0002")
+    with pytest.raises(story.StoryError, match="(?s)archive rehearsal of DEMO-0002.*"
+                                               "idea-dangling.md"):
+        story.complete(load(repo), "DEMO-0002")
+    assert _snapshot(repo, "DEMO-0002") == before
+
+
+def test_r5_the_clean_tree_completes(repo: Path) -> None:
+    """The positive control: the scratch Epic verifies clean, so its first
+    story completes through the rehearsal."""
+    worktree = story.create(load(repo), "first story")
+    assert story._findings(load(worktree)) == []
     story.complete(load(repo), "DEMO-0002")
     assert _tags(repo) == ["vDEMO-0002"]
 
@@ -330,6 +361,12 @@ SHARED = "test_r5_the_rehearsal_and_the_completion_share_one_marking_and_one_win
 GATE_CALL = "        _gate(worktree, story)\n"
 MERGE_END = "\n        _archive_window(epic)\n"
 
+# the delta rule (findings after the marking minus those at the tip) put back
+DOC_LINE = '        doc = export / "_grid4d" / "story" / f"{story}.md"\n'
+DELTA = [(DOC_LINE, "        before = set(_findings(load(export)))\n" + DOC_LINE),
+         ("        return _findings(load(export))\n",
+          "        return [x for x in _findings(load(export)) if x not in before]\n")]
+
 # (id, [(span, replacement), ...], -k selection) - each span occurs once in story.py
 STORY_MUTANTS = [
     ("r4_gate_skipped", [(GATE_CALL, "")], REFUSAL),
@@ -353,8 +390,10 @@ STORY_MUTANTS = [
      [('        doc.write_text(_mark_completed(doc.read_text(encoding="utf-8")), '
        'encoding="utf-8")\n        _archive_window(load(export))', "        _archive_window(load(export))")],
      REHEARSAL),
-    ("r5_rehearsal_absolute_not_delta", [("if line not in before]", "]")],
-     "test_r5_a_finding_the_tip_already_carries_does_not_refuse"),
+    ("r5_rehearsal_delta_not_absolute", DELTA,
+     "test_r5_a_finding_the_tip_already_carries_refuses"),
+    ("r5_rehearsal_delta_misses_the_storys_own_break", DELTA,
+     "test_r5_a_link_the_story_itself_breaks_refuses"),
     ("r5_real_marking_diverges",
      [("            doc.write_text(_mark_completed(doc.read_text(encoding=\"utf-8\")), "
        "encoding=\"utf-8\")\n",

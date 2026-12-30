@@ -263,13 +263,15 @@ def test_mutant_markdown_outside_the_pinned_data_directory(artifacts, tmp_path):
 
 
 def test_the_shipped_templates_are_canonical_package_data(artifacts):
-    """Green over the real artifacts: the four pattern templates ride the
-    wheel as allowed members, byte-identical to their sources (AHA-0030)."""
+    """Green over the real artifacts: the five pattern templates ride the
+    wheel as allowed members, byte-identical to their sources (AHA-0030;
+    the capabilities index, AHA-0041)."""
     wheel, _ = artifacts
     with zipfile.ZipFile(wheel) as archive:
         members = sorted(n for n in archive.namelist()
                          if n.startswith("ahabase/patterns/"))
-    assert members == ["ahabase/patterns/epic.md", "ahabase/patterns/knowledge-map.md",
+    assert members == ["ahabase/patterns/capabilities-index.md",
+                       "ahabase/patterns/epic.md", "ahabase/patterns/knowledge-map.md",
                        "ahabase/patterns/story.md", "ahabase/patterns/tests.md"]
     for member in members:
         source = PROJECT_ROOT / "src" / "ahabase" / "patterns" / member.split("/")[-1]

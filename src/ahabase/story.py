@@ -411,7 +411,7 @@ def complete(epic: Epic, story: str) -> None:
         findings = _rehearse(worktree, story)
         if findings:
             raise StoryError(
-                f"the archive rehearsal of {story} reports {len(findings)} new finding(s) - "
+                f"the archive rehearsal of {story} reports {len(findings)} finding(s) - "
                 f"the tree the completion would leave does not hold, nothing was written:\n"
                 + "\n".join(f"  {line}" for line in findings))
         _gate(worktree, story)
@@ -468,12 +468,12 @@ def _rehearse(worktree: Path, story: str) -> list[str]:
     """The archive rehearsal: an export of the worktree's tip (its
     committed tree, nothing beside it), the story marked completed and the
     archive window applied by the functions the real completion calls,
-    then validate and verify on the result. Returns the findings the
-    completion would introduce - those the export shows after the marking
-    and the archive but not before (a tree that already carries a finding,
-    a fresh Epic without a capability vocabulary among them, still
-    completes; the completion never adds one). The export lives in a
-    temporary directory; nothing in the worktree or the root is touched."""
+    then validate and verify on the result. Returns every finding the
+    result carries - the rule holds for the whole tree the completion
+    leaves, not only for what the story or its completion adds: a finding
+    the tip already carries refuses too (a fresh Epic holds - init writes
+    its empty capability vocabulary). The export lives in a temporary
+    directory; nothing in the worktree or the root is touched."""
     archive = subprocess.run(["git", "archive", "--format=tar", "HEAD"],
                              cwd=worktree, capture_output=True)
     if archive.returncode != 0:
@@ -486,11 +486,10 @@ def _rehearse(worktree: Path, story: str) -> list[str]:
                 tar.extractall(export, filter="data")
             else:  # pragma: no cover - Python 3.11 before 3.11.4
                 tar.extractall(export)
-        before = set(_findings(load(export)))
         doc = export / "_grid4d" / "story" / f"{story}.md"
         doc.write_text(_mark_completed(doc.read_text(encoding="utf-8")), encoding="utf-8")
         _archive_window(load(export))
-        return [line for line in _findings(load(export)) if line not in before]
+        return _findings(load(export))
 
 
 def _gate(worktree: Path, story: str) -> None:

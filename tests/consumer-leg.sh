@@ -100,6 +100,7 @@ _grid4d/implementation
 _grid4d/issue
 _grid4d/metric
 _grid4d/ontology
+_grid4d/ontology/ontology-capabilities-index.md
 _grid4d/pattern
 _grid4d/playbook
 _grid4d/story
@@ -189,6 +190,7 @@ _grid4d/implementation
 _grid4d/issue
 _grid4d/metric
 _grid4d/ontology
+_grid4d/ontology/ontology-capabilities-index.md
 _grid4d/pattern
 _grid4d/playbook
 _grid4d/story
@@ -208,6 +210,7 @@ _grid4d/implementation
 _grid4d/issue
 _grid4d/metric
 _grid4d/ontology
+_grid4d/ontology/ontology-capabilities-index.md
 _grid4d/pattern
 _grid4d/playbook
 _grid4d/story
