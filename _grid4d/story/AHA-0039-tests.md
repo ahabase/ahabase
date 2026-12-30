@@ -44,7 +44,7 @@ tests:
 
 Row polarity rehearsed at 0e52c4b (R1 red on an added mention, R3 red on a dropped verify step).
 
-Run at 5859c4eb370d0ae0fc21e2dbd931065a45b695bc
+Run at b73cb09141824327ac32f73cf30be39b310d0aa4
 ## Related
 
 - [AHA-0039](AHA-0039) - the parent story
