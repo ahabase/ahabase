@@ -38,8 +38,17 @@ overview placeholder, commit, then:
 ../../.venv/bin/ahabase story create "carry code on the declared branch" --root .
 cd ../../_worktrees/messy/MESSY-0001 && edit + git add -A + git commit
 cd ../../../repos/messy                            # the main tree, on trunk
-../../.venv/bin/ahabase story complete MESSY-0001 --root .
+../../.venv/bin/ahabase story complete MESSY-0001 --root .   # refused: the code carries no lineage
 ```
+
+The first completion is refused: the archive rehearsal judges the whole
+tree, and the adopted `src/lib.py` is a module no blueprint claims
+(`DIVERGENCE unclaimed-module: lib`, `DIVERGENCE back-link: lib`). The
+first story grounds the code: in the worktree, an
+`_grid4d/implementation/implementation-messy-tool-blueprint.md` whose
+`**Code:** lib` names the module, and an `Implements:
+implementation-messy-tool-blueprint` line in `src/lib.py`'s docstring;
+commit, then re-run `complete` - it lands.
 
 The landing is measured three ways: the merge commit sits on `trunk`
 (`git log --merges`), the tag `vMESSY-0001` resolves to the story branch tip

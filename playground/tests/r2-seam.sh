@@ -66,6 +66,34 @@ perl -pi -e 's/name: R1_placeholder/name: R1_filled/; s/^\| R1_placeholder \|/| 
 git -C "$WORKTREE" add -A
 git -C "$WORKTREE" $GITUSER commit -q -m "MESSY-0001(docs): the one edit"
 
+note "story complete refuses the ungrounded code (AHA-0041 D-1, D-2)"
+# the rehearsal judges the whole tree: the adopted module carries no lineage
+if "$AHABASE" story complete MESSY-0001 --root . >"$SANDBOX/ungrounded.txt" 2>&1; then
+    fail "complete accepted a tree whose code carries no lineage"
+fi
+grep -q "DIVERGENCE unclaimed-module: lib" "$SANDBOX/ungrounded.txt" \
+    || fail "the refusal does not name the unclaimed module"
+[ -z "$(git tag -l vMESSY-0001)" ] || fail "the refused completion wrote the tag"
+
+note "the first story grounds the code: one blueprint, one Implements line"
+# git carries no empty folder: the worktree has no implementation/ until a file lands
+mkdir -p "$WORKTREE/_grid4d/implementation"
+cat > "$WORKTREE/_grid4d/implementation/implementation-messy-tool-blueprint.md" <<'EOF'
+# Messy Tool Blueprint
+
+**Code:** lib
+
+## Overview
+
+The adopted tool module.
+
+## Related
+EOF
+printf '"""The adopted tool.\n\nImplements: implementation-messy-tool-blueprint\n"""\n\n' \
+    | cat - "$WORKTREE/src/lib.py" > "$SANDBOX/lib.py" && mv "$SANDBOX/lib.py" "$WORKTREE/src/lib.py"
+git -C "$WORKTREE" add -A
+git -C "$WORKTREE" $GITUSER commit -q -m "MESSY-0001(docs): ground the adopted code"
+
 note "story complete: the landing on trunk"
 [ "$(git branch --show-current)" = "trunk" ] || fail "the root left trunk mid-scenario"
 "$AHABASE" story complete MESSY-0001 --root . || fail "story complete refused"

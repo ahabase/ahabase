@@ -37,7 +37,7 @@ tests:
     exit_code: 0
     timeout: 900
 - name: R5_the_archive_rehearsal
-  description: an archive that leaves an unresolved link and an open ask that the marking turns into a finding each refuse with nothing written; a finding the tip already carries does not; the rehearsal and the completion share one marking and one window; the rehearsal mutants (skipped, window skipped, window no-op, marking skipped, absolute not delta, real marking diverging) are killed; and the AHA-0040 R2 simulation still passes, its tests file located in story/ or story/history/ and restored after the run
+  description: an archive that leaves an unresolved link and an open ask that the marking turns into a finding each refuse with nothing written; so do a finding the tip already carries and a link the story's own commit breaks, while the clean tree completes; the rehearsal and the completion share one marking and one window; the rehearsal mutants (skipped, window skipped, window no-op, marking skipped, delta not absolute, delta missing the story's own break, real marking diverging) are killed; and the AHA-0040 R2 simulation still passes, its tests file located in story/ or story/history/ and restored after the run
   command: '.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_gate.py -k r5 && f= && for c in _grid4d/story/AHA-0040-tests.md _grid4d/story/history/AHA-0040-tests.md; do if [ -f "$c" ]; then f=$c; fi; done && test -n "$f" && k=$(mktemp) && cp "$f" "$k" && rc=0 && { env -u PYTHONPATH .venv/bin/ahabase story test "$f" --only R2_the_next_archive_is_validated || rc=$?; } && cp "$k" "$f" && rm "$k" && git diff --quiet -- "$f" && test "$rc" = 0'
   expect:
     exit_code: 0
