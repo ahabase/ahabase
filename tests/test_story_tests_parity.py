@@ -1,7 +1,7 @@
 """The story test runner against the recorded reference (AHA-0041 R3, the cold leg).
 
 The live parity runs on a development machine, where the reference
-runner is installed (playground/parity.py). A cold export has no
+runner is installed (its harness is kept off the public tree). A cold export has no
 reference runner, so this suite compares the base runner against a
 recording of the reference's static records over this repository's own
 story tests files - every value digested (sha256, 16 hex), the source

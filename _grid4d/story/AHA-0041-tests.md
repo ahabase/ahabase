@@ -4,7 +4,7 @@
 
 ## Design
 
-One row per requirement, each runnable from a cold export with nothing but the base installed (R2 runs the others there through the door). The rows use the tree's own `.venv` (an editable install of the tree). The R3 live leg needs the proven runner, which a cold export does not carry: it runs on the development machine (`playground/parity.py`), its run pinned to the head and recorded in the story's Notes; the cold leg (the recorded reference) is a row here.
+One row per requirement, each runnable from a cold export with nothing but the base installed (R2 runs the others there through the door). The rows use the tree's own `.venv` (an editable install of the tree). The R3 live leg needs the proven runner, which a cold export does not carry: it runs on the development machine (a harness kept off the public tree, D-4), its run pinned to the head and recorded in the story's Notes; the cold leg (the recorded reference) is a row here.
 
 ## Definition
 
