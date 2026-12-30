@@ -158,6 +158,10 @@ def test_a_path_link_into_the_story_folder_survives_the_archive(epic_tree):
     _write(epic_tree / "_grid4d/idea/linked.md", "- [the story](../story/DEMO-0008)\n")
     check = containment.compute(load(epic_tree))
     assert "../story/DEMO-0008" in check.unresolved["_grid4d/idea/linked.md"]
+    _write(epic_tree / "_grid4d/idea/history/DEMO-0009.md", "# DEMO-0009\n")
+    _write(epic_tree / "_grid4d/issue/linked.md", "- [elsewhere](../idea/DEMO-0009)\n")
+    check = containment.compute(load(epic_tree))
+    assert "../idea/DEMO-0009" in check.unresolved["_grid4d/issue/linked.md"]
 
 
 def test_the_cli_gates_links(epic_tree):
