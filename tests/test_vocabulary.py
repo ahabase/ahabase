@@ -81,11 +81,15 @@ def test_a_hand_written_link_out_of_the_repository_fails(epic_tree):
                for line in containment.report(check))
 
 
-def test_the_declared_generator_exceptions_ride(epic_tree):
+def test_no_name_is_exempt(epic_tree):
+    """AHA-0039, R2: the generator exceptions are retired - a header naming
+    a blueprint outside the repository is a dead link like any other."""
     doc = epic_tree / "_grid4d/story/note.md"
-    _write(doc, "- [Story pattern](implementation-story-blueprint) - minted header\n")
+    _write(doc, "**Blueprint:** [implementation-story-blueprint](implementation-story-blueprint)\n")
     check = containment.compute(load(epic_tree))
-    assert check.holds and check.exempted == 1
+    assert not check.holds and check.exempted == 0
+    assert check.unresolved == {"_grid4d/story/note.md": ["implementation-story-blueprint"]}
+    assert not hasattr(containment, "GENERATOR_EXCEPTIONS")
 
 
 def test_only_declared_hook_rows_ride(epic_tree):
@@ -93,7 +97,7 @@ def test_only_declared_hook_rows_ride(epic_tree):
     km = epic_tree / "_grid4d/story/DEMO-knowledge-map.md"
     _write(km, "## Consumed\n\n"
                "- [Concepts](DEMO-Concepts) (Generated)\n"
-               "- [a rule](evolucean/evolucean-story) (Rule)\n")
+               "- [a rule](amethod/amethod-story) (Rule)\n")
     check = containment.compute(load(epic_tree))
     assert check.holds and check.exempted == 2
 
@@ -111,10 +115,10 @@ def test_a_name_only_dead_row_in_a_map_fails(epic_tree):
 
 def test_hand_written_prose_in_a_knowledge_map_does_not_ride(epic_tree):
     km = epic_tree / "_grid4d/story/DEMO-knowledge-map.md"
-    _write(km, "See [the method's pattern](evolucean/evolucean-story) in prose.\n")
+    _write(km, "See [the method's pattern](amethod/amethod-story) in prose.\n")
     check = containment.compute(load(epic_tree))
     assert not check.holds
-    assert "evolucean/evolucean-story" in check.unresolved[
+    assert "amethod/amethod-story" in check.unresolved[
         km.relative_to(epic_tree).as_posix()]
 
 

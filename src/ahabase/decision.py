@@ -25,7 +25,11 @@ review and the Human); an answer names one of the options and carries
 a date; an answered entry says what it changed, and every path it
 names exists inside the Epic; a supersession names an earlier entry that exists. An
 entry with no answer yet is an ask still open - a finding only once
-the story is completed.
+the story is completed. The situation carries a picture (AHA-0039): a
+markdown table (its separator row), a fenced block or an image link
+that resolves inside the Epic, indented under the Situation bullet; a
+completed story is a record and is not re-judged for it (drawing a
+picture into an old ask afterwards would falsify the record).
 
 Stated coverage: well-formed HTML comments and fenced code blocks
 (backtick or tilde fences) are removed from the whole document before
@@ -37,9 +41,13 @@ so results on such input are not trustworthy (the pattern's guidance rides a com
 ends at the next heading of level 1 to 3; only the first ``###
 Decisions`` block of a document is checked (the pattern places one);
 a changed path is relative and stays inside the Epic's root; a story
-counts as completed when its status starts with ``completed``; whether the question contains
-its answer, whether the picture is minimal and whether the options
-differ materially are judgement - not checked.
+counts as completed when its status starts with ``completed``; a
+picture is sought only in the Situation field's text (a table or fence
+at column 0 ends the field and does not count), an image link resolves
+from the story document's folder; whether the question contains
+its answer, whether the picture is minimal, at the coarsest level and
+evidenced, and whether the options differ materially are judgement -
+not checked.
 
 Implements: implementation-decision-check-blueprint
 Blueprint: implementation-decision-check-blueprint
@@ -64,6 +72,9 @@ _DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 _CODE = re.compile(r"`([^`]+)`")
 _SUPERSEDES = re.compile(r"^(?:(?P<story>[A-Z][A-Z0-9-]*-\d+) )?D-(?P<n>\d+)$")
 CONSEQUENCES = ("enables:", "excludes:", "obliges:")
+_TABLE = re.compile(r"\|[ \t]*:?-+:?[ \t]*\|")  # a separator row cell, as GFM reads it
+_FENCE_MARK = re.compile(r"```|~~~")
+_IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
 
 
 @dataclass
@@ -128,6 +139,19 @@ def _supersession_target(story_folder: Path, story: str, number: int) -> bool:
     return False
 
 
+def _has_picture(situation: str, root: Path, story_folder: Path) -> bool:
+    """Whether the Situation text carries a table, a fence or an image resolving inside root."""
+    if _TABLE.search(situation) or _FENCE_MARK.search(situation):
+        return True
+    for target in _IMAGE.findall(situation):
+        if "://" in target or Path(target).is_absolute():
+            continue
+        path = (story_folder / target).resolve()
+        if root.resolve() in path.parents and path.is_file():
+            return True
+    return False
+
+
 def check(text: str, root: Path, story_folder: Path, completed: bool) -> list[str]:
     """Every shape violation of the story's decision entries, as ``D-<n>: <detail>`` lines."""
     body = block(text)
@@ -142,6 +166,10 @@ def check(text: str, root: Path, story_folder: Path, completed: bool) -> list[st
         for part in ("Situation", "Question"):
             if not entry.fields.get(part):
                 problems.append(f"{tag}: no {part.lower()}")
+        situation = entry.fields.get("Situation", "")
+        if situation and not completed and not _has_picture(situation, root, story_folder):
+            problems.append(f"{tag}: the situation carries no picture (a table, a fenced "
+                            "block or an image inside the Epic, indented under the bullet)")
         question = entry.fields.get("Question", "")
         if question and not question.rstrip().endswith("?"):
             problems.append(f"{tag}: the question does not end in '?'")

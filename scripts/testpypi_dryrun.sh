@@ -7,7 +7,7 @@
 # upload, so nothing leaves the tree that the scan has not cleared.
 # Nothing beyond TestPyPI happens here - the production publish, the
 # PyPI name reservation and the public repository each wait for the
-# Human's go (the MVP ruling, EVOLUCEAN-0555).
+# Human's go (the MVP ruling).
 #
 # Token: the upload reads TWINE_USERNAME / TWINE_PASSWORD from the
 # environment; run the whole script through the safe so the token never

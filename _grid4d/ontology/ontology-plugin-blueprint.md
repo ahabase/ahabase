@@ -1,6 +1,6 @@
 # Plugin Blueprint
 
-> A distribution that builds on ahabase and registers its capabilities into the registry - a method such as evolucean is one.
+> A distribution that builds on ahabase and registers its capabilities into the registry - a method is one.
 
 **Ontology:** [00-ahabase-ontology-index](00-ahabase-ontology-index) → Platform → Plugin
 **Placement:** base - a contract and its loading rules, tested

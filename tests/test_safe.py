@@ -572,7 +572,7 @@ def test_a_scope_only_target_writes_nothing_and_is_named(fake_keyring, fake_targ
 
 
 def test_credential_answers_for_a_scope_only_target(fake_keyring):
-    """The load-bearing property EVOLUCEAN-0528 waits on: a host whose
+    """The load-bearing property a method's credential flip waits on: a host whose
     only declaration is scope-only still gets its answer - the helper
     reads the safe's store value, indifferent to the copy field."""
     s = Safe()

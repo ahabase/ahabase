@@ -1,6 +1,6 @@
 # issue: `ahabase verify` is red on main and the CI does not run it
 
-**Status:** open
+**Status:** resolved (AHA-0039: `ahabase validate` and `ahabase verify` run after the suite in `.github/workflows/tests.yml`, on the fresh checkout; both green on a clean export of the story head, and the cold CI of the export ran them)
 **Type:** rule enforcement gap (Links point inward, 0 Public content only), silent failure
 **First seen:** 2026-11-09, architecture review of the package at v0.0028.0.0000.00; corrected the same day after a fresh-clone run (the 65 generated failures are not in git)
 **Serves:** [AHABASE-Priorities](AHABASE-Priorities) row 4 (trust: every graduation passes the open-zone checks), and so every row
