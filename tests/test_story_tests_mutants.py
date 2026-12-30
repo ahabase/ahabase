@@ -24,8 +24,9 @@ import ahabase
 
 PACKAGE = Path(ahabase.__file__).parent
 SUITE = Path(__file__).parent / "test_story_tests.py"
+PARITY = Path(__file__).parent / "test_story_tests_parity.py"
 
-# (id, module, span, replacement, -k selection)
+# (id, module, span, replacement, -k selection[, suite])
 MUTANTS = [
     # the judges, each disabled
     ("judge-exit-code", "expectations.py", "    _check_exit_code,\n", "", "test_judge and exit"),
@@ -114,6 +115,16 @@ MUTANTS = [
      '"file_contains", "timeout", "cwd", "allow_' + 'live_send",', "test_custody"),
     ("custody-send-list-in-base", "engine.py", 'TEMPLATE_ROW = "R1_placeholder"',
      'TEMPLATE_ROW = "R1_placeholder"\nSENDS = ("collab' + ' chat send",)', "test_custody"),
+    # the recorded reference (R3, the cold leg): a drift from the proven runner is red
+    ("parity-frame-drift", "command.py", 'return "set -e\\n" + command, None',
+     'return "set -e \\n" + command, None', "test_base_matches_the_recorded_reference", PARITY),
+    ("parity-lint-drift", "definition.py", "def pipeline_warnings(content: str) -> list[str]:",
+     "def pipeline_warnings(content: str) -> list[str]:\n    return []\n\n\ndef _unused(content):",
+     "test_base_matches_the_recorded_reference", PARITY),
+    ("parity-outcome-drift", "expectations.py", "    _check_file_exists,\n", "",
+     "test_fixture_rows_match", PARITY),
+    ("parity-text-judge-drift", "expectations.py",
+     '    _check_text("stderr_not_contains", "stderr", False),\n', "", "test_fixture_rows_match", PARITY),
 ]
 
 
@@ -123,12 +134,12 @@ def _copy(tmp_path: Path) -> Path:
     return src
 
 
-def _child(src: Path, selection: str) -> subprocess.CompletedProcess:
+def _child(src: Path, selection: str, suite: Path = SUITE) -> subprocess.CompletedProcess:
     env = {**os.environ, "PYTHONPATH": str(src), "PYTHONDONTWRITEBYTECODE": "1"}
     probe = subprocess.run([sys.executable, "-c", "import ahabase; print(ahabase.__file__)"],
                            env=env, capture_output=True, text=True)
     assert probe.stdout.strip() == str(src / "ahabase" / "__init__.py"), probe
-    return subprocess.run([sys.executable, "-m", "pytest", str(SUITE), "-q", "-x",
+    return subprocess.run([sys.executable, "-m", "pytest", str(suite), "-q", "-x",
                            "-p", "no:cacheprovider", "-k", selection],
                           env=env, capture_output=True, text=True, timeout=300)
 
@@ -136,15 +147,15 @@ def _child(src: Path, selection: str) -> subprocess.CompletedProcess:
 @pytest.mark.skipif(sys.platform == "win32", reason="the frames are POSIX shells")
 @pytest.mark.parametrize("mutant", MUTANTS, ids=[m[0] for m in MUTANTS])
 def test_mutant_is_killed(tmp_path, mutant):
-    _, module, span, replacement, selection = mutant
+    _, module, span, replacement, selection, *suite = mutant
     src = _copy(tmp_path)
-    green = _child(src, selection)
+    green = _child(src, selection, *suite)
     assert green.returncode == 0, f"positive control red:\n{green.stdout[-2000:]}"
     target = src / "ahabase" / "story_tests" / module
     text = target.read_text(encoding="utf-8")
     assert text.count(span) == 1, f"mutant span occurs {text.count(span)} times in {module}"
     target.write_text(text.replace(span, replacement), encoding="utf-8")
-    red = _child(src, selection)
+    red = _child(src, selection, *suite)
     assert red.returncode == 1, f"mutant survived (rc {red.returncode}):\n{red.stdout[-2000:]}"
 
 
