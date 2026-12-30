@@ -201,6 +201,22 @@ def test_cross_story_supersession_resolves_in_history(tmp_path: Path) -> None:
     assert _check(text, tmp_path) == []
 
 
+def test_a_changed_story_path_resolves_after_its_archival(tmp_path: Path) -> None:
+    """The archive moves a completed set into history/; a record naming the
+    path it had stays true (AHA-0040: AHA-0039 D-1 named AHA-0037.md)."""
+    story = tmp_path / "_grid4d" / "story"
+    (story / "history").mkdir(parents=True)
+    (story / "history" / "DEMO-0007.md").write_text("x", encoding="utf-8")
+    text = GOOD.replace("- **Changed:** none", "- **Changed:** `_grid4d/story/DEMO-0007.md`", 1)
+    assert _check(text, tmp_path) == []
+    gone = GOOD.replace("- **Changed:** none", "- **Changed:** `_grid4d/story/DEMO-0008.md`", 1)
+    assert any("changed path does not exist" in p for p in _check(gone, tmp_path))
+    elsewhere = GOOD.replace("- **Changed:** none", "- **Changed:** `_grid4d/idea/DEMO-0007.md`", 1)
+    (tmp_path / "_grid4d" / "idea" / "history").mkdir(parents=True)
+    (tmp_path / "_grid4d" / "idea" / "history" / "DEMO-0007.md").write_text("x", encoding="utf-8")
+    assert any("changed path does not exist" in p for p in _check(elsewhere, tmp_path))
+
+
 def test_the_check_folds_into_validate(tmp_path: Path) -> None:
     grid = tmp_path / "_grid4d" / "story"
     grid.mkdir(parents=True)
