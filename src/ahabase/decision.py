@@ -26,7 +26,7 @@ a date; an answered entry says what it changed, and every path it
 names exists inside the Epic; a supersession names an earlier entry that exists. An
 entry with no answer yet is an ask still open - a finding only once
 the story is completed. The situation carries a picture (AHA-0039): a
-markdown table (its separator row), a fenced block or an image link
+markdown table (its delimiter row), a fenced block or an image link
 that resolves inside the Epic, indented under the Situation bullet; a
 completed story is a record and is not re-judged for it (drawing a
 picture into an old ask afterwards would falsify the record).
@@ -43,7 +43,7 @@ Decisions`` block of a document is checked (the pattern places one);
 a changed path is relative and stays inside the Epic's root; a story
 counts as completed when its status is exactly ``completed``; a
 picture is sought only in the Situation field's lines (a table or fence
-at column 0 ends the field and does not count): a table is a separator
+at column 0 ends the field and does not count): a table is a delimiter
 row (dash cells, at least one pipe) under a row with the same number
 of cells, a fence is an opening line and a later closing line of the
 same marker, an image link resolves from the story document's folder; whether the question contains
@@ -76,7 +76,6 @@ _SUPERSEDES = re.compile(r"^(?:(?P<story>[A-Z][A-Z0-9-]*-\d+) )?D-(?P<n>\d+)$")
 CONSEQUENCES = ("enables:", "excludes:", "obliges:")
 _SEPARATOR = re.compile(r"^\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?$")  # GFM delimiter row
 _FENCE_OPEN = re.compile(r"^(```|~~~)")
-_INLINE = re.compile(r"(`+)[^`\n]*?\1")  # an inline code span: rendered literally, not a table
 _IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
 
 
@@ -155,11 +154,9 @@ def _cells(row: str) -> int:
 
 def _has_picture(lines: list[str], root: Path, story_folder: Path) -> bool:
     """Whether the Situation lines carry a table, a closed fence or an image resolving inside root."""
-    rows = [_INLINE.sub("", line) for line in lines]
     for i, line in enumerate(lines):
-        row = rows[i]
-        if (i and "|" in row and _SEPARATOR.match(row)
-                and _cells(rows[i - 1]) == _cells(row)):
+        if (i and "|" in line and _SEPARATOR.match(line)
+                and _cells(lines[i - 1]) == _cells(line)):
             return True
         opening = _FENCE_OPEN.match(line)
         if opening and any(later.startswith(opening.group(1)) and not later.strip(opening.group(1)).strip()
