@@ -36,3 +36,10 @@ jobs:
         run: python -m pip install -e ".[test]"  # quoted: PowerShell treats [ ] as a wildcard
       - name: Suite
         run: python -m pytest -q
+      # AHA-0039 R3: the Epic's own checks gate every push - the knowledge
+      # format, the lineage, the capability vocabulary and the inward links,
+      # on the fresh checkout (no gitignored _generated/ pages reach it).
+      - name: Validate
+        run: python -m ahabase validate
+      - name: Verify
+        run: python -m ahabase verify

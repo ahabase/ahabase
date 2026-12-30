@@ -2,7 +2,7 @@
 
 > The rule "links point inward" holds for what is written by hand; three generators of evolucean still write links from this open Epic into the closed zone, and no check enforces the rule.
 
-**Status:** open
+**Status:** open (gaps 1, 3 and 4 resolved by AHA-0039; gap 2, the knowledge map, remains)
 **Priority:** high
 
 ## Problem
@@ -20,6 +20,8 @@ Ruled by the Human on 2026-10-25 in [AHA-0003](AHA-0003): a document of the open
 - A check run with the containment check on every commit of an open Epic reports each added link that does not resolve within the repository; released stories are not scanned (history stays as it is).
 
 ## Fix
+
+Resolved by AHA-0039 (2026-12-30): gap 1 - this Epic's stories are minted by its own story door (`ahabase story create`), whose header names no blueprint outside the repository, and the two released headers that did were repointed; gap 3 - the named generator exceptions are retired, so a Related block naming another repository's documents is a finding; gap 4 - `ahabase validate` and `ahabase verify` gate every push in the CI. Gap 2 stays as below.
 
 In evolucean's repository - with the containment and story-guard work of roadmap step 6. Until then, the generated lines stay as written (never edited by hand) and the check is a story test of each story of this Epic.
 

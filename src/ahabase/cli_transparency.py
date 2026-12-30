@@ -11,8 +11,8 @@ tree that is not an Epic.
 implementation blueprint -> code, both directions), the capability
 vocabulary (every ``Capability:`` name the code declares is defined in
 the Epic's capabilities index) and the open-zone link containment (every
-link of the Epic's documents resolves within the repository or rides a
-declared generator exception).
+link of the Epic's documents resolves within the repository or is a knowledge-map hook row that
+declares itself).
 
 Implements: implementation-ahabase-transparency-blueprint
 Blueprint: implementation-ahabase-transparency-blueprint

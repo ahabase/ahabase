@@ -1,6 +1,6 @@
 # idea: `ahabase verify` as a CI gate
 
-**Status:** open
+**Status:** realized (AHA-0039: the step rides `.github/workflows/tests.yml` with `ahabase validate` beside it, and the named exceptions it assumed were retired in the same story)
 **Origin:** architecture review of the package, 2026-11-09 (robustness, maintainability, consistency, minimalism), weighed against [AHABASE](AHABASE) and [AHABASE-Priorities](AHABASE-Priorities)
 **Addresses:** [issue-verify-red-on-main-and-not-in-ci](issue-verify-red-on-main-and-not-in-ci)
 **Serves:** [AHABASE-Priorities](AHABASE-Priorities) row 4, and the open-zone check of every graduation

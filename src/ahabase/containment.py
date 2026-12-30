@@ -16,18 +16,15 @@ rendered text: fenced blocks and inline code spans are stripped first -
 what does not render as a link is not read as one (the same reading as
 the method CLI's ``strip_code_fences`` precedent).
 
-The exceptions name links that generators still write into this open
-Epic, never a hand-written one; each is tied to its issue and disappears
-when the generator learns the open Epic's own documents (the fix lives
-in the method's repository, per the issue's Fix section):
-
-- the story-header blueprint name and the issues page's Related-block
-  names (``open-zone-documents-link-into-the-closed-zone``, gaps 1/3);
-- the knowledge-map hook's rows that declare themselves: a
-  path-prefixed target (another repository's document,
-  ``knowledge-map-links-a-document-of-another-repository``) or the
-  ``(Generated)`` kind marker (this Epic's own ignored generated page,
-  present on a synced tree, absent from a fresh clone).
+The one exception is a row the knowledge-map hook writes, never a
+hand-written link, and only a row that declares itself
+(``open-zone-documents-link-into-the-closed-zone``, gap 2): a
+path-prefixed target (another repository's document,
+``knowledge-map-links-a-document-of-another-repository``) or the
+``(Generated)`` kind marker (this Epic's own ignored generated page,
+present on a synced tree, absent from a fresh clone). No name is exempt:
+the Epic's own story door writes no link out of the repository, so the
+named generator exceptions are retired (AHA-0039).
 
 Implements: implementation-ahabase-transparency-blueprint
 Blueprint: implementation-ahabase-transparency-blueprint
@@ -67,18 +64,6 @@ HOOK_ROW_RE = re.compile(r"^- \[[^\]]+\]\(([^)]+)\) \(([A-Z][a-z]+)\)$")
 #: Directories that are not scanned (their documents still resolve as
 #: targets). Released stories keep their history; archives are inactive.
 UNSCANNED_PARTS = ("story/history", "_archive")
-
-#: Links the method's generators still write into this open Epic, tied to
-#: ``open-zone-documents-link-into-the-closed-zone`` (gaps 1 and 3): the
-#: blueprint name of every minted story header, and the three names of
-#: the Related block the issues generator appends to its page.
-GENERATOR_EXCEPTIONS = frozenset({
-    "implementation-story-blueprint",
-    "implementation-cli-projections_epic_issues-blueprint",
-    "implementation-cli-issue_matcher-blueprint",
-    "implementation-cli-sensors-blueprint",
-})
-
 
 @dataclass(frozen=True)
 class Report:
@@ -174,7 +159,7 @@ def compute(epic: Epic) -> Report:
                     continue
                 if _resolves(target, path, targets, epic.root):
                     continue
-                if target in GENERATOR_EXCEPTIONS or hook_target:
+                if hook_target:
                     exempted += 1
                     continue
                 # Posix key on every OS: str() would report backslashes on
@@ -194,6 +179,6 @@ def report(check: Report) -> list[str]:
                          "- does not resolve within this repository")
     if check.holds:
         lines.append(f"links: holds ({check.scanned} documents scanned, "
-                     f"{check.exempted} generator exception"
-                     f"{'s' if check.exempted != 1 else ''} declared)")
+                     f"{check.exempted} declared hook row"
+                     f"{'s' if check.exempted != 1 else ''} exempted)")
     return lines

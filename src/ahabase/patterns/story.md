@@ -28,7 +28,7 @@ Created: {DATE}
 
 ### Decisions
 
-<!-- One D-<n> entry per ask to the Human. Ask only when the consequences differ between the options; otherwise decide by the current implementation and say so above. Form: **D-<n> - <title>** (<context>, <date>), then the bullets Situation (a small picture; a table option -> consequences), Question (one sentence ending in '?', without the answer), Options (at least two: **<label> - <name>** - enables: ...; excludes: ...; obliges: ...), Answer (<label> (Human, <YYYY-MM-DD>)), Changed (`paths` or none), optional Supersedes (D-<k>). An ask made before the story existed is D-1 with its original date. `ahabase validate` checks the shape. -->
+<!-- One D-<n> entry per ask to the Human. Ask only when the consequences differ between the options; otherwise decide by the current implementation and say so above. Form: **D-<n> - <title>** (<context>, <date>), then the bullets Situation (a small picture, indented under the bullet: a table option -> consequences, a fenced diagram or an image inside the Epic), Question (one sentence ending in '?', without the answer), Options (at least two: **<label> - <name>** - enables: ...; excludes: ...; obliges: ...), Answer (<label> (Human, <YYYY-MM-DD>)), Changed (`paths` or none), optional Supersedes (D-<k>). An ask made before the story existed is D-1 with its original date. `ahabase validate` checks the shape. -->
 
 {DECISIONS}
 
