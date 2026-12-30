@@ -37,10 +37,12 @@ tests:
 
 | Test | Result | Date |
 |------|--------|------|
-| R1_normative_surface_names_no_method | pending | |
-| R2_no_link_leaves_the_repository | pending | |
-| R3_ci_runs_validate_and_verify | pending | |
-| R4_an_ask_carries_a_picture_and_suite_green | pending | |
+| R1_normative_surface_names_no_method | ✅ | 2026-12-30 |
+| R2_no_link_leaves_the_repository | ✅ | 2026-12-30 |
+| R3_ci_runs_validate_and_verify | ✅ | 2026-12-30 |
+| R4_an_ask_carries_a_picture_and_suite_green | ✅ | 2026-12-30 |
+
+Run at 0e52c4b (row polarity rehearsed: R1 red on an added mention, R3 red on a dropped verify step).
 
 ## Related
 
