@@ -157,11 +157,34 @@ def test_verify_reports_a_stale_map(tmp_path: Path) -> None:
     runner = CliRunner()
     stale = runner.invoke(main_cli(), ["verify", "--root", str(epic)])
     assert stale.exit_code == 1 and "PROJECTION stale: capability map" in stale.output
+    edited = copy.read_text(encoding="utf-8")
     check = runner.invoke(main_cli(), ["projection", "--root", str(epic), "--check"])
     assert check.exit_code == 1 and "stale in" in check.output
+    assert copy.read_text(encoding="utf-8") == edited  # --check writes nothing
     assert runner.invoke(main_cli(), ["projection", "--root", str(epic)]).exit_code == 0
     current = runner.invoke(main_cli(), ["verify", "--root", str(epic)])
     assert "projections: current" in current.output, current.output
+
+
+
+def test_a_capability_the_code_stops_declaring_turns_its_row_missing(tmp_path: Path) -> None:
+    import shutil
+    epic = tmp_path / "epic"
+    shutil.copytree(ROOT, epic, ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__", "dist"))
+    declaring = [path for path in (epic / "src/ahabase").rglob("*.py")
+                 if re.search(r"Capability:\s*health-report\b", path.read_text(encoding="utf-8"))]
+    assert declaring, "no module declares health-report"
+    for path in declaring:
+        path.write_text(re.sub(r"Capability:\s*health-report\b", "Capability: cli-command",
+                               path.read_text(encoding="utf-8")), encoding="utf-8")
+    runner = CliRunner()
+    verify = runner.invoke(main_cli(), ["verify", "--root", str(epic)])
+    assert verify.exit_code == 1, verify.output
+    assert "'health-report' is defined but no code declares it" in verify.output
+    assert "PROJECTION stale: capability map" in verify.output
+    runner.invoke(main_cli(), ["projection", "--root", str(epic)])
+    rows = {r[1]: r[3] for r in _rows((epic / MAP.relative_to(ROOT)).read_text(encoding="utf-8"))}
+    assert rows["Installation health: the doctor report"] == "missing"
 
 
 MUTANTS = {
@@ -187,6 +210,6 @@ def test_mutant_is_killed(name: str, tmp_path: Path) -> None:
     module.write_text(text.replace(old, new), encoding="utf-8")
     env = {**os.environ, "PYTHONPATH": str(tmp_path / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
     run = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
-                          str(Path(__file__)), "-k", "not mutant_is_killed and not verify_reports"],
+                          str(Path(__file__)), "-k", "not mutant_is_killed and not verify_reports and not stops_declaring"],
                          cwd=tmp_path, env=env, capture_output=True, text=True)
     assert run.returncode == 1 and " failed" in run.stdout, f"mutant {name!r} survived:\n{run.stdout}"
