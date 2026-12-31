@@ -20,11 +20,11 @@ tests:
     exit_code: 0
     timeout: 300
 - name: R2_checkout_independent_bytes_and_paths
-  description: "every tracked file is LF in the index, the eol attribute resolves to lf, and the parity suite passes against its unchanged recorded fixture"
+  description: "every tracked file is LF in the index, the eol attribute resolves to lf, and the parity suite passes against its unchanged recorded fixture, and the engine writes a Windows anchor with forward slashes"
   command: |
     test -z "$(git ls-files --eol | awk '$1 != "i/lf" && $1 != "i/none"')"
     git check-attr eol -- _grid4d/story/history/AHA-0001-tests.md | grep -x "_grid4d/story/history/AHA-0001-tests.md: eol: lf"
-    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_tests_parity.py
+    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_tests_parity.py tests/test_story_tests_paths.py
   expect:
     exit_code: 0
     timeout: 300
