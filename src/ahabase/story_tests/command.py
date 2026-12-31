@@ -26,10 +26,14 @@ def variable_values(wiki_path: Optional[Path],
     ``{workspace}`` (the workspace root) and ``{wiki}`` (the tests file's
     ``_grid4d`` anchor) are the engine's; a caller's mapping adds its own
     names and may override these two. Replacement runs in this order.
+    The engine's two are written with forward slashes: the row runs under
+    a POSIX shell on every OS, and a native Windows path loses its
+    backslashes to the shell's quoting (AHA-0043, measured on the Windows
+    lane); Git for Windows' shell and Python both take ``C:/...``.
     """
     values = {
-        "{workspace}": str(get_workspace_dir()),
-        "{wiki}": str(wiki_path) if wiki_path else "",
+        "{workspace}": get_workspace_dir().as_posix(),
+        "{wiki}": wiki_path.as_posix() if wiki_path else "",
     }
     values.update(variables or {})
     return values

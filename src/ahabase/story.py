@@ -87,7 +87,7 @@ class StoryError(Exception):
 def _git(cwd: Path, *args: str) -> str:
     """One git call; a failure raises with git's own words - stderr and
     stdout both, because git reports a merge conflict on stdout."""
-    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8")
     if result.returncode != 0:
         detail = " ".join(part for part in (result.stderr.strip(), result.stdout.strip())
                           if part)
@@ -98,7 +98,7 @@ def _git(cwd: Path, *args: str) -> str:
 def _merge_in_progress(cwd: Path) -> bool:
     """Whether a merge is underway at the root (MERGE_HEAD resolves)."""
     result = subprocess.run(["git", "rev-parse", "-q", "--verify", "MERGE_HEAD"],
-                            cwd=cwd, capture_output=True, text=True)
+                            cwd=cwd, capture_output=True, text=True, encoding="utf-8")
     return result.returncode == 0
 
 
@@ -113,7 +113,7 @@ def main_branch(epic: Epic) -> str:
     branch = header(epic.identity.read_text(encoding="utf-8", errors="replace"), "Branch")
     if not branch:
         result = subprocess.run(["git", "config", "init.defaultBranch"],
-                                cwd=epic.root, capture_output=True, text=True)
+                                cwd=epic.root, capture_output=True, text=True, encoding="utf-8")
         branch = result.stdout.strip() or "main"
     _git(epic.root, "rev-parse", "--verify", branch)
     return branch
@@ -223,7 +223,7 @@ def _is_corpse(corpse: Path, story: str, held: str) -> bool:
     a classification failure (no readable reflog) fails closed the same
     way."""
     result = subprocess.run(["git", "reflog", "--format=%gs", held], cwd=corpse,
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, encoding="utf-8")
     entries = [line for line in result.stdout.splitlines() if line.strip()]
     if result.returncode != 0 or len(entries) != 1 \
             or not entries[0].startswith("branch: Created from"):

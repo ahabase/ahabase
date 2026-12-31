@@ -77,7 +77,7 @@ def test_env_store_is_read_only(monkeypatch):
 def test_manifest_holds_no_value_and_resolve(fake_keyring):
     s = Safe()
     s.set("jira-api", FAKE_VALUE, purpose="issue tracker", expires="2999-01-01")
-    text = manifest_path().read_text()
+    text = manifest_path().read_text(encoding="utf-8")
     assert FAKE_VALUE not in text
     assert json.loads(text)["secrets"]["jira-api"]["purpose"] == "issue tracker"
     assert s.resolve("safe://jira-api") == FAKE_VALUE
@@ -123,9 +123,9 @@ def _consumer(tmp_path, name="fixture-consumer"):
     path.parent.mkdir(parents=True, exist_ok=True)
     if sys.platform == "win32":
         path = path.parent / (path.name + ".bat")
-        path.write_text(f'@echo off\r\nif not "%JIRA_TOKEN%"=="{FAKE_VALUE}" exit /b 1\r\n')
+        path.write_text(f'@echo off\r\nif not "%JIRA_TOKEN%"=="{FAKE_VALUE}" exit /b 1\r\n', encoding="utf-8")
         return str(path)
-    path.write_text(f'#!/bin/sh\n[ "$JIRA_TOKEN" = "{FAKE_VALUE}" ]\n')
+    path.write_text(f'#!/bin/sh\n[ "$JIRA_TOKEN" = "{FAKE_VALUE}" ]\n', encoding="utf-8")
     path.chmod(0o755)
     return str(path)
 
@@ -227,7 +227,7 @@ def test_no_platform_only_import_at_module_top():
     import ast
     from pathlib import Path
     import ahabase.safe as safe_module
-    tree = ast.parse(Path(safe_module.__file__).read_text())
+    tree = ast.parse(Path(safe_module.__file__).read_text(encoding="utf-8"))
     names = [alias.name.split(".")[0] for node in tree.body
              if isinstance(node, ast.Import) for alias in node.names]
     names += [node.module.split(".")[0] for node in tree.body
@@ -280,12 +280,12 @@ def test_exec_detection_answers_per_os(tmp_path):
     PATHEXT suffixes on Windows), not a rule of ours per platform."""
     import shutil
     script = tmp_path / "tool"
-    script.write_text("#!/bin/sh\n")
+    script.write_text("#!/bin/sh\n", encoding="utf-8")
     script.chmod(0o755)
     exe = tmp_path / "tool.exe"
-    exe.write_text("")  # not +x: X_OK false here, a suffix executable on Windows
+    exe.write_text("", encoding="utf-8")  # not +x: X_OK false here, a suffix executable on Windows
     txt = tmp_path / "tool.txt"
-    txt.write_text("")
+    txt.write_text("", encoding="utf-8")
     if sys.platform == "win32":
         # no exec bit on this OS: which accepts any existing path-qualified file
         # (the OS cannot know before it launches); its executable/not line is the
@@ -348,7 +348,7 @@ def test_compare_env_file_and_git_remote(fake_keyring, owner, tmp_path, monkeypa
         assert FAKE_VALUE not in out.output
         assert len(_last(out)) < 40, "no fingerprint or value in the output"
     f = tmp_path / "token-file"
-    f.write_text(FAKE_VALUE + "\n")
+    f.write_text(FAKE_VALUE + "\n", encoding="utf-8")
     assert runner.invoke(cli, input="\n", args=["safe", "compare","tok", "--file", str(f)]).exit_code == 0
     repo = tmp_path / "repo"
     sp.run(["git", "init", "-q", str(repo)], check=True)
@@ -385,7 +385,7 @@ def test_compare_file_keeps_leading_space(fake_keyring, owner, tmp_path):
     cli = _cli()
     runner.invoke(cli, ["safe", "set", "tok"], input=FAKE_VALUE + "\n")
     f = tmp_path / "token-file"
-    f.write_text(" " + FAKE_VALUE + "\r\n")
+    f.write_text(" " + FAKE_VALUE + "\r\n", encoding="utf-8")
     out = runner.invoke(cli, input="\n", args=["safe", "compare","tok", "--file", str(f)])
     assert out.exit_code == 1 and "different" in out.output, out.output
 
@@ -404,7 +404,7 @@ def test_compare_git_remote_ignores_instead_of(fake_keyring, owner, tmp_path):
             "url.https://u:rule-token@git.example.com/.insteadOf",
             f"https://u:{FAKE_VALUE}@git.example.com/"], check=True)
     rewritten = sp.run(["git", "-C", str(repo), "remote", "get-url", "origin"],
-                       capture_output=True, text=True).stdout
+                       capture_output=True, text=True, encoding="utf-8").stdout
     assert "rule-token" in rewritten, "fixture must rewrite the URL"
     out = runner.invoke(cli, input="\n", args=["safe", "compare","tok", "--git-remote", str(repo)])
     assert out.exit_code == 0 and _last(out) == "tok: same", out.output
@@ -520,9 +520,9 @@ def test_a_stale_copy_fails_the_proof(fake_keyring, fake_target):
 def test_malformed_target_is_refused(fake_keyring):
     s = Safe()
     s.set("jira-api", FAKE_VALUE)
-    data = json.loads(manifest_path().read_text())
+    data = json.loads(manifest_path().read_text(encoding="utf-8"))
     data["secrets"]["jira-api"]["targets"] = [{"kind": ""}]
-    manifest_path().write_text(json.dumps(data))
+    manifest_path().write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(SafeError) as error:
         Safe().entries()
     assert "malformed" in str(error.value)
@@ -605,11 +605,11 @@ def test_the_copy_field_is_a_bool_or_the_manifest_is_malformed(fake_keyring):
     field - the guard pins the type."""
     s = Safe()
     s.set("jira-api", FAKE_VALUE)
-    data = json.loads(manifest_path().read_text())
+    data = json.loads(manifest_path().read_text(encoding="utf-8"))
     data["secrets"]["jira-api"]["targets"] = [
         {"kind": "git-credential", "host": "github.com",
          "account": "octocat", "copy": "false"}]
-    manifest_path().write_text(json.dumps(data))
+    manifest_path().write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(SafeError) as error:
         Safe().entries()
     assert "malformed" in str(error.value)
@@ -972,7 +972,7 @@ def test_gh_login_refuses_a_plaintext_token(monkeypatch, tmp_path):
     hosts = tmp_path / "_config" / "ahabase-gh" / "acct" / "hosts.yml"
 
     def plaintext_run(argv, input=None, env=None, **_):
-        hosts.write_text("github.com:\n    user: acct\n    oauth_token: " + FAKE_VALUE + "\n")
+        hosts.write_text("github.com:\n    user: acct\n    oauth_token: " + FAKE_VALUE + "\n", encoding="utf-8")
         return type("Out", (), {"returncode": 0, "stdout": "", "stderr": ""})()
     monkeypatch.setattr(safe_module.subprocess, "run", plaintext_run)
     with pytest.raises(SafeError) as error:
@@ -981,7 +981,7 @@ def test_gh_login_refuses_a_plaintext_token(monkeypatch, tmp_path):
     assert not hosts.exists()
 
     def keyring_run(argv, input=None, env=None, **_):
-        hosts.write_text("github.com:\n    user: acct\n    git_protocol: https\n")
+        hosts.write_text("github.com:\n    user: acct\n    git_protocol: https\n", encoding="utf-8")
         return type("Out", (), {"returncode": 0, "stdout": "", "stderr": ""})()
     monkeypatch.setattr(safe_module.subprocess, "run", keyring_run)
     kind.refresh(spec, FAKE_VALUE)
@@ -998,7 +998,7 @@ def test_gh_login_refuses_the_value_under_any_field(monkeypatch, tmp_path):
     hosts = tmp_path / "_config" / "ahabase-gh" / "acct" / "hosts.yml"
 
     def renamed_run(argv, input=None, env=None, **_):
-        hosts.write_text("github.com:\n    user: acct\n    token: " + FAKE_VALUE + "\n")
+        hosts.write_text("github.com:\n    user: acct\n    token: " + FAKE_VALUE + "\n", encoding="utf-8")
         return type("Out", (), {"returncode": 3, "stdout": "", "stderr": ""})()
     monkeypatch.setattr(safe_module.subprocess, "run", renamed_run)
     with pytest.raises(SafeError) as error:

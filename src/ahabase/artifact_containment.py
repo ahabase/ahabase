@@ -157,7 +157,7 @@ def build_artifacts(project_root: Path, outdir: Path) -> tuple[Path, Path]:
     subprocess.run(
         [sys.executable, "-m", "build", "--no-isolation", "--outdir", str(outdir),
          str(project_root)],
-        check=True, capture_output=True, text=True,
+        check=True, capture_output=True, text=True, encoding="utf-8"
     )
     wheel = next(outdir.glob("ahabase-*.whl"))
     sdist = next(outdir.glob("ahabase-*.tar.gz"))

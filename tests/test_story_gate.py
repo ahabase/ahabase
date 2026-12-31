@@ -80,7 +80,7 @@ def _window_one(repo: Path) -> None:
 
 
 def _git_out(cwd: Path, *args: str) -> str:
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True).stdout
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8").stdout
 
 
 def _snapshot(repo: Path, name: str) -> dict:
@@ -131,7 +131,7 @@ def test_r4_a_red_row_refuses_with_nothing_written(repo: Path, tmp_path: Path) -
     assert "**Status:** in_progress" in before["mark"]
     assert "vDEMO-0003" not in before["tags"]
     assert "DEMO-0002.md" in before["story_dir"]  # the archive would have moved it
-    assert (tmp_path / "gate-ran.log").read_text().count("ran") == 1  # the rows ran
+    assert (tmp_path / "gate-ran.log").read_text(encoding="utf-8").count("ran") == 1  # the rows ran
 
 
 def test_r4_the_green_fixture_completes_and_the_gate_records_nothing(repo: Path,
@@ -143,7 +143,7 @@ def test_r4_the_green_fixture_completes_and_the_gate_records_nothing(repo: Path,
     committed = (worktree / "_grid4d/story/DEMO-0002-tests.md").read_bytes()
     story.complete(load(repo), "DEMO-0002")
     assert _tags(repo) == ["vDEMO-0002"]
-    assert (tmp_path / "gate-ran.log").read_text().count("ran") == 1
+    assert (tmp_path / "gate-ran.log").read_text(encoding="utf-8").count("ran") == 1
     assert (repo / "_grid4d/story/DEMO-0002-tests.md").read_bytes() == committed
 
 

@@ -125,7 +125,7 @@ def load_variants(variants_file: Optional[Path] = None) -> dict:
     if not path.exists():
         return {}
     try:
-        with open(path) as handle:
+        with open(path, encoding="utf-8") as handle:
             config = yaml.safe_load(handle) or {}
     except (OSError, yaml.YAMLError):
         return {}
@@ -196,7 +196,7 @@ def rescue_order(variants_file: Optional[Path] = None) -> list[str]:
     ids are dropped by the caller's verification.
     """
     try:
-        config = yaml.safe_load(variants_path(variants_file).read_text()) or {}
+        config = yaml.safe_load(variants_path(variants_file).read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError):
         return []
     named = (config.get("meta") or {}).get("rescue_order") or []
@@ -289,7 +289,7 @@ def resolve_key(definition: dict, env: Optional[dict] = None, *,
         return resolve_auth(definition.get("auth", ""), env, argv=argv, safe=safe)
     try:
         proc = subprocess.run(helper, shell=True, capture_output=True, text=True,
-                              timeout=HELPER_TIMEOUT, check=False)
+                              timeout=HELPER_TIMEOUT, check=False, encoding="utf-8")
     except (OSError, subprocess.TimeoutExpired):
         return None
     key = proc.stdout.strip() if proc.returncode == 0 else ""
@@ -344,7 +344,7 @@ def bedrock_credentials_source(env: Optional[dict] = None) -> Optional[str]:
     if env.get("AWS_ACCESS_KEY_ID"):
         return "env: AWS_ACCESS_KEY_ID"
     try:
-        if AWS_CREDENTIALS_PATH.is_file() and AWS_CREDENTIALS_PATH.read_text().strip():
+        if AWS_CREDENTIALS_PATH.is_file() and AWS_CREDENTIALS_PATH.read_text(encoding="utf-8").strip():
             return f"file: {AWS_CREDENTIALS_PATH}"
     except OSError:
         pass
@@ -367,7 +367,7 @@ def bedrock_credentials_present() -> bool:
 def settings_env() -> dict:
     """The env section of the tool's settings (empty when absent)."""
     try:
-        with open(SETTINGS_PATH) as handle:
+        with open(SETTINGS_PATH, encoding="utf-8") as handle:
             return json.load(handle).get("env", {})
     except (OSError, json.JSONDecodeError):
         return {}

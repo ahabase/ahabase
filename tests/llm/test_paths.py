@@ -251,7 +251,7 @@ def test_the_variants_loader_keeps_every_optional_field_of_a_ladder_entry(tmp_pa
     variants.write_text(
         "paths:\n  full:\n    status: available\n    base_url: https://x.example\n    model: m\n"
         "    auth: safe://NAME\n    description: d\n    tier_models: {sonnet: s}\n    provider: prov\n"
-        "    pin_model: m\n    context_window: 123456\n    region: eu-central-1\n    aws_profile: prof\n")
+        "    pin_model: m\n    context_window: 123456\n    region: eu-central-1\n    aws_profile: prof\n", encoding="utf-8")
     entry = p.load_variants(variants)["full"]
     assert entry["context_window"] == 123456 and entry["tier_models"] == {"sonnet": "s"}
     assert entry["provider"] == "prov" and entry["pin_model"] == "m"
@@ -263,11 +263,11 @@ def test_every_definition_key_the_library_reads_survives_the_loader():
     import re
     from pathlib import Path
     from ahabase.llm import paths as p
-    source = "".join(f.read_text() for f in Path(p.__file__).parent.glob("*.py"))
+    source = "".join(f.read_text(encoding="utf-8") for f in Path(p.__file__).parent.glob("*.py"))
     read = set(re.findall(r'definition(?:\.get\(|\[)"(\w+)"', source))
     base = {"status", "base_url", "model", "auth", "description"}
     kept = base | {"tier_models", "key_helper", "provider", "pin_model", "context_window", "region", "aws_profile"}
     assert read - {"status"} <= kept, sorted(read - kept)
-    src = Path(p.__file__).read_text()
+    src = Path(p.__file__).read_text(encoding="utf-8")
     for name in kept - base:
         assert f'"{name}"' in src[src.index("def load_variants"):src.index("def native_paths")], name

@@ -32,7 +32,8 @@ The path is the established one, minimal and proven before us - three layers, us
 - **The rule is measured, not remembered** - the CI matrix (macOS, Windows, Ubuntu) runs the suite on every push; portability without a lane that can turn red is a claim.
 - **Library, then dispatch, then own code** - in that order; the dispatch exists only for a difference the library does not already absorb, and own platform code only for behavior no one has solved.
 - **Honest per-OS statements** - a fact of one OS (a mode bit) is tested on its lane and skipped with its reason on the other; the other lane's meaning (ACLs) is stated in the arm and the blueprint - never silently.
-- **Text is UTF-8, by name** - the OS's default codec differs (cp1252 on Windows); every text read and write names `encoding="utf-8"`, so no document or manifest depends on the locale.
+- **Text is UTF-8, by name** - the OS's default codec differs (cp1252 on Windows); every text read and write names `encoding="utf-8"` - files, text-mode pipes and the CLI's own stdin, stdout and stderr - so no document, manifest or printed line depends on the locale.
+- **Bytes and paths do not depend on the checkout** - line endings are fixed by the repository (LF on every OS), and a recorded path is compared in one form; a digest or a recording made on one OS holds on the others.
 
 ## Example
 

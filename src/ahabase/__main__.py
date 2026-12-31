@@ -11,8 +11,9 @@ Blueprint: implementation-ahabase-architecture-blueprint
 Capability: cli-command
 """
 
-from .cli import build_cli
+from .cli import build_cli, utf8_streams
 from .plugins import Registry
 
 if __name__ == "__main__":
+    utf8_streams()
     build_cli(Registry())()

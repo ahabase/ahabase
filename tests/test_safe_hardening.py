@@ -43,9 +43,9 @@ def _exe(path, body="exit 0", win_body="exit /b 0"):
     path.parent.mkdir(parents=True, exist_ok=True)
     if sys.platform == "win32":
         path = path.parent / (path.name + ".bat")
-        path.write_text(f"@echo off\r\n{win_body}\r\n")
+        path.write_text(f"@echo off\r\n{win_body}\r\n", encoding="utf-8")
         return str(path)
-    path.write_text(f"#!/bin/sh\n{body}\n")
+    path.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
     path.chmod(0o755)
     return str(path)
 
@@ -81,7 +81,7 @@ def test_bind_needs_an_absolute_path_and_an_executable(fake_keyring, owner, tmp_
     relative = _bind(runner, "tok", "fixture-tool")
     assert relative.exit_code != 0 and "absolute path" in relative.output
     plain = tmp_path / "not-exe"
-    plain.write_text("x")
+    plain.write_text("x", encoding="utf-8")
     if sys.platform == "win32":
         # no exec bit on this OS: an existing file passes the OS's check, so the
         # refusal line there is the suffix (PATHEXT) not a mode bit - stated,
@@ -283,7 +283,7 @@ def test_a_git_ignored_manifest_is_allowed(fake_keyring, tmp_path):
     """Review: an owner whose HOME is a dotfiles repository must not be locked out."""
     repo = tmp_path / "home"
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
-    (repo / ".gitignore").write_text("safe.json\n")
+    (repo / ".gitignore").write_text("safe.json\n", encoding="utf-8")
     Safe(path=repo / "ahabase" / "_config" / "safe.json").set("tok", FAKE_VALUE)
 
 
@@ -421,10 +421,10 @@ def test_future_comparison_times_do_not_lock_the_owner_out(fake_keyring, owner, 
     _set(runner)
     monkeypatch.setenv("CANDIDATE", "guess")
     limit = Safe().path.with_name("safe-compare.json")
-    limit.write_text(_json.dumps({"tok": [_time.time() + 3600] * 10}))
+    limit.write_text(_json.dumps({"tok": [_time.time() + 3600] * 10}), encoding="utf-8")
     out = runner.invoke(_cli(), ["safe", "compare", "tok", "--env", "CANDIDATE"], input="\n")
     assert out.exit_code == 1, out.output  # compared (different), not refused
-    limit.write_text("[1, 2, 3]")  # a record of the wrong shape counts nothing
+    limit.write_text("[1, 2, 3]", encoding="utf-8")  # a record of the wrong shape counts nothing
     assert runner.invoke(_cli(), ["safe", "compare", "tok", "--env", "CANDIDATE"], input="\n").exit_code == 1
 
 
@@ -435,9 +435,9 @@ def test_a_damaged_manifest_is_named_with_a_way_through(fake_keyring, owner, tmp
     path = Safe().path
     data = _json_load(path)
     data["secrets"]["tok"]["future_field"] = "x"
-    path.write_text(__import__("json").dumps(data))
+    path.write_text(__import__("json").dumps(data), encoding="utf-8")
     assert Safe().entries()["tok"].extra == {"future_field": "x"}  # unknown keys kept aside
-    path.write_text('{"secrets": {')
+    path.write_text('{"secrets": {', encoding="utf-8")
     listed = runner.invoke(_cli(), ["safe", "list"])
     assert listed.exit_code != 0 and "cannot be read" in listed.output and "move" in listed.output
     assert "Traceback" not in listed.output
@@ -447,7 +447,7 @@ def test_a_damaged_manifest_is_named_with_a_way_through(fake_keyring, owner, tmp
 
 def _json_load(path):
     import json as _json
-    return _json.loads(path.read_text())
+    return _json.loads(path.read_text(encoding="utf-8"))
 
 
 def test_a_relay_script_under_another_name_is_not_recognized(fake_keyring, owner, tmp_path):
@@ -478,7 +478,7 @@ def test_a_wrong_typed_field_is_named_not_a_traceback(fake_keyring, owner, tmp_p
     path = Safe().path
     data = _json_load(path)
     data["secrets"]["tok"][field] = bad
-    path.write_text(__import__("json").dumps(data))
+    path.write_text(__import__("json").dumps(data), encoding="utf-8")
     listed = runner.invoke(_cli(), ["safe", "list"])
     assert listed.exit_code != 0 and "malformed" in listed.output and "Traceback" not in listed.output
 
@@ -489,7 +489,7 @@ def test_run_on_a_malformed_manifest_is_named_too(fake_keyring, owner, tmp_path)
     path = Safe().path
     data = _json_load(path)
     data["secrets"]["tok"]["consumers"] = 0
-    path.write_text(__import__("json").dumps(data))
+    path.write_text(__import__("json").dumps(data), encoding="utf-8")
     out = runner.invoke(_cli(), ["safe", "run", "--env", "T=safe://tok", "--", _exe(tmp_path / "bin" / "t")])
     assert out.exit_code != 0 and "malformed" in out.output and "Traceback" not in out.output
 
@@ -504,7 +504,7 @@ def test_every_binding_field_is_shape_checked(fake_keyring, owner, tmp_path, bin
     path = Safe().path
     data = _json_load(path)
     data["secrets"]["tok"]["consumers"] = [binding]
-    path.write_text(__import__("json").dumps(data))
+    path.write_text(__import__("json").dumps(data), encoding="utf-8")
     out = runner.invoke(_cli(), ["safe", "run", "--env", "T=safe://tok", "--", "/x"])
     assert out.exit_code != 0 and "malformed" in out.output and "Traceback" not in out.output
 
@@ -516,7 +516,7 @@ def test_every_entry_field_is_shape_checked(fake_keyring, owner, tmp_path, field
     path = Safe().path
     data = _json_load(path)
     data["secrets"]["tok"][field] = bad
-    path.write_text(__import__("json").dumps(data))
+    path.write_text(__import__("json").dumps(data), encoding="utf-8")
     for args in (["safe", "list"], ["doctor"]):
         out = runner.invoke(_cli(), args)
         assert out.exit_code != 0 and "malformed" in out.output and "Traceback" not in out.output, out.output
@@ -541,7 +541,7 @@ def test_no_manifest_shape_raises_anything_but_a_named_refusal(fake_keyring, own
         data = _json.loads(_json.dumps(base))
         target = data["secrets"]["tok"] if where == "entry" else data["secrets"]["tok"]["consumers"][0]
         target[field] = value
-        path.write_text(_json.dumps(data))
+        path.write_text(_json.dumps(data), encoding="utf-8")
         s = Safe()
         for call in (s.entries, lambda: s.health(), lambda: s.check_consumer("tok", [tool])):
             try:

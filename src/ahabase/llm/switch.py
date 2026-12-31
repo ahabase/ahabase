@@ -101,7 +101,7 @@ def list_backups(*, settings_path: Optional[Path] = None) -> list:
     for index, backup in enumerate(sorted(settings_path.parent.glob(settings_path.name + ".backup.path-*"),
                                           reverse=True)):
         try:
-            env = (json.loads(backup.read_text()) or {}).get("env", {})
+            env = (json.loads(backup.read_text(encoding="utf-8")) or {}).get("env", {})
         except (OSError, json.JSONDecodeError):
             env = {}
         rows.append({"index": index, "name": backup.name, "path": str(backup),
@@ -180,7 +180,7 @@ def switch_path(target: str, base_url: Optional[str] = None, model: Optional[str
 
     backup = new_backup_path(settings_path)
     shutil.copy(settings_path, backup)
-    with open(settings_path) as handle:
+    with open(settings_path, encoding="utf-8") as handle:
         config = json.load(handle)
     original = json.loads(json.dumps(config))
     env_section = config.setdefault("env", {})
@@ -257,7 +257,7 @@ def restore_backup(backup: Optional[str] = None, latest: bool = False, confirm: 
 
     backup_path = Path(chosen["path"])
     try:
-        backup_config = json.loads(backup_path.read_text()) or {}
+        backup_config = json.loads(backup_path.read_text(encoding="utf-8")) or {}
     except (OSError, json.JSONDecodeError) as error:
         raise ValueError(f"the backup does not parse, not restoring: {error.__class__.__name__}") from None
     if _holds_literal(backup_config) and not allow_literal:
@@ -290,7 +290,7 @@ def restore_backup(backup: Optional[str] = None, latest: bool = False, confirm: 
 
     pre_restore = new_backup_path(settings_path)
     shutil.copy(settings_path, pre_restore)
-    with open(settings_path) as handle:
+    with open(settings_path, encoding="utf-8") as handle:
         config = json.load(handle)
     original = json.loads(json.dumps(config))
     config["env"] = target_env
