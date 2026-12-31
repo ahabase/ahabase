@@ -62,7 +62,7 @@ def _package_cli(get_registry) -> click.Group:
         sys.exit(0 if ok else 1)
 
     from .cli_safe import safe
-    from .cli_transparency import ontology, verify
+    from .cli_transparency import ontology, projection, verify
 
     cli.add_command(safe)
     from .cli_grid4d import init, validate
@@ -73,6 +73,7 @@ def _package_cli(get_registry) -> click.Group:
     cli.add_command(init)
     cli.add_command(llm)
     cli.add_command(ontology)
+    cli.add_command(projection)
     cli.add_command(story_group, name="story")
     cli.add_command(validate)
     cli.add_command(verify)

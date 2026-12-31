@@ -401,6 +401,12 @@ def test_stamp_names_the_head_the_run_saw(tmp_path):
 
 
 @posix_only
+def test_restamp_keeps_the_blank_line_after_the_stamp():
+    from ahabase.story_tests.table import stamp_run_at
+    content = "## Execution\n\n| a |\n\nRun at aaaaaaa\n\n## Related\n"
+    assert stamp_run_at(content, "bbbbbbb") == content.replace("aaaaaaa", "bbbbbbb")
+
+
 def test_stale_stamp_is_seen(tmp_path):
     repo = _repo(tmp_path / "repo")
     path = _tests_file(repo, "tests:\n  - name: a\n    command: 'true'\n", rows=("a",))

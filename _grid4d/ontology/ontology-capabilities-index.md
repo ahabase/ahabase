@@ -55,6 +55,7 @@ Capabilities are functional categories that classify what the package's code doe
 
 - **lineage-validation** → [Lineage](ontology-lineage-blueprint) - the declared path from concept to implementation blueprint to code, checked in both directions; `ahabase verify` (lineage.py, epic.py, cli_transparency.py)
 - **ontology-projection** → [Projection](ontology-projection-blueprint) - the ontology map generated into the index between its markers, the same bytes every time (ontology_map.py, cli_transparency.py)
+- **capability-map** → [Projection](ontology-projection-blueprint) - the development capability map generated between its markers from the declared needs: coverage derived from the index and the code, every index capability accounted for (capability_map.py, AHA-0042)
 - **capability-vocabulary** → [Lineage](ontology-lineage-blueprint) - the capability gate: every `Capability:` name the Epic's code declares is defined in the Epic's capabilities index (verify, AHA-0016 R3)
 - **link-containment** → [Trust Zone](ontology-trust-zone-blueprint) - the open-zone rule as a check: every wiki link of the Epic's documents resolves within the repository; only the knowledge-map hook rows that declare themselves are exempt (verify, AHA-0016 R5, AHA-0039)
 
