@@ -46,8 +46,7 @@ tests:
 | R3_verify_refuses_a_stale_projection | ✅ | 2026-12-31 |
 | R4_projections_current_at_the_tip | ✅ | 2026-12-31 |
 
-Run at 2be92949dbcc7110a779ae3a6e1248a85e77900a
-
+Run at 5214ab92a305986cdf03a76a1b06a4ebd420a6d3
 ## Related
 
 - [AHA-0042](AHA-0042) - Parent story
