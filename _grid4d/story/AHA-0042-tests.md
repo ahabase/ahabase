@@ -46,7 +46,7 @@ tests:
 | R3_verify_refuses_a_stale_projection | ✅ | 2026-12-31 |
 | R4_projections_current_at_the_tip | ✅ | 2026-12-31 |
 
-Run at eff47be7920cbc5e47e6d79c142078fa57655530
+Run at 45a0c1b729938f5e1af5ad54927a145c137451e2
 
 ## Related
 
