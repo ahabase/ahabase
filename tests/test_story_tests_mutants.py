@@ -100,12 +100,12 @@ MUTANTS = [
     ("duplicate-names-accepted", "definition.py", 'if test["name"] in seen:', "if False:",
      "test_definition_errors or test_door_reports"),
     # the variables
-    ("variable-wiki-left-literal", "command.py", '"{wiki}": str(wiki_path)', '"{wik}": str(wiki_path)',
+    ("variable-wiki-left-literal", "command.py", '"{wiki}": wiki_path.as_posix()', '"{wik}": wiki_path.as_posix()',
      "test_variable_expansion"),
     ("caller-variables-dropped", "command.py", "values.update(variables or {})", "pass",
      "test_variable_expansion"),
-    ("variable-workspace-wrong", "command.py", '"{workspace}": str(get_workspace_dir())',
-     '"{workspace}": str(get_workspace_dir().parent)', "test_variable_expansion"),
+    ("variable-workspace-wrong", "command.py", '"{workspace}": get_workspace_dir().as_posix()',
+     '"{workspace}": get_workspace_dir().parent.as_posix()', "test_variable_expansion"),
     # dry run, only
     ("dry-run-executes", "engine.py", "    if dry_run:\n", "    if False:\n", "test_dry_run"),
     ("only-ignored", "engine.py", "tests = [t for t in tests if t.name in only]", "tests = tests",
