@@ -366,7 +366,7 @@ class GitCredentialTarget:
         try:
             out = subprocess.run(["git", "credential", "approve"],
                                  input=self._input(spec, value),
-                                 capture_output=True, text=True)
+                                 capture_output=True, text=True, encoding="utf-8")
         except OSError as error:
             raise SafeError(f"git could not be run ({type(error).__name__})") from None
         if out.returncode != 0:
@@ -392,7 +392,7 @@ class GitCredentialTarget:
             out = subprocess.run(["git", "credential", "fill"],
                                  input=self._input(spec, None),
                                  capture_output=True, text=True,
-                                 env=self._quiet_env())
+                                 env=self._quiet_env(), encoding="utf-8")
         except OSError:
             return None
         if out.returncode != 0:
@@ -471,7 +471,7 @@ class GhLoginTarget:
             if not path.is_file():
                 continue
             try:
-                text = path.read_text(errors="replace")
+                text = path.read_text(errors="replace", encoding="utf-8")
             except OSError:
                 continue
             if value in text or re.search(r"^\s*oauth_token:\s*\S", text, re.MULTILINE):
@@ -489,7 +489,7 @@ class GhLoginTarget:
         out = subprocess.run([self._gh(), "auth", "login", "--hostname",
                               spec["hostname"], "--with-token"],
                              input=value + "\n", capture_output=True, text=True,
-                             env=self._env(spec))
+                             env=self._env(spec), encoding="utf-8")
         if directory is not None:
             try:
                 self._refuse_plaintext(directory, value)
@@ -507,7 +507,7 @@ class GhLoginTarget:
             return False
         try:
             out = subprocess.run([gh, "auth", "status", "--hostname", spec["hostname"]],
-                                 capture_output=True, text=True, env=self._env(spec))
+                                 capture_output=True, text=True, env=self._env(spec), encoding="utf-8")
         except OSError:
             return False
         return out.returncode == 0
@@ -520,7 +520,7 @@ class GhLoginTarget:
             return False
         try:
             out = subprocess.run([gh, "auth", "token", "--hostname", spec["hostname"]],
-                                 capture_output=True, text=True, env=self._env(spec))
+                                 capture_output=True, text=True, env=self._env(spec), encoding="utf-8")
         except OSError:
             return False
         if out.returncode != 0:

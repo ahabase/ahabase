@@ -57,7 +57,7 @@ def load_registry(*, registry_path: Optional[Path] = None) -> dict:
     data: dict = {"version": REGISTRY_VERSION, "machines": {}}
     if path.is_file():
         try:
-            loaded = yaml.safe_load(path.read_text()) or {}
+            loaded = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
             if isinstance(loaded, dict):
                 data.update(loaded)
                 data.setdefault("machines", {})
@@ -75,7 +75,7 @@ def save_registry(registry: dict, *, registry_path: Optional[Path] = None) -> bo
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         temp = path.with_suffix(".tmp")
-        with open(temp, "w") as handle:
+        with open(temp, "w", encoding="utf-8") as handle:
             yaml.dump(registry, handle, default_flow_style=False, sort_keys=False)
         temp.replace(path)
         return True

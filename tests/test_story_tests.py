@@ -50,7 +50,7 @@ def _run(path: Path, **kwargs):
 
 def _git(cwd: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(cwd), *args], check=True,
-                          capture_output=True, text=True).stdout.strip()
+                          capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
 def _repo(root: Path) -> Path:
@@ -177,7 +177,7 @@ def _judge_results(tmp_path):
         f"  - name: {name}\n    command: \"{cmd}\"\n" + (f"    expect:\n      {exp}\n" if exp else "")
         for name, (cmd, exp, _) in JUDGE_ROWS.items())
     path = _tests_file(tmp_path, body)
-    (path.parent / "data.txt").write_text("a needle in it")
+    (path.parent / "data.txt").write_text("a needle in it", encoding="utf-8")
     return _run(path)[0]
 
 
@@ -261,7 +261,7 @@ def test_frame_default_is_sh(tmp_path):
     assert not results["fail_closed"].passed          # set -e: a red leg is not masked
     assert results["pipe"].passed                     # no pipefail: the last stage decides
     sh_is_bash = "BASH" in subprocess.run(["/bin/sh", "-c", "echo ${BASH_VERSION:+BASH}"],
-                                          capture_output=True, text=True).stdout
+                                          capture_output=True, text=True, encoding="utf-8").stdout
     if not sh_is_bash:                                # the $BASH_VERSION probe where it can tell
         probe = _tests_file(tmp_path, "tests:\n  - name: b\n    command: 'test -z \"$BASH_VERSION\"'\n")
         assert _run(probe)[0]["b"].passed
@@ -368,7 +368,7 @@ def test_only_runs_the_named_rows(tmp_path):
                                  f"  - name: b\n    command: touch {b}\n", rows=("a", "b"))
     results, code = _run(path, only=["b"])
     assert list(results) == ["b"] and b.exists() and not a.exists() and code == 0
-    assert "| a | ⚪ |" in path.read_text()
+    assert "| a | ⚪ |" in path.read_text(encoding="utf-8")
 
 
 @posix_only
@@ -377,7 +377,7 @@ def test_table_flip(tmp_path):
                                  "  - name: red\n    command: 'false'\n"
                                  "  - name: added\n    command: 'true'\n", rows=("green", "red"))
     _run(path)
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     assert "| green | ✅ |" in text and "| red | ❌ |" in text and "| added | ✅ |" in text
     assert text.index("| red |") < text.index("| added |") < text.index("## Related")
     before = path.read_bytes()
@@ -389,12 +389,12 @@ def test_table_flip(tmp_path):
 def test_stamp_names_the_head_the_run_saw(tmp_path):
     repo = _repo(tmp_path / "repo")
     path = _tests_file(repo, "tests:\n  - name: a\n    command: 'true'\n", rows=("a",))
-    (repo / "code.py").write_text("x = 1\n")
+    (repo / "code.py").write_text("x = 1\n", encoding="utf-8")
     _git(repo, "add", "-A")
     _git(repo, "commit", "-qm", "content")
     content_commit = _git(repo, "rev-parse", "HEAD")
     _run(path)
-    assert f"Run at {content_commit}\n" in path.read_text()
+    assert f"Run at {content_commit}\n" in path.read_text(encoding="utf-8")
     _git(repo, "commit", "-qam", "stamp")
     assert _git(repo, "rev-parse", "HEAD~1") == content_commit   # the stamp names its parent
     assert story_tests.tests_freshness(path, "DEMO-0001") == ("fresh", content_commit[:8])
@@ -410,19 +410,19 @@ def test_restamp_keeps_the_blank_line_after_the_stamp():
 def test_stale_stamp_is_seen(tmp_path):
     repo = _repo(tmp_path / "repo")
     path = _tests_file(repo, "tests:\n  - name: a\n    command: 'true'\n", rows=("a",))
-    (repo / "code.py").write_text("x = 1\n")
+    (repo / "code.py").write_text("x = 1\n", encoding="utf-8")
     _git(repo, "add", "-A")
     _git(repo, "commit", "-qm", "content")
     _run(path)
     _git(repo, "commit", "-qam", "stamp")
-    (repo / "code.py").write_text("x = 2\n")                       # a tracked edit
+    (repo / "code.py").write_text("x = 2\n", encoding="utf-8")                       # a tracked edit
     assert story_tests.tests_freshness(path, "DEMO-0001")[0] == "stale"
     _git(repo, "checkout", "-q", "code.py")
-    (repo / "new.py").write_text("")                               # an untracked file
+    (repo / "new.py").write_text("", encoding="utf-8")                               # an untracked file
     state, detail = story_tests.tests_freshness(path, "DEMO-0001")
     assert state == "stale" and detail.endswith("new.py")
     (repo / "new.py").unlink()
-    (path.parent / "DEMO-0001.md").write_text("own")               # the story's own doc
+    (path.parent / "DEMO-0001.md").write_text("own", encoding="utf-8")               # the story's own doc
     assert story_tests.tests_freshness(path, "DEMO-0001")[0] == "fresh"
     assert story_tests.tests_freshness(repo / "code.py", "DEMO-0001") == ("unknown", "no Run at line")
 

@@ -268,17 +268,20 @@ def test_unresolved_link_folds_into_findings(tree: Path) -> None:
 
 
 def test_special_folder_coverage_stated_as_it_is(tree: Path) -> None:
-    """_archive/ is skipped entirely; _generated/ is skipped by the folder
-    and naming checks but its rendered links are still resolved - the link
-    arm IS containment.compute, whose skip list is its own scope (review
-    5948: the stated coverage must state what is)."""
-    for folder in ("_archive", "_generated"):
+    """_archive/ and _generated/ are skipped by the folder, naming and link
+    checks - the link arm IS containment.compute, whose skip list is its
+    own scope (review 5948: the stated coverage must state what is). A
+    _generated/ page is never in a fresh clone, so the live tree and the
+    CI give one verdict (AHA-0043); a folder that only contains the word
+    is scanned."""
+    for folder in ("_archive", "_generated", "subepic/demo-sub/_generated",
+                   "ontology/not_generated"):
         _write(tree / f"_grid4d/{folder}/projection.md",
                "# projection\n\nSee [Nope](ontology-nope-blueprint).\n")
     findings = _validate(tree)
-    assert any(f.startswith("unresolved-link: _grid4d/_generated/projection.md")
+    assert not any("_archive" in f or "/_generated/" in f for f in findings), findings
+    assert any(f.startswith("unresolved-link: _grid4d/ontology/not_generated/projection.md")
                for f in findings), findings
-    assert not any("_archive" in f for f in findings), findings
 
 
 def test_pattern_resolution_epic_overrides_default(tree: Path) -> None:

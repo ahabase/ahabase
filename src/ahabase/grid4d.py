@@ -39,9 +39,10 @@ What the format is - this module is the one home of each rule:
 
 Stated coverage - what this core does not check: ``_archive/`` is
 skipped entirely (inactive knowledge); ``_generated/`` is skipped by
-the folder and naming checks but its rendered links are still
-resolved (the link arm IS ``containment.compute``, whose skip list
-is its own scope - one home per fact); ``story/history/`` is
+the folder and naming checks and by the link check (the link arm IS
+``containment.compute``, whose skip list is its own scope - one home
+per fact: the pages another CLI writes there are ignored by git, so a
+fresh clone never carries them, AHA-0043); ``story/history/`` is
 naming-checked but structure-exempt (archived documents predate
 sections); the link check covers rendered links only - fenced code
 blocks and code spans are stripped before resolution, so a name

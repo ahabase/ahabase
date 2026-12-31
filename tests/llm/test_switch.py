@@ -197,16 +197,16 @@ def test_a_serialisation_error_never_reaches_the_disk(home):
 
 def test_backup_names_are_unique_within_a_second(home):
     first = switch.new_backup_path(paths.SETTINGS_PATH)
-    first.write_text("{}")
+    first.write_text("{}", encoding="utf-8")
     second = switch.new_backup_path(paths.SETTINGS_PATH)
     assert first != second and ".backup.path-" in second.name
 
 
 def test_the_listing_is_newest_first_and_shows_what_each_backup_points_at(home):
     folder = paths.SETTINGS_PATH.parent
-    (folder / "settings.json.backup.path-20260101_000001").write_text(json.dumps({"env": {"ANTHROPIC_BASE_URL": "http://a"}}))
-    (folder / "settings.json.backup.path-20260101_000002").write_text(json.dumps({"env": {paths.BEDROCK_FLAG: "1", "ANTHROPIC_MODEL": "mx"}}))
-    (folder / "settings.json.backup.path-20260101_000003").write_text("not json")
+    (folder / "settings.json.backup.path-20260101_000001").write_text(json.dumps({"env": {"ANTHROPIC_BASE_URL": "http://a"}}), encoding="utf-8")
+    (folder / "settings.json.backup.path-20260101_000002").write_text(json.dumps({"env": {paths.BEDROCK_FLAG: "1", "ANTHROPIC_MODEL": "mx"}}), encoding="utf-8")
+    (folder / "settings.json.backup.path-20260101_000003").write_text("not json", encoding="utf-8")
     rows = switch.list_backups()
     assert [r["timestamp"] for r in rows] == ["20260101_000003", "20260101_000002", "20260101_000001"]
     assert [r["index"] for r in rows] == [0, 1, 2]
@@ -253,7 +253,7 @@ def test_restore_is_surgical_and_reversible(home, gateway):
     now = settings()
     assert now["env"] == {"ANTHROPIC_BASE_URL": url} and now["apiKeyHelper"] == helper
     assert now["theme"] == "dark"  # sections outside env and the helper are not restored
-    assert json.loads(Path(result["pre_restore_backup"]).read_text())["env"]["KEEP"] == "1"
+    assert json.loads(Path(result["pre_restore_backup"]).read_text(encoding="utf-8"))["env"]["KEEP"] == "1"
 
 
 def test_restore_drops_a_helper_the_backup_did_not_have(home, gateway):
@@ -274,7 +274,7 @@ def test_a_legacy_backup_with_a_literal_is_refused_unless_the_human_allows_it(ho
 
 
 def test_a_backup_that_does_not_parse_is_refused(home):
-    (paths.SETTINGS_PATH.parent / "settings.json.backup.path-20260101_000001").write_text("{broken")
+    (paths.SETTINGS_PATH.parent / "settings.json.backup.path-20260101_000001").write_text("{broken", encoding="utf-8")
     with pytest.raises(ValueError, match="does not parse"):
         switch.restore_backup(latest=True, confirm=True, prove=False)
 

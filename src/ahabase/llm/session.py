@@ -265,7 +265,7 @@ def key_value(path_id: str, *, emit: bool = False, env: Optional[dict] = None,
         name = definition["auth"][len(res.SAFE_PREFIX):]
         command = [runner_exe, "safe", "run", "--env", f"{EMIT_VARIABLE}={res.SAFE_PREFIX}{name}", "--",
                    exe, "llm", "key", path_id, "--emit"]
-        proc = runner(command, capture_output=True, text=True, check=False)
+        proc = runner(command, capture_output=True, text=True, check=False, encoding="utf-8")
         if proc.returncode != 0 or not (proc.stdout or "").strip():
             raise ValueError(f"the safe did not release safe://{name} to this command - "
                              f"the owner binds it once: ahabase safe bind {name} {exe} --prefix llm --prefix key")

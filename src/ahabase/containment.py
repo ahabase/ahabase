@@ -65,6 +65,13 @@ HOOK_ROW_RE = re.compile(r"^- \[[^\]]+\]\(([^)]+)\) \(([A-Z][a-z]+)\)$")
 #: targets). Released stories keep their history; archives are inactive.
 UNSCANNED_PARTS = ("story/history", "_archive")
 
+#: A folder name whose documents are not scanned either (AHA-0043):
+#: ``_generated/`` holds pages another CLI writes on a synced tree, which
+#: git ignores - a fresh clone and the CI never carry them, so scanning
+#: them made the live tree's verdict differ from the CI's. Matched as a
+#: whole path component; its pages still resolve as targets.
+GENERATED = "_generated"
+
 @dataclass(frozen=True)
 class Report:
     """What the link check found: links that leave the repository, per file."""
@@ -153,6 +160,8 @@ def compute(epic: Epic) -> Report:
     scanned = 0
     for path in documents:
         if any(part in path.relative_to(grid).as_posix() for part in UNSCANNED_PARTS):
+            continue
+        if GENERATED in path.relative_to(grid).parts:
             continue
         scanned += 1
         text = _rendered_text(path.read_text(encoding="utf-8", errors="replace"))

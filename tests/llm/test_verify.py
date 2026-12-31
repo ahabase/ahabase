@@ -263,7 +263,7 @@ def test_probe_cwd_is_one_private_directory(tmp_path, monkeypatch):
 def test_probe_cwd_replaces_a_planted_file_a_symlink_and_a_writable_directory(tmp_path, monkeypatch):
     monkeypatch.setattr(verify.tempfile, "gettempdir", lambda: str(tmp_path))
     planted = tmp_path / "ahabase-llm-prove"
-    planted.write_text("x")
+    planted.write_text("x", encoding="utf-8")
     assert verify.probe_cwd() != planted and verify.probe_cwd().is_dir()
     planted.unlink()
     if hasattr(os, "getuid"):
@@ -352,7 +352,7 @@ def test_first_working_path_skips_failures_reports_classes_and_keeps_only_the_wi
 
     def session_out(path_id, env=None, **kwargs):
         file = tmp_path / f"{path_id}.json"
-        file.write_text(json.dumps({"env": {"ANTHROPIC_BASE_URL": "http://x"}}))
+        file.write_text(json.dumps({"env": {"ANTHROPIC_BASE_URL": "http://x"}}), encoding="utf-8")
         written.append(file)
         return {"file": str(file)}
 
@@ -371,7 +371,7 @@ def test_a_failed_proof_leaves_no_payload_and_the_search_goes_on(home, tmp_path,
 
     def session_out(path_id, env=None, **kwargs):
         file = tmp_path / f"{path_id}.json"
-        file.write_text(json.dumps({"env": {}}))
+        file.write_text(json.dumps({"env": {}}), encoding="utf-8")
         files.append(file)
         return {"file": str(file)}
 
@@ -390,7 +390,7 @@ def test_confirm_full_demotes_a_candidate_whose_full_launch_fails(home, tmp_path
 
     def session_out(path_id, env=None, **kwargs):
         file = tmp_path / "a.json"
-        file.write_text(json.dumps({"env": {}}))
+        file.write_text(json.dumps({"env": {}}), encoding="utf-8")
         return {"file": str(file)}
 
     rows = []
@@ -466,7 +466,7 @@ def test_first_working_path_passes_the_safe_options_to_the_verification(home, tm
 
     def session_out(path_id, env=None, **kwargs):
         file = tmp_path / "v.json"
-        file.write_text(json.dumps({"env": {}}))
+        file.write_text(json.dumps({"env": {}}), encoding="utf-8")
         return {"file": str(file)}
     verify.first_working_path(["v"], env={}, prove=lambda payload, lean=False: {"ok": True, "detail": "fine"},
                               session_out=session_out, builtin=ladder, safe=Fake(), argv=["/x/ahabase", "llm", "key", "v"])

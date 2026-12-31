@@ -189,7 +189,7 @@ def test_implements_naming_a_missing_concept_diverges(epic_tree):
     """Local review on f619ada, finding 1a."""
     core = epic_tree / "_grid4d/implementation/implementation-demo-core-blueprint.md"
     core.write_text(core.read_text(encoding="utf-8").replace(
-        "**Implements:** ", "**Implements:** [Ghost](ontology-ghost-blueprint), "))
+        "**Implements:** ", "**Implements:** [Ghost](ontology-ghost-blueprint), "), encoding="utf-8")
     assert _classes(epic_tree) == ["missing-concept"]
 
 

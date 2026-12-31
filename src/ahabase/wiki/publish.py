@@ -61,7 +61,7 @@ def _git(args: list[str], cwd: Path) -> subprocess.CompletedProcess:
     try:
         return subprocess.run(["git", *args], cwd=cwd, capture_output=True,
                               text=True, timeout=_GIT_TIMEOUT,
-                              env=_scrubbed_env())
+                              env=_scrubbed_env(), encoding="utf-8")
     except subprocess.TimeoutExpired:
         raise WikiRefusal(f"git {args[0]} timed out after {_GIT_TIMEOUT}s "
                           "in the mirror") from None
@@ -83,7 +83,7 @@ def account_of_safe_login(timeout: int = 30) -> str:
     try:
         result = subprocess.run([gh, "api", "user", "--jq", ".login"],
                                 capture_output=True, text=True,
-                                timeout=timeout, env=_scrubbed_env())
+                                timeout=timeout, env=_scrubbed_env(), encoding="utf-8")
     except subprocess.TimeoutExpired:
         raise WikiRefusal(f"gh api user timed out after {timeout}s - the "
                           "account probe cannot confirm the login") from None
@@ -160,7 +160,7 @@ def mirror_status(wiki_path: Path, timeout: int = 5) -> dict:
         result = subprocess.run(["git", "status", "--porcelain"],
                                 cwd=wiki_path, capture_output=True,
                                 text=True, timeout=timeout,
-                                env=_scrubbed_env())
+                                env=_scrubbed_env(), encoding="utf-8")
         lines = [line for line in result.stdout.strip().split("\n") if line]
         return {"clean": len(lines) == 0, "uncommitted_count": len(lines),
                 "files": lines[:5]}

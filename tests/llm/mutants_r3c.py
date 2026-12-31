@@ -22,7 +22,7 @@ MUTANTS = [
     ('the atomic write drops the existing mode', W, '            os.chmod(temp_name, mode)', '            pass'),
     ('the payload carries the resolved value', S, '    payload = {**spec["settings"], "env": dict(spec["env"])}', '    payload = {**spec["settings"], "env": {**spec["env"], "ANTHROPIC_AUTH_TOKEN": env.get(spec["auth_env"] or "", "")}}'),
     ('the payload file is world-readable', S, '    descriptor = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)\n    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:\n        handle.write(text)\n    try:\n        path.chmod(0o600)\n    except OSError:\n        pass', '    path.write_text(text, encoding="utf-8")'),
-    ('the key helper bypasses the safe\'s bound run', S, '        command = [exe, "safe", "run", "--env"', '        command = [exe, "safe", "get", "--env"'),
+    ('the key helper bypasses the safe\'s bound run', S, '        command = [runner_exe, "safe", "run", "--env"', '        command = [runner_exe, "safe", "get", "--env"'),
     ('the inner step emits without an injected value', S, '        if not value:\n            raise ValueError("no key was injected', '        if False:\n            raise ValueError("no key was injected'),
     ('a backup that does not parse is restored', W, '        raise ValueError(f"the backup does not parse, not restoring: {error.__class__.__name__}") from None', '        backup_config = {}'),
     ('the atomic write does not flush to disk', W, '            os.fsync(handle.fileno())', '            pass'),
@@ -30,12 +30,12 @@ MUTANTS = [
 ]
 red = 0
 for name, file, old, new in MUTANTS:
-    original = file.read_text()
+    original = file.read_text(encoding="utf-8")
     assert original.count(old) == 1, f'mutation target not unique or absent: {name}'
-    file.write_text(original.replace(old, new))
-    proc = subprocess.run([PY, '-m', 'pytest', 'tests/llm', '-q', '-x', '--no-header'], capture_output=True, text=True)
-    file.write_text(original)
-    assert file.read_text() == original
+    file.write_text(original.replace(old, new), encoding="utf-8")
+    proc = subprocess.run([PY, '-m', 'pytest', 'tests/llm', '-q', '-x', '--no-header'], capture_output=True, text=True, encoding="utf-8")
+    file.write_text(original, encoding="utf-8")
+    assert file.read_text(encoding="utf-8") == original
     status = 'RED' if proc.returncode != 0 else 'SURVIVED'
     red += status == 'RED'
     print(f'{status:8} {name}')

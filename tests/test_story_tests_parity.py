@@ -27,7 +27,7 @@ from ahabase.story_tests.context import execution_cwd, grid_anchor
 from ahabase.story_tests.expectations import Judging, definition_failures
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "story-tests-reference.json").read_text())
+FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "story-tests-reference.json").read_text(encoding="utf-8"))
 VARIABLES = {name: name for name in FIXTURE["variables"]}
 ROW_DIMS = ("fields", "problems", "pipefail", "definition_failures", "expanded", "script", "cwd")
 FILE_DIMS = ("definition_error", "pipeline_warnings")
@@ -49,7 +49,7 @@ def _locate(name: str) -> Path:
 
 def base_record(path: Path) -> dict:
     """The base's static record of a file, digested like the recording."""
-    content = path.read_text()
+    content = path.read_text(encoding="utf-8")
     error = st.definition_error(content)
     rec = {"definition_error": error, "pipeline_warnings": None, "rows": []}
     if not error:
@@ -67,8 +67,10 @@ def base_record(path: Path) -> dict:
                 "problems": problems, "pipefail": pipefail,
                 "definition_failures": definition_failures(spec, ctx),
                 "expanded": expanded, "script": list(shell_script(expanded, spec.pipefail)),
-                "cwd": str(cwd) if cwd else None})
-    rec = json.loads(json.dumps(rec).replace(str(ROOT), "<tree>"))
+                "cwd": cwd.as_posix() if cwd else None})
+    # Posix paths on every OS: the recording was made on POSIX, and a native
+    # Windows path differs in every separator (AHA-0043).
+    rec = json.loads(json.dumps(rec).replace(ROOT.as_posix(), "<tree>"))
     out = {k: _digest(rec[k]) for k in FILE_DIMS}
     out["rows"] = [{"name": r["name"], **{k: _digest(r[k]) for k in ROW_DIMS}} for r in rec["rows"]]
     return out
@@ -121,7 +123,7 @@ def _run_fixture(tmp_path: Path, name: str):
     entry = FIXTURE["fixture_rows"][name]
     path = tmp_path / "fixture" / "_grid4d" / "story" / name
     path.parent.mkdir(parents=True)
-    path.write_text(entry["content"] + "## Execution\n\n| Test | Status | Date |\n|------|--------|------|\n")
+    path.write_text(entry["content"] + "## Execution\n\n| Test | Status | Date |\n|------|--------|------|\n", encoding="utf-8")
     results, code = st.run_tests_from_file(path, variables=VARIABLES)
     return entry, {r.name: r.passed for r in results}, code
 

@@ -103,7 +103,7 @@ def test_a_key_echoed_by_an_endpoint_never_survives_verification(home, capsys, c
 
         def session_out(path_id, env=None, **kwargs):
             file = tmp_path / "payload.json"
-            file.write_text(_json.dumps({"env": {"ANTHROPIC_AUTH_TOKEN": CANARY}}))
+            file.write_text(_json.dumps({"env": {"ANTHROPIC_AUTH_TOKEN": CANARY}}), encoding="utf-8")
             return {"file": str(file)}
 
         failing = lambda payload, lean=False: verify.redacted(

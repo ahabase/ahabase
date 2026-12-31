@@ -133,7 +133,7 @@ def _write_or_preview(path: Path, content: str, label: str, dry_run: bool):
         click.echo(f"  Would generate {label}:")
         click.echo(preview)
     else:
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             f.write(content)
         click.echo(f"  Generated: {label}")
 

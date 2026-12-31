@@ -28,7 +28,7 @@ VALUE = "CANARY-binding-0123456789abcdef"
 def bound(tmp_path):
     exe = tmp_path / "bin" / "ahabase"
     exe.parent.mkdir()
-    exe.write_text("#!/bin/sh\nexit 0\n")
+    exe.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     exe.chmod(stat.S_IRWXU)
     safe = Safe(path=tmp_path / "safe.json", stores={"memory": MemoryStore()})
     safe.set("VAULT", VALUE, store="memory")
@@ -48,7 +48,7 @@ def test_another_prefix_or_command_is_refused(bound):
         with pytest.raises(paths.AuthError):
             paths.resolve_auth("safe://VAULT", argv=argv, safe=safe)
     other = tmp_path / "bin" / "other"
-    other.write_text("#!/bin/sh\n")
+    other.write_text("#!/bin/sh\n", encoding="utf-8")
     other.chmod(stat.S_IRWXU)
     with pytest.raises(paths.AuthError):
         paths.resolve_auth("safe://VAULT", argv=[str(other), "llm", "key", "p"], safe=safe)
@@ -88,7 +88,7 @@ def test_the_plain_resolve_does_not_check_the_consumer_so_the_helper_never_uses_
 
 def test_a_changed_executable_is_refused_until_it_is_bound_again(bound):
     safe, exe, _ = bound
-    with open(exe, "a") as handle:
+    with open(exe, "a", encoding="utf-8") as handle:
         handle.write("# changed\n")
     with pytest.raises(paths.AuthError):
         paths.resolve_auth("safe://VAULT", argv=[exe, "llm", "key", "p"], safe=safe)

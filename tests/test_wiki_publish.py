@@ -43,10 +43,10 @@ def _stub_gh(tmp_path: Path, body: str, monkeypatch: pytest.MonkeyPatch) -> None
         # shutil.which matches PATHEXT names only: a bare "gh" script is
         # invisible there and the runner's real gh.exe would answer instead
         gh = bin_dir / "gh.cmd"
-        gh.write_text(_cmd_from_sh(body))
+        gh.write_text(_cmd_from_sh(body), encoding="utf-8")
     else:
         gh = bin_dir / "gh"
-        gh.write_text(body)
+        gh.write_text(body, encoding="utf-8")
         gh.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
 
@@ -68,7 +68,7 @@ def _cmd_from_sh(body: str) -> str:
 
 
 def _git(args: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8")
 
 
 @dataclass
@@ -89,8 +89,8 @@ def fx(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> PublishFixture:
     (workspace / "_config").mkdir(parents=True)
     (grid / "story/FIXEPIC.md").write_text(
         "# FIXEPIC\n\n**Type:** Epic\n**StoryPrefix:** FIXEPIC-\n"
-        f"**GitHubAccount:** {ACCOUNT}\n")
-    (grid / "ontology/concept-a.md").write_text("# Concept A\n\nv1\n")
+        f"**GitHubAccount:** {ACCOUNT}\n", encoding="utf-8")
+    (grid / "ontology/concept-a.md").write_text("# Concept A\n\nv1\n", encoding="utf-8")
 
     bare = tmp_path / "remotes" / "fixepic.wiki.git"
     bare.parent.mkdir(parents=True)
@@ -98,7 +98,7 @@ def fx(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> PublishFixture:
 
     (workspace / "_config/fixepic.wiki.yaml").write_text(
         "documents:\n  concept-a: ontology/concept-a.md\n"
-        f"publish:\n  remote: {bare}\n")
+        f"publish:\n  remote: {bare}\n", encoding="utf-8")
 
     monkeypatch.setenv("AHABASE_WORKSPACE", str(workspace))
     # git isolated from the host: no global/system config, no signing,
@@ -144,7 +144,7 @@ def test_publish_end_to_end_and_delta_only(fx: PublishFixture) -> None:
     assert "clean: True" in mirror_status.output
 
     # the source changes; sync re-copies; publish pushes only the delta
-    (fx.epic / "_grid4d/ontology/concept-a.md").write_text("# Concept A\n\nv2\n")
+    (fx.epic / "_grid4d/ontology/concept-a.md").write_text("# Concept A\n\nv2\n", encoding="utf-8")
     assert _run("sync", "--epic", "fixepic").exit_code == 0
     second = _run("publish", "--epic", "fixepic")
     assert second.exit_code == 0, second.output
@@ -179,7 +179,7 @@ def test_publish_refuses_an_unreachable_remote(fx: PublishFixture) -> None:
     remedy naming publish.remote - never a silent skip."""
     gone = fx.bare.parent / "gone.wiki.git"
     (fx.workspace / "_config/fixepic.wiki.yaml").write_text(
-        f"publish:\n  remote: {gone}\n")
+        f"publish:\n  remote: {gone}\n", encoding="utf-8")
     assert _run("sync", "--epic", "fixepic").exit_code == 0
     refused = _run("publish", "--epic", "fixepic")
     assert refused.exit_code == 1
@@ -199,10 +199,10 @@ def test_publish_refuses_pending_plus_dirty(fx: PublishFixture) -> None:
     assert _run("publish", "--epic", "fixepic").exit_code == 0
     # sever the link the cheap way: a second local commit (pending) and
     # an unsynced hand edit (dirty) - the state the guard exists for
-    (fx.mirror / "hand.md").write_text("hand edit\n")
+    (fx.mirror / "hand.md").write_text("hand edit\n", encoding="utf-8")
     _git(["add", "-A"], cwd=fx.mirror)
     _git(["commit", "-m", "hand: local"], cwd=fx.mirror)
-    (fx.mirror / "more.md").write_text("dirty\n")
+    (fx.mirror / "more.md").write_text("dirty\n", encoding="utf-8")
 
     refused = _run("publish", "--epic", "fixepic")
     assert refused.exit_code == 1
@@ -269,7 +269,7 @@ def test_push_child_never_sees_ambient_tokens(
     (template / "hooks").mkdir(parents=True)
     witness = tmp_path / "hook-env.txt"
     hook = template / "hooks" / "pre-push"
-    hook.write_text(f"#!/bin/sh\nenv > '{witness.as_posix()}'\nexit 0\n")
+    hook.write_text(f"#!/bin/sh\nenv > '{witness.as_posix()}'\nexit 0\n", encoding="utf-8")
     hook.chmod(0o755)
     monkeypatch.setenv("GIT_TEMPLATE_DIR", str(template))
     monkeypatch.setenv("GH_TOKEN", "ambient-token")
@@ -278,6 +278,6 @@ def test_push_child_never_sees_ambient_tokens(
     published = _run("publish", "--epic", "fixepic")
     assert published.exit_code == 0, published.output
     assert _commits(fx.bare) == 1  # the push happened - through the hook
-    env_seen = witness.read_text()
+    env_seen = witness.read_text(encoding="utf-8")
     assert "GH_TOKEN" not in env_seen  # the child never saw the variable
     assert "ambient-token" not in env_seen  # nor its value

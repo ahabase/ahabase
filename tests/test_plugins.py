@@ -137,7 +137,7 @@ def _declared_modules():
     from importlib.metadata import packages_distributions
 
     pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
-    declared = tomllib.loads(pyproject.read_text())["project"]["dependencies"]
+    declared = tomllib.loads(pyproject.read_text(encoding="utf-8"))["project"]["dependencies"]
     dists = {re.split(r"[<>=!~\[; ]", d, maxsplit=1)[0].lower().replace("_", "-") for d in declared}
     return {"ahabase"} | {module for module, owners in packages_distributions().items()
                           if any(o.lower().replace("_", "-") in dists for o in owners)}
@@ -152,7 +152,7 @@ def imports_outside(src: Path, allowed: set[str]):
     import sys
 
     for path in sorted(src.rglob("*.py")):
-        for node in ast.walk(ast.parse(path.read_text())):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = []
             if isinstance(node, ast.Import):
                 names = [a.name for a in node.names]
@@ -182,6 +182,6 @@ def test_package_never_imports_the_core():
 def test_the_import_guard_catches_an_undeclared_import(tmp_path):
     """Control: an undeclared package, static or by import_module, is reported."""
     (tmp_path / "m.py").write_text("import a_method_cli\nimport importlib\n"
-                                   "importlib.import_module('other_method.core')\nimport click\n")
+                                   "importlib.import_module('other_method.core')\nimport click\n", encoding="utf-8")
     found = [name for _, name in imports_outside(tmp_path, _declared_modules())]
     assert found == ["a_method_cli", "other_method.core"]

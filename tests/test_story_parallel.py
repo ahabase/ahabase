@@ -35,7 +35,7 @@ def _spawn(root: Path, *args: str) -> subprocess.Popen:
     env = dict(os.environ, PYTHONPATH=str(SRC))
     return subprocess.Popen([sys.executable, "-m", "ahabase", *args],
                             cwd=root, env=env, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, text=True)
+                            stderr=subprocess.STDOUT, text=True, encoding="utf-8")
 
 
 def _finish(proc: subprocess.Popen) -> str:
@@ -46,7 +46,7 @@ def _finish(proc: subprocess.Popen) -> str:
 
 def _git_out(root: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=root, capture_output=True,
-                          text=True, check=True).stdout
+                          text=True, check=True, encoding="utf-8").stdout
 
 
 def test_r1_concurrent_create_mints_distinct_numbers_without_a_wedge(repo: Path) -> None:
@@ -161,7 +161,7 @@ def test_r4a_a_killed_holder_releases_the_lock_and_the_next_create_heals_corpses
          "lock.acquire()\n"
          "print('held', flush=True)\n"
          "time.sleep(300)\n", str(story._lock_path(repo))],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
     try:
         assert holder.stdout.readline().strip() == "held"
         waiter = _spawn(repo, "story", "create", "after the kill")

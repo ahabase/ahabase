@@ -543,7 +543,7 @@ def _current_value(env_var: str | None, file: str | None, git_remote: str | None
         # the raw URL: `remote get-url` applies insteadOf rewrites, which may
         # carry another token than the repository's own
         out = subprocess.run(["git", "-C", os.path.expanduser(git_remote), "config",
-                              "--get", "remote.origin.url"], capture_output=True, text=True)
+                              "--get", "remote.origin.url"], capture_output=True, text=True, encoding="utf-8")
         if out.returncode != 0:
             return None
         password = urlsplit(out.stdout.strip()).password

@@ -122,22 +122,22 @@ def _fixture_epic(workspace: Path, *, config: bool) -> Path:
     (workspace / "_wikis" / "fixepic.wiki" / "keepdir").mkdir(parents=True)
     (workspace / "_worktrees" / "fixepic" / "FIXEPIC-0002" / "_grid4d" / "story")\
         .mkdir(parents=True)
-    (grid / "ontology/concept-a.md").write_text("# Concept A\n\nThe first concept.\n")
-    (grid / "ontology/concept-b.md").write_text("# Concept B\n\nThe second concept.\n")
-    (grid / "ontology/deep/nested.md").write_text("# Nested\n\nA nested concept.\n")
+    (grid / "ontology/concept-a.md").write_text("# Concept A\n\nThe first concept.\n", encoding="utf-8")
+    (grid / "ontology/concept-b.md").write_text("# Concept B\n\nThe second concept.\n", encoding="utf-8")
+    (grid / "ontology/deep/nested.md").write_text("# Nested\n\nA nested concept.\n", encoding="utf-8")
     (grid / "implementation/impl-a.md").write_text(
-        "# Impl A\n\nThe first implementation blueprint.\n")
+        "# Impl A\n\nThe first implementation blueprint.\n", encoding="utf-8")
     (grid / "implementation/impl-b.md").write_text(
-        "# Impl B\n\nThe second implementation blueprint.\n")
-    (grid / "story/FIXEPIC-0001.md").write_text("# FIXEPIC-0001\n\nA story.\n")
+        "# Impl B\n\nThe second implementation blueprint.\n", encoding="utf-8")
+    (grid / "story/FIXEPIC-0001.md").write_text("# FIXEPIC-0001\n\nA story.\n", encoding="utf-8")
     (workspace / "_worktrees/fixepic/FIXEPIC-0002/_grid4d/story/FIXEPIC-0002.md")\
-        .write_text("# FIXEPIC-0002\n\nA worktree story.\n")
+        .write_text("# FIXEPIC-0002\n\nA worktree story.\n", encoding="utf-8")
     (workspace / "_wikis/fixepic.wiki/keepdir/kept.md").write_text(
-        "# Kept\n\nA wiki-only page kept by the dir pattern.\n")
+        "# Kept\n\nA wiki-only page kept by the dir pattern.\n", encoding="utf-8")
     if config:
         target = workspace / "_config"
         target.mkdir(parents=True, exist_ok=True)
-        (target / "fixepic.wiki.yaml").write_text(FIXTURE_YAML)
+        (target / "fixepic.wiki.yaml").write_text(FIXTURE_YAML, encoding="utf-8")
     return epic
 
 
@@ -147,7 +147,7 @@ def _mirror_tree(root: Path) -> dict[str, str]:
     out: dict[str, str] = {}
     for path in sorted(root.rglob("*")):
         if path.is_file() and ".git" not in path.parts:
-            out[path.relative_to(root).as_posix()] = path.read_text()
+            out[path.relative_to(root).as_posix()] = path.read_text(encoding="utf-8")
     return out
 
 
@@ -174,8 +174,8 @@ def test_defaults_when_the_config_is_absent(workspace: Path) -> None:
     assert mirror.is_dir()  # created, not demanded
     assert not any(mirror.iterdir())  # nothing mapped, nothing copied
     assert runner.invoke(wiki_group, ["generate", "--epic", "fixepic"]).exit_code == 0
-    assert (mirror / "_Sidebar.md").read_text() == "\n"  # no sections
-    home = (mirror / "Home.md").read_text()
+    assert (mirror / "_Sidebar.md").read_text(encoding="utf-8") == "\n"  # no sections
+    home = (mirror / "Home.md").read_text(encoding="utf-8")
     assert home.startswith("# Wiki\n")  # the default title
     assert "**Concepts**" not in home  # no fixture content leaked in
 
@@ -188,8 +188,8 @@ def test_seam_surface_six_subcommands_distinguishable_exits(
     epic = _fixture_epic(workspace, config=False)
     mirror = workspace / "_wikis/fixepic.wiki"
     (mirror / "sub").mkdir(parents=True)
-    (mirror / "dup.md").write_text("root copy\n")
-    (mirror / "sub/dup.md").write_text("sub copy\n")
+    (mirror / "dup.md").write_text("root copy\n", encoding="utf-8")
+    (mirror / "sub/dup.md").write_text("sub copy\n", encoding="utf-8")
     runner = CliRunner()
 
     help_text = runner.invoke(wiki_group, ["--help"]).output
@@ -220,11 +220,11 @@ def test_check_and_clean_both_polarities(workspace: Path) -> None:
     mirror = workspace / "_wikis/fixepic.wiki"
     (mirror / "sub_a").mkdir(parents=True)
     (mirror / "sub_b").mkdir(parents=True)
-    (mirror / "dup.md").write_text("root copy\n")
-    (mirror / "sub_a/dup.md").write_text("sub copy a\n")
-    (mirror / "sub_a/solo.md").write_text("old\n")
+    (mirror / "dup.md").write_text("root copy\n", encoding="utf-8")
+    (mirror / "sub_a/dup.md").write_text("sub copy a\n", encoding="utf-8")
+    (mirror / "sub_a/solo.md").write_text("old\n", encoding="utf-8")
     os.utime(mirror / "sub_a/dup.md", (1, 1))
-    (mirror / "sub_b/solo.md").write_text("new\n")
+    (mirror / "sub_b/solo.md").write_text("new\n", encoding="utf-8")
     os.utime(mirror / "sub_b/solo.md", (2, 2))
     os.utime(mirror / "sub_a/solo.md", (1, 1))
     runner = CliRunner()
@@ -236,10 +236,10 @@ def test_check_and_clean_both_polarities(workspace: Path) -> None:
 
     cleaned = runner.invoke(wiki_group, ["clean", "--epic", "fixepic"])
     assert cleaned.exit_code == 0, cleaned.output
-    assert (mirror / "dup.md").read_text() == "root copy\n"  # root wins
+    assert (mirror / "dup.md").read_text(encoding="utf-8") == "root copy\n"  # root wins
     assert not (mirror / "sub_a/dup.md").exists()
     # no root copy of solo.md - the newest subfolder copy is promoted
-    assert (mirror / "solo.md").read_text() == "new\n"
+    assert (mirror / "solo.md").read_text(encoding="utf-8") == "new\n"
     assert not (mirror / "sub_a/solo.md").exists()
     assert not (mirror / "sub_b/solo.md").exists()
 
@@ -252,16 +252,16 @@ def test_consumer_surface_names_the_door_and_the_flow(
     door and the publish flow; the capabilities index carries the three
     capabilities; the ontology index carries the concept."""
     root = Path(__file__).resolve().parents[1]
-    playground = (root / "playground" / "CLAUDE.md").read_text()
+    playground = (root / "playground" / "CLAUDE.md").read_text(encoding="utf-8")
     assert "ahabase wiki sync" in playground
     assert "ahabase wiki publish" in playground
     assert "_wikis/<epic>.wiki" in playground or "_wikis/scratch.wiki" in playground
 
     capabilities = (root / "_grid4d" / "ontology"
-                    / "ontology-capabilities-index.md").read_text()
+                    / "ontology-capabilities-index.md").read_text(encoding="utf-8")
     for name in ("wiki-projection", "wiki-validation", "wiki-publishing"):
         assert f"**{name}**" in capabilities
 
     index = (root / "_grid4d" / "ontology"
-             / "00-ahabase-ontology-index.md").read_text()
+             / "00-ahabase-ontology-index.md").read_text(encoding="utf-8")
     assert "Wiki Projection" in index

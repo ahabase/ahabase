@@ -1,0 +1,4 @@
+# AHA-0043: one byte form on every OS. A Windows checkout would otherwise
+# turn LF into CRLF, and every digest of a tracked file (the recorded
+# story-tests reference) would differ from the POSIX checkout.
+* text=auto eol=lf

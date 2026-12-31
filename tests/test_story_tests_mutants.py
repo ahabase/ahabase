@@ -58,8 +58,8 @@ MUTANTS = [
     ("pipefail-opt-in-ignored", "spec.py", 'pipefail = data.get("pipefail") is True',
      "pipefail = False", "test_frame_pipefail or test_parse_rows"),
     # the timeout
-    ("timeout-not-applied", "engine.py", "text=True, timeout=timeout, cwd=cwd)",
-     "text=True, timeout=None, cwd=cwd)", "test_timeout"),
+    ("timeout-not-applied", "engine.py", "text=True, timeout=timeout, cwd=cwd, encoding=\"utf-8\")",
+     "text=True, timeout=None, cwd=cwd, encoding=\"utf-8\")", "test_timeout"),
     ("timeout-shape-unchecked", "engine.py", "timeout = int(raw_timeout or 60)", "timeout = 60",
      "test_timeout"),
     # the cwd anchor
@@ -100,12 +100,12 @@ MUTANTS = [
     ("duplicate-names-accepted", "definition.py", 'if test["name"] in seen:', "if False:",
      "test_definition_errors or test_door_reports"),
     # the variables
-    ("variable-wiki-left-literal", "command.py", '"{wiki}": str(wiki_path)', '"{wik}": str(wiki_path)',
+    ("variable-wiki-left-literal", "command.py", '"{wiki}": wiki_path.as_posix()', '"{wik}": wiki_path.as_posix()',
      "test_variable_expansion"),
     ("caller-variables-dropped", "command.py", "values.update(variables or {})", "pass",
      "test_variable_expansion"),
-    ("variable-workspace-wrong", "command.py", '"{workspace}": str(get_workspace_dir())',
-     '"{workspace}": str(get_workspace_dir().parent)', "test_variable_expansion"),
+    ("variable-workspace-wrong", "command.py", '"{workspace}": get_workspace_dir().as_posix()',
+     '"{workspace}": get_workspace_dir().parent.as_posix()', "test_variable_expansion"),
     # dry run, only
     ("dry-run-executes", "engine.py", "    if dry_run:\n", "    if False:\n", "test_dry_run"),
     ("only-ignored", "engine.py", "tests = [t for t in tests if t.name in only]", "tests = tests",
@@ -137,11 +137,11 @@ def _copy(tmp_path: Path) -> Path:
 def _child(src: Path, selection: str, suite: Path = SUITE) -> subprocess.CompletedProcess:
     env = {**os.environ, "PYTHONPATH": str(src), "PYTHONDONTWRITEBYTECODE": "1"}
     probe = subprocess.run([sys.executable, "-c", "import ahabase; print(ahabase.__file__)"],
-                           env=env, capture_output=True, text=True)
+                           env=env, capture_output=True, text=True, encoding="utf-8")
     assert probe.stdout.strip() == str(src / "ahabase" / "__init__.py"), probe
     return subprocess.run([sys.executable, "-m", "pytest", str(suite), "-q", "-x",
                            "-p", "no:cacheprovider", "-k", selection],
-                          env=env, capture_output=True, text=True, timeout=300)
+                          env=env, capture_output=True, text=True, timeout=300, encoding="utf-8")
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="the frames are POSIX shells")
