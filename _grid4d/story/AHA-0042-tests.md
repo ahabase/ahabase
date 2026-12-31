@@ -4,7 +4,7 @@
 
 ## Design
 
-One row per requirement. R3's row covers the verify gate; the completion-path leg follows decision D-1.
+One row per requirement. R3's row covers the verify gate; per D-1 the projection is run by hand before completing, and the stale gate holds every path.
 
 ## Definition
 
@@ -13,7 +13,7 @@ pipefail: true
 tests:
 - name: R1_derived_coverage_and_mutants
   description: coverage, the base-capability cell and the summary are derived from the declared parts; the same bytes on every run; every row R4 does not correct keeps its AHA-0040 word and cell; a part losing its capability, an undefined capability and an undeclared one each flip the row; a mutant per guarantee is killed on a copy of the source
-  command: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_capability_map.py -k "derived or flips or covers_nothing or keeps_every_row or refused or mutant_is_killed"
+  command: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_capability_map.py -k "derived or flips or covers_nothing or keeps_every_row or refused or mutant_is_killed or stops_declaring"
   expect:
     exit_code: 0
     timeout: 300

@@ -166,7 +166,6 @@ def test_verify_reports_a_stale_map(tmp_path: Path) -> None:
     assert "projections: current" in current.output, current.output
 
 
-
 def test_a_capability_the_code_stops_declaring_turns_its_row_missing(tmp_path: Path) -> None:
     import shutil
     epic = tmp_path / "epic"
