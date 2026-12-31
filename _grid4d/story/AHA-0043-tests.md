@@ -12,7 +12,7 @@ One row per requirement. R1 to R3 run locally, each with the red control named i
 pipefail: true
 tests:
 - name: R1_every_text_channel_names_utf8
-  description: "the census finds no implicit text call in the package and finds a planted call of each form; a cp1252-stdio child prints the runner's mark without a traceback; the CI suite step carries the strict-encoding flags"
+  description: "the census finds no implicit file or pipe call in the package and finds a planted call of each form; through both entries a cp1252-stdio child prints the runner's mark and reads a UTF-8 stdin without a traceback; the CI suite step carries the strict-encoding flags"
   command: |
     .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_encoding.py
     grep -F -- "python -X warn_default_encoding -m pytest -q -W error::EncodingWarning" .github/workflows/tests.yml

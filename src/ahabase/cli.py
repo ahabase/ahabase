@@ -100,13 +100,15 @@ def build_cli(registry: Registry | None = None) -> click.Group:
 
 
 def utf8_streams() -> None:
-    """Write stdout and stderr as UTF-8 on every OS (AHA-0043).
+    """Read stdin and write stdout and stderr as UTF-8 on every OS (AHA-0043).
 
     Windows gives a piped stream the locale code page (cp1252), which cannot
-    encode the runner's marks; every reader of this CLI's output decodes
-    UTF-8, so the writer names the same encoding.
+    encode the runner's marks and cannot decode a UTF-8 byte such as 0x9d;
+    every reader of this CLI's output decodes UTF-8, and every writer to its
+    stdin (git's credential request, a piped ``safe set`` value) writes it
+    (review home-6547), so the CLI names the same encoding on all three.
     """
-    for stream in (sys.stdout, sys.stderr):
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
 
