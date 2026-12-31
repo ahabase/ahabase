@@ -45,7 +45,7 @@ def _symlinks_supported() -> bool:
     try:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "t"
-            target.write_text("")
+            target.write_text("", encoding="utf-8")
             (Path(tmp) / "l").symlink_to(target)
     except OSError:
         return False

@@ -34,8 +34,10 @@ jobs:
           python-version: "3.11"  # the oldest supported, the honest lane
       - name: Install
         run: python -m pip install -e ".[test]"  # quoted: PowerShell treats [ ] as a wildcard
+      # AHA-0043: an implicit text encoding is an error on every lane, so
+      # the cp1252 class Windows meets fails on the Linux push run first.
       - name: Suite
-        run: python -m pytest -q
+        run: python -X warn_default_encoding -m pytest -q -W error::EncodingWarning
       # AHA-0039 R3: the Epic's own checks gate every push - the knowledge
       # format, the lineage, the capability vocabulary and the inward links,
       # on the fresh checkout (no gitignored _generated/ pages reach it).

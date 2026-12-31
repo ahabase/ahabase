@@ -86,7 +86,7 @@ tests:
 
 
 def _git(cwd: Path, *args: str) -> None:
-    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True)
+    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True, encoding="utf-8")
 
 
 @pytest.fixture
@@ -126,13 +126,13 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def _tags(root: Path) -> list[str]:
-    result = subprocess.run(["git", "tag"], cwd=root, capture_output=True, text=True)
+    result = subprocess.run(["git", "tag"], cwd=root, capture_output=True, text=True, encoding="utf-8")
     return result.stdout.split()
 
 
 def _branches(root: Path) -> list[str]:
     result = subprocess.run(["git", "branch", "--format", "%(refname:short)"],
-                            cwd=root, capture_output=True, text=True)
+                            cwd=root, capture_output=True, text=True, encoding="utf-8")
     return result.stdout.split()
 
 
@@ -203,7 +203,7 @@ def test_legacy_in_repo_worktree_still_counts(repo: Path) -> None:
     assert minted == repo.parent / "_worktrees" / repo.name / "DEMO-0003"
     assert (legacy / "_grid4d" / "story" / "DEMO-0002.md").is_file()
     listed = subprocess.run(["git", "worktree", "list"], cwd=repo,
-                            capture_output=True, text=True).stdout
+                            capture_output=True, text=True, encoding="utf-8").stdout
     assert legacy.as_posix() in listed  # git prints posix separators on every platform
 
 
@@ -344,7 +344,7 @@ def test_a_conflicted_merge_aborts_and_leaves_the_story_recoverable(repo: Path) 
 
     assert not (repo / ".git" / "MERGE_HEAD").exists()
     status = subprocess.run(["git", "status", "--porcelain"], cwd=repo,
-                            capture_output=True, text=True).stdout
+                            capture_output=True, text=True, encoding="utf-8").stdout
     assert status.strip() == ""
     assert "feature/DEMO-0002-first-story" in _branches(repo)
     assert worktree.is_dir()

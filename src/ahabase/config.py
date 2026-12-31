@@ -161,7 +161,7 @@ def load_settings(*, epic: str) -> dict:
     config_path = _settings_path(epic)
     if not config_path.exists():
         return {}
-    settings = _load_unique(config_path.read_text(), str(config_path),
+    settings = _load_unique(config_path.read_text(encoding="utf-8"), str(config_path),
                             strict=False) or {}
     for key in _PATH_KEYS:
         if key in settings:
@@ -244,7 +244,7 @@ def list_scope_holdings(*, epic: str) -> list[dict]:
     now = datetime.now()
     for path in sorted(scopes_dir.glob("*.json")):
         try:
-            scope = json.loads(path.read_text())
+            scope = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         last = scope.get("last_access")

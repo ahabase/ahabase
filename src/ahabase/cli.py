@@ -99,6 +99,19 @@ def build_cli(registry: Registry | None = None) -> click.Group:
     return cli
 
 
+def utf8_streams() -> None:
+    """Write stdout and stderr as UTF-8 on every OS (AHA-0043).
+
+    Windows gives a piped stream the locale code page (cp1252), which cannot
+    encode the runner's marks; every reader of this CLI's output decodes
+    UTF-8, so the writer names the same encoding.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+
+
 def main() -> None:
     """Console-script entry point."""
+    utf8_streams()
     build_cli()()

@@ -99,7 +99,7 @@ def run_test(spec: TestSpec, wiki_path: Optional[Path] = None, *,
     started = time.monotonic()
     try:
         result = subprocess.run(frame_argv(script, shell), capture_output=True,
-                                text=True, timeout=timeout, cwd=cwd)
+                                text=True, timeout=timeout, cwd=cwd, encoding="utf-8")
     except subprocess.TimeoutExpired:
         # the elapsed time separates a slow row from a hung one
         elapsed = time.monotonic() - started
@@ -126,7 +126,7 @@ def run_tests_from_file(file_path: Path, *, dry_run: bool = False,
     lists the rows and executes nothing.
     """
     file_path = Path(file_path)
-    content = file_path.read_text()
+    content = file_path.read_text(encoding="utf-8")
     error = definition_error(content)
     if error:
         print(f"✗ {file_path.name}: tests definition does not parse - {error}")

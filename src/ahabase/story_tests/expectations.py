@@ -130,7 +130,7 @@ def _check_file_contains(spec, result, ctx: Judging) -> list[str]:
     file_path = expand_variables(fc.get("path", ""), ctx.wiki_path, ctx.variables)
     content_expected = fc.get("content", "")
     try:
-        file_content = Path(file_path).read_text()
+        file_content = Path(file_path).read_text(encoding="utf-8")
     except Exception as e:
         return [f"file_contains: cannot read {file_path}: {e}"]
     if content_expected not in file_content:

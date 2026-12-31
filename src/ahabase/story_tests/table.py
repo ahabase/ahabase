@@ -27,7 +27,7 @@ def head_sha(path: Path) -> str | None:
     """
     try:
         r = subprocess.run(["git", "-C", str(Path(path).parent), "rev-parse", "HEAD"],
-                           capture_output=True, text=True, timeout=10)
+                           capture_output=True, text=True, timeout=10, encoding="utf-8")
     except (OSError, subprocess.TimeoutExpired):
         return None
     return r.stdout.strip() if r.returncode == 0 else None
@@ -67,7 +67,7 @@ def tests_freshness(tests_path: Path, story: str) -> tuple[str, str]:
     Coarse on purpose: any such change reads stale.
     """
     try:
-        m = RUN_AT_RE.search(Path(tests_path).read_text())
+        m = RUN_AT_RE.search(Path(tests_path).read_text(encoding="utf-8"))
     except OSError as exc:
         return "unknown", type(exc).__name__
     if not m:
@@ -75,7 +75,7 @@ def tests_freshness(tests_path: Path, story: str) -> tuple[str, str]:
     sha, cwd = m.group(1), str(Path(tests_path).parent)
 
     def git(*args):
-        r = subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True, timeout=10)
+        r = subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True, timeout=10, encoding="utf-8")
         if r.returncode:
             raise RuntimeError((r.stderr or "git failed").strip().splitlines()[0][:80])
         return [p for p in r.stdout.split("\0") if p]   # -z: a path with a space stays whole
@@ -113,7 +113,7 @@ def update_execution_table(file_path: Path, results: list[TestResult]) -> None:
     HEAD), so a writer reacting to the file's own change does not loop.
     A row whose test has no table row gets one, after the last row.
     """
-    content = file_path.read_text()
+    content = file_path.read_text(encoding="utf-8")
     today = date.today().isoformat()
     result_map = {r.name: r for r in results}
 
@@ -156,4 +156,4 @@ def update_execution_table(file_path: Path, results: list[TestResult]) -> None:
         head_sha(file_path))
     if new_content == content:
         return
-    file_path.write_text(new_content)
+    file_path.write_text(new_content, encoding="utf-8")

@@ -49,7 +49,7 @@ def test_discover_reports_local_availability_and_writes_the_registry(run, tmp_pa
 def test_path_verify_reports_a_failure_with_its_class_and_hint(run):
     result = run("path-verify", "claude-pro")
     assert result.exit_code == 1 and "failed" in result.output and "class:" in result.output
-    (paths.CREDENTIALS_PATH).write_text("{}")
+    (paths.CREDENTIALS_PATH).write_text("{}", encoding="utf-8")
     assert run("path-verify", "claude-pro").exit_code == 0
     assert run("path-verify", "no-such-path").exit_code == 1
 
@@ -60,8 +60,8 @@ def test_a_switch_without_confirm_is_refused(run):
 
 
 def test_restore_lists_backups_when_given_no_choice(run, tmp_path):
-    (tmp_path / "settings.json").write_text("{}")
-    (tmp_path / "settings.json.backup.path-20260101_000001").write_text(json.dumps({"env": {}}))
+    (tmp_path / "settings.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "settings.json.backup.path-20260101_000001").write_text(json.dumps({"env": {}}), encoding="utf-8")
     result = run("path-restore")
     assert result.exit_code == 0 and "settings.json.backup.path-20260101_000001" in result.output
 
@@ -130,13 +130,13 @@ def test_the_payload_helper_command_is_the_door(run, monkeypatch, tmp_path):
     monkeypatch.setenv("CANARY_KEY", CANARY)
     variants = tmp_path / "ws" / "_config" / "llm-paths-variants.yaml"
     variants.parent.mkdir(parents=True)
-    variants.write_text("paths:\n  gw:\n    status: available\n    base_url: https://gw.example\n    model: m\n    auth: env:CANARY_KEY\n")
+    variants.write_text("paths:\n  gw:\n    status: available\n    base_url: https://gw.example\n    model: m\n    auth: env:CANARY_KEY\n", encoding="utf-8")
     out = tmp_path / "pin.json"
     result = run("session-env", "gw", "--out", str(out))
     assert result.exit_code == 0, result.output
-    payload = json.loads(out.read_text())
+    payload = json.loads(out.read_text(encoding="utf-8"))
     assert payload["apiKeyHelper"].startswith(cli_llm._door()) and payload["apiKeyHelper"].endswith("llm key gw")
-    assert CANARY not in out.read_text() and CANARY not in result.output
+    assert CANARY not in out.read_text(encoding="utf-8") and CANARY not in result.output
 
 
 def test_session_launch_hands_the_payload_to_claude_and_passes_the_arguments(run, monkeypatch, tmp_path):
@@ -150,7 +150,7 @@ def test_session_launch_hands_the_payload_to_claude_and_passes_the_arguments(run
     program, argv = launched[0]
     assert program == "/fixture/bin/claude" and argv[:2] == ["/fixture/bin/claude", "--settings"]
     assert argv[3:] == ["--model", "m1", "--continue"]
-    assert Path(argv[2]).exists() and CANARY not in Path(argv[2]).read_text()
+    assert Path(argv[2]).exists() and CANARY not in Path(argv[2]).read_text(encoding="utf-8")
 
 
 def test_session_launch_refuses_an_unknown_path_and_a_missing_claude(run, monkeypatch, tmp_path):
@@ -168,13 +168,13 @@ def test_the_door_never_names_a_directory_or_a_program_that_merely_starts_with_i
     directory = tmp_path / "ahabase"
     directory.mkdir()
     impostor = tmp_path / "ahabase-evil"
-    impostor.write_text("#!/bin/sh\n")
+    impostor.write_text("#!/bin/sh\n", encoding="utf-8")
     real = tmp_path / "bin" / "ahabase"
     real.parent.mkdir()
-    real.write_text("#!/bin/sh\n")
+    real.write_text("#!/bin/sh\n", encoding="utf-8")
     beside = tmp_path / "venv" / "bin"
     beside.mkdir(parents=True)
-    (beside / "ahabase").write_text("#!/bin/sh\n")
+    (beside / "ahabase").write_text("#!/bin/sh\n", encoding="utf-8")
     monkeypatch.setattr(cli_llm.sys, "executable", str(beside / "python"))
     for argv0, expected in ((str(directory), beside / "ahabase"), (str(impostor), beside / "ahabase"),
                             (str(real), real), ("", beside / "ahabase")):

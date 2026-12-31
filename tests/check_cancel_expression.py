@@ -27,7 +27,7 @@ def to_python(expression: str) -> str:
 
 
 def main() -> int:
-    workflow = yaml.safe_load(open(".github/workflows/tests.yml"))
+    workflow = yaml.safe_load(open(".github/workflows/tests.yml", encoding="utf-8"))
     concurrency = workflow["concurrency"]
     if "github.ref" not in concurrency["group"]:
         print("the concurrency group is not keyed on the ref")

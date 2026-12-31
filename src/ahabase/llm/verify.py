@@ -379,7 +379,7 @@ def prove_launch(overlay: dict, runner=subprocess.run, lean: bool = False) -> di
         except OSError:
             pass
         overlay_file = Path(work) / "settings.json"
-        overlay_file.write_text(json.dumps(overlay))
+        overlay_file.write_text(json.dumps(overlay), encoding="utf-8")
         try:
             overlay_file.chmod(stat.S_IRUSR | stat.S_IWUSR)
         except OSError:
@@ -483,8 +483,8 @@ def first_working_path(candidates: list, env: Optional[dict] = None, prove=None,
         launch_file = Path(written["file"])
         keep = False
         try:
-            payload = launch_overlay({"env": {}}, json.loads(launch_file.read_text()))
-            launch_file.write_text(json.dumps(payload, indent=2))
+            payload = launch_overlay({"env": {}}, json.loads(launch_file.read_text(encoding="utf-8")))
+            launch_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
             proof = prove(payload, lean=True)
             if proof["ok"] and confirm_full:
                 full = prove(payload)

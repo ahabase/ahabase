@@ -58,8 +58,8 @@ MUTANTS = [
     ("pipefail-opt-in-ignored", "spec.py", 'pipefail = data.get("pipefail") is True',
      "pipefail = False", "test_frame_pipefail or test_parse_rows"),
     # the timeout
-    ("timeout-not-applied", "engine.py", "text=True, timeout=timeout, cwd=cwd)",
-     "text=True, timeout=None, cwd=cwd)", "test_timeout"),
+    ("timeout-not-applied", "engine.py", "text=True, timeout=timeout, cwd=cwd, encoding=\"utf-8\")",
+     "text=True, timeout=None, cwd=cwd, encoding=\"utf-8\")", "test_timeout"),
     ("timeout-shape-unchecked", "engine.py", "timeout = int(raw_timeout or 60)", "timeout = 60",
      "test_timeout"),
     # the cwd anchor
@@ -137,11 +137,11 @@ def _copy(tmp_path: Path) -> Path:
 def _child(src: Path, selection: str, suite: Path = SUITE) -> subprocess.CompletedProcess:
     env = {**os.environ, "PYTHONPATH": str(src), "PYTHONDONTWRITEBYTECODE": "1"}
     probe = subprocess.run([sys.executable, "-c", "import ahabase; print(ahabase.__file__)"],
-                           env=env, capture_output=True, text=True)
+                           env=env, capture_output=True, text=True, encoding="utf-8")
     assert probe.stdout.strip() == str(src / "ahabase" / "__init__.py"), probe
     return subprocess.run([sys.executable, "-m", "pytest", str(suite), "-q", "-x",
                            "-p", "no:cacheprovider", "-k", selection],
-                          env=env, capture_output=True, text=True, timeout=300)
+                          env=env, capture_output=True, text=True, timeout=300, encoding="utf-8")
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="the frames are POSIX shells")

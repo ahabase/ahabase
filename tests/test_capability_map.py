@@ -210,5 +210,5 @@ def test_mutant_is_killed(name: str, tmp_path: Path) -> None:
     env = {**os.environ, "PYTHONPATH": str(tmp_path / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
     run = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
                           str(Path(__file__)), "-k", "not mutant_is_killed and not verify_reports and not stops_declaring"],
-                         cwd=tmp_path, env=env, capture_output=True, text=True)
+                         cwd=tmp_path, env=env, capture_output=True, text=True, encoding="utf-8")
     assert run.returncode == 1 and " failed" in run.stdout, f"mutant {name!r} survived:\n{run.stdout}"

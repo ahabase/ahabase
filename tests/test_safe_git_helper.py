@@ -144,7 +144,7 @@ def test_git_credential_fill_asks_the_helper(tmp_path, monkeypatch):
     out = subprocess.run(
         ["git", "-c", "credential.helper=", "-c", f"credential.helper={helper}", "credential", "fill"],  # the empty value resets system helpers (Windows runners ship Git Credential Manager)
         input=REQUEST, capture_output=True, text=True,
-        env={**os.environ, "PYTHONPATH": src}, timeout=60)
+        env={**os.environ, "PYTHONPATH": src}, timeout=60, encoding="utf-8")
     assert out.returncode == 0, out.stderr
     assert "username=1148" in out.stdout
     assert f"password={FAKE_VALUE}" in out.stdout

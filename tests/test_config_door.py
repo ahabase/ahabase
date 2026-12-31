@@ -52,7 +52,7 @@ def workspace(tmp_path, monkeypatch):
 def write_settings(ws: Path, epic: str, text: str) -> None:
     cfg = ws / "_config"
     cfg.mkdir(parents=True, exist_ok=True)
-    (cfg / f"{epic}-cli-settings.yml").write_text(text)
+    (cfg / f"{epic}-cli-settings.yml").write_text(text, encoding="utf-8")
 
 
 # ---- the surface -----------------------------------------------------------------
@@ -103,7 +103,7 @@ def test_missing_settings_is_normal_and_per_epic(workspace):
 def test_env_config_override_wins(workspace, tmp_path, monkeypatch):
     write_settings(workspace, "epicone", "data_dir: /from-file\n")
     override = tmp_path / "override.yml"
-    override.write_text("data_dir: /from-env\n")
+    override.write_text("data_dir: /from-env\n", encoding="utf-8")
     monkeypatch.setenv("AHABASE_CONFIG", str(override))
     assert config.load_settings(epic="epicone")["data_dir"] == str(Path("/from-env"))
 
@@ -153,7 +153,7 @@ def test_epic_is_a_name_not_a_path(workspace):
 def plant_session(ws: Path, epic: str, invocation: str, payload: dict) -> None:
     sessions = ws / "_data" / epic / "sessions"
     sessions.mkdir(parents=True, exist_ok=True)
-    (sessions / f"{invocation}.json").write_text(json.dumps(payload))
+    (sessions / f"{invocation}.json").write_text(json.dumps(payload), encoding="utf-8")
 
 
 def test_holdings_allowlist_fresh_stale_and_malformed(workspace):
@@ -171,7 +171,7 @@ def test_holdings_allowlist_fresh_stale_and_malformed(workspace):
         "last_access": (now - timedelta(hours=2)).isoformat(),
     })
     plant_session(workspace, "hold", "broken", {"payload": "overwritten below"})
-    (workspace / "_data" / "hold" / "sessions" / "broken.json").write_text("{not json")
+    (workspace / "_data" / "hold" / "sessions" / "broken.json").write_text("{not json", encoding="utf-8")
 
     entries = {e["invocation_id"]: e for e in
                config.list_scope_holdings(epic="hold")}

@@ -24,7 +24,7 @@ MUTANTS = [
     ('an HTTP answer no longer proves reachability', V, '        except urllib.error.HTTPError as exc:\n            return True, exc.code', '        except urllib.error.HTTPError as exc:\n            continue'),
     ('the redaction threshold moves to nine', V, 'if secret and len(str(secret)) >= 8:', 'if secret and len(str(secret)) >= 9:'),
     ('the probe sequence is reversed', V, 'PROBE_SUFFIXES = ("/v1/models", "/", "/health")', 'PROBE_SUFFIXES = ("/health", "/", "/v1/models")'),
-    ('the search drops the safe option from the verification', V, '("builtin", "variants_file", "tool_probe_paths", "argv", "safe")', '("builtin", "variants_file", "tool_probe_paths", "argv")'),
+    ('the search drops the safe option from the verification', V, '("builtin", "variants_file", "tool_probe_paths", "argv", "safe",', '("builtin", "variants_file", "tool_probe_paths", "argv",'),
     ('the launch prompt is reworded', V, 'PROVE_PROMPT = "Reply with the single word OK."', 'PROVE_PROMPT = "Say OK."'),
     ('the request timeout moves to 29', V, 'VERIFY_TIMEOUT = 30', 'VERIFY_TIMEOUT = 29'),
     ('a bare exit code is searched for inside other text', V, 'CLI_EXIT.fullmatch(text.strip())', 'CLI_EXIT.search(text.strip())'),
@@ -32,12 +32,12 @@ MUTANTS = [
 ]
 red = 0
 for name, file, old, new in MUTANTS:
-    original = file.read_text()
+    original = file.read_text(encoding="utf-8")
     assert original.count(old) == 1, f'mutation target not unique or absent: {name}'
-    file.write_text(original.replace(old, new))
-    proc = subprocess.run([PY, '-m', 'pytest', 'tests/llm', '-q', '-x', '--no-header'], capture_output=True, text=True)
-    file.write_text(original)
-    assert file.read_text() == original
+    file.write_text(original.replace(old, new), encoding="utf-8")
+    proc = subprocess.run([PY, '-m', 'pytest', 'tests/llm', '-q', '-x', '--no-header'], capture_output=True, text=True, encoding="utf-8")
+    file.write_text(original, encoding="utf-8")
+    assert file.read_text(encoding="utf-8") == original
     status = 'RED' if proc.returncode != 0 else 'SURVIVED'
     red += status == 'RED'
     print(f'{status:8} {name}')
