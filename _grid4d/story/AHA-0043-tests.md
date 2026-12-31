@@ -59,10 +59,12 @@ tests:
 
 | Test | Result | Date |
 |------|--------|------|
-| R1_every_text_channel_names_utf8 | ⚪ | |
-| R2_checkout_independent_bytes_and_paths | ⚪ | |
-| R3_live_tree_verdict_equals_ci | ⚪ | |
-| R4_three_os_matrix_green_at_the_tip | ⚪ | |
+| R1_every_text_channel_names_utf8 | ✅ | 2026-12-31 |
+| R2_checkout_independent_bytes_and_paths | ✅ | 2026-12-31 |
+| R3_live_tree_verdict_equals_ci | ✅ | 2026-12-31 |
+| R4_three_os_matrix_green_at_the_tip | ✅ | 2026-12-31 |
+
+Run at 404df7c06ae739786f8ea9e208b992cf998c07e7
 
 ## Related
 
