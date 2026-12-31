@@ -85,6 +85,9 @@ flowchart LR
         lineage[lineage]
         projection[projection]
         wiki[wiki]
+        story[story]
+        decision[decision]
+        competence_boundary[competence boundary]
     end
     subgraph F1[Trust and boundaries]
         trust_zone[trust zone]
@@ -103,6 +106,10 @@ flowchart LR
         ahabase_safe[ahabase-safe]
     end
     boundary -->|uses| trust_zone
+    competence_boundary -->|records| decision
+    competence_boundary -->|bounds| story
+    decision -->|part_of| story
+    decision -->|answered_by| competence_boundary
     door -->|exposes| registry
     health_check -->|registered_in| registry
     lineage -->|run_by| door
@@ -110,6 +117,9 @@ flowchart LR
     plugin -->|registers_into| registry
     projection -->|run_by| door
     registry -->|read_by| door
+    story -->|part_of| grid4d
+    story -->|contains| decision
+    story -->|bounded_by| competence_boundary
     trust_zone -->|bounds| boundary
     wiki -->|extends| projection
     wiki -->|reads| grid4d

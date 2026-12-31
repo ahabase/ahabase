@@ -4,7 +4,7 @@
 
 **Implements:** [ontology-lineage-blueprint](ontology-lineage-blueprint), [ontology-projection-blueprint](ontology-projection-blueprint) - within [implementation-ahabase-architecture-blueprint](implementation-ahabase-architecture-blueprint)
 **Story:** [AHA-0009](AHA-0009)
-**Code:** epic, ontology_map, lineage, cli_transparency, capabilities, containment
+**Code:** epic, ontology_map, capability_map, lineage, cli_transparency, capabilities, containment
 
 ## Overview
 
@@ -26,6 +26,14 @@ The Epic is the directory with `_grid4d/`; its identity is the one story documen
 - **Rendering** - a mermaid `flowchart LR`, one `subgraph` per facet; node ids are the stems with `_` for `-`.
 - **Idempotent** - the block is replaced between the markers, nothing outside them changes; a second run writes the same bytes (measured by the story's tests).
 
+## The capability map (`capability_map`)
+
+- **The map** - an implementation document carrying the capability-map markers; its `## Needs` section holds one fenced yaml block: `groups` (each a `title` and its `needs`) and `outside`.
+- **A need** - `need` (the row's text), `use`, `priority`, an optional `note`, and `parts`; each part is `{part, by}`, where `by` names the capability that covers it or is absent.
+- **Derived** - a part is covered when the capabilities index defines its `by` and a `Capability:` line of the package declares it. A need with every part covered is provided, with some partial (the cell names the parts not provided), with none missing. The base-capability cell names the covering capabilities in part order; the summary sentence counts the rows.
+- **Completeness** - every capability the index defines is named by a part or listed under `outside` with a reason. A `by` the index does not define or the code does not declare, an outside entry without a reason or also named by a row, and an unaccounted index capability are findings.
+- **Regeneration** - `ahabase projection` writes every base projection (the ontology maps where their markers stand, and the capability maps); `--check` writes nothing; `ahabase verify` reports a stale projection and every finding. Unbalanced markers or a declaration that does not parse are refused, never written over.
+
 ## The lineage (`lineage`)
 
 The joins and classes are those of [ontology-lineage-blueprint](ontology-lineage-blueprint). Modules are every `*.py` under the package, named by their dotted path relative to it (`__init__`, `safe`, `sub.module`), so a nested module joins through its `**Code:**` entry as well as its back-link. The back-link is read from the module docstring (parsed, not grepped), so a comment cannot stand in for it.
@@ -40,7 +48,7 @@ The joins and classes are those of [ontology-lineage-blueprint](ontology-lineage
 
 ## Structure
 
-`src/ahabase/epic.py` (the Epic's tree: identity, `CodeArtifacts`), `src/ahabase/ontology_map.py` (the map: facets, relations, rendering, the markers), `src/ahabase/lineage.py` (joins, classes, the report), `src/ahabase/cli_transparency.py` (the two commands, added to the CLI by `cli.py`); tests in `tests/test_transparency.py` on fictional Epic trees.
+`src/ahabase/epic.py` (the Epic's tree: identity, `CodeArtifacts`), `src/ahabase/ontology_map.py` (the map: facets, relations, rendering, the markers), `src/ahabase/capability_map.py` (the capability map: the needs declaration, derived coverage, completeness), `src/ahabase/lineage.py` (joins, classes, the report), `src/ahabase/cli_transparency.py` (the three commands, added to the CLI by `cli.py`); tests in `tests/test_transparency.py` on fictional Epic trees.
 
 ## Template
 

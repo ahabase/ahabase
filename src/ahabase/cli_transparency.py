@@ -7,12 +7,16 @@ subepic's (maps render at their own level). Exit codes:
 0 holds, 1 a finding (a divergence, a stale map), 2 a usage problem or a
 tree that is not an Epic.
 
-``verify`` checks three things, one exit code: the lineage (concept ->
+``projection`` regenerates every base projection (the ontology maps and
+the capability maps; ``--check`` writes nothing).
+
+``verify`` checks four things, one exit code: the lineage (concept ->
 implementation blueprint -> code, both directions), the capability
 vocabulary (every ``Capability:`` name the code declares is defined in
 the Epic's capabilities index) and the open-zone link containment (every
 link of the Epic's documents resolves within the repository or is a knowledge-map hook row that
-declares itself).
+declares itself), and the projections (each one current, each capability
+map's declaration without a finding).
 
 Implements: implementation-ahabase-transparency-blueprint
 Blueprint: implementation-ahabase-transparency-blueprint
@@ -28,7 +32,7 @@ from pathlib import Path
 
 import click
 
-from . import capabilities, containment, lineage, ontology_map
+from . import capabilities, capability_map, containment, lineage, ontology_map
 from .epic import EpicError, load
 
 ROOT = click.option("--root", type=click.Path(file_okay=False, path_type=Path), default=".",
@@ -92,6 +96,62 @@ def graph(root: Path, check: bool):
             click.echo(f"ontology map: unchanged in {path.name} ({summary(built)})")
 
 
+def _projections(epic) -> tuple[list[tuple[Path, str, str, str]], list[str]]:
+    """Every base projection's (path, current, wanted, label) and the maps' findings.
+
+    The ontology map counts only where its markers already stand - an
+    index that never carried the map is not stale. Unreadable markers or a
+    declaration that does not parse are findings, never a write.
+    """
+    out: list[tuple[Path, str, str, str]] = []
+    findings: list[str] = []
+    try:
+        for path, current, wanted, _ in ontology_map.expected_scopes(epic):
+            if ontology_map.BEGIN in current:
+                out.append((path, current, wanted, "ontology map"))
+    except ontology_map.MarkerError as error:
+        findings.append(f"ontology map: {error}")
+    try:
+        for path, current, wanted, built in capability_map.expected(epic):
+            out.append((path, current, wanted, "capability map"))
+            source = path.relative_to(epic.root).as_posix()
+            findings += [f"capability map: {source} - {finding}" for finding in built.findings]
+    except capability_map.MapError as error:
+        findings.append(f"capability map: {error}")
+    return out, findings
+
+
+@click.command()
+@ROOT
+@click.option("--check", is_flag=True, help="Write nothing; exit 1 when a projection is stale.")
+def projection(root: Path, check: bool):
+    """Generate every base projection: the ontology maps and the capability maps.
+
+    The command a completion runs, so that every release carries current
+    projections. A finding of a map's declaration is printed and turns the
+    exit code to 1; the table is still written, because it states the
+    finding's consequence (an undefined capability covers nothing).
+
+    Capability: capability-map
+    """
+    epic = _epic(root)
+    scopes, findings = _projections(epic)
+    for line in findings:
+        click.echo(line)
+    stale = 0
+    for path, current, wanted, label in scopes:
+        name = path.relative_to(epic.root).as_posix()
+        if current == wanted:
+            click.echo(f"{label}: current in {name}")
+        elif check:
+            stale += 1
+            click.echo(f"{label}: stale in {name} - run `ahabase projection`")
+        else:
+            path.write_text(wanted, encoding="utf-8")
+            click.echo(f"{label}: written to {name}")
+    sys.exit(1 if stale or findings else 0)
+
+
 @click.command()
 @ROOT
 def verify(root: Path):
@@ -116,5 +176,16 @@ def verify(root: Path):
     for line in containment.report(links):
         click.echo(line)
     findings += 0 if links.holds else 1
+
+    scopes, map_findings = _projections(epic)
+    stale = [(path, label) for path, current, wanted, label in scopes if current != wanted]
+    for line in map_findings:
+        click.echo(line)
+    for path, label in stale:
+        click.echo(f"PROJECTION stale: {label} in {path.relative_to(epic.root).as_posix()} - "
+                   f"run `ahabase projection`")
+    if not stale and not map_findings:
+        click.echo(f"projections: current ({len(scopes)} checked)")
+    findings += 0 if not stale and not map_findings else 1
 
     sys.exit(0 if findings == 0 else 1)

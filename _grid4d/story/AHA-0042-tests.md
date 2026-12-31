@@ -4,24 +4,49 @@
 
 ## Design
 
-Test requirements for AHA-0042. One test per requirement.
+One row per requirement. R3's row covers the verify gate; the completion-path leg follows decision D-1.
 
 ## Definition
 
 ```yaml
+pipefail: true
 tests:
-  - name: R1_placeholder
-    description: TODO - describe what R1 test verifies
-    command: echo "TODO"
-    expect:
-      exit_code: 0
+- name: R1_derived_coverage_and_mutants
+  description: coverage, the base-capability cell and the summary are derived from the declared parts; the same bytes on every run; every row R4 does not correct keeps its AHA-0040 word and cell; a part losing its capability, an undefined capability and an undeclared one each flip the row; a mutant per guarantee is killed on a copy of the source
+  command: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_capability_map.py -k "derived or flips or covers_nothing or keeps_every_row or refused or mutant_is_killed"
+  expect:
+    exit_code: 0
+    timeout: 300
+- name: R2_completeness
+  description: an index capability no row names and no outside entry declares is a finding, so is an outside entry without a reason or also named by a row; the real map accounts for all 27 index capabilities with no finding
+  command: '.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_capability_map.py -k "completeness or current_and_complete" && .venv/bin/ahabase verify --root . | grep -x "capabilities: holds (27 defined)"'
+  expect:
+    exit_code: 0
+    timeout: 300
+- name: R3_verify_refuses_a_stale_projection
+  description: a hand edit of the generated table turns verify and projection --check red; projection writes it back and verify reports the projections current
+  command: .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_capability_map.py -k verify_reports_a_stale_map
+  expect:
+    exit_code: 0
+    timeout: 300
+- name: R4_projections_current_at_the_tip
+  description: every base projection is current at the tip (the ontology maps and the capability map), verify holds, and the full suite is green
+  command: '.venv/bin/ahabase projection --root . --check && .venv/bin/ahabase verify --root . && .venv/bin/python -m pytest -q -p no:cacheprovider tests'
+  expect:
+    exit_code: 0
+    timeout: 900
 ```
 
 ## Execution
 
 | Test | Result | Date |
 |------|--------|------|
-| R1_placeholder | ⚪ | |
+| R1_derived_coverage_and_mutants | ✅ | 2026-12-31 |
+| R2_completeness | ✅ | 2026-12-31 |
+| R3_verify_refuses_a_stale_projection | ✅ | 2026-12-31 |
+| R4_projections_current_at_the_tip | ✅ | 2026-12-31 |
+
+Run at eff47be7920cbc5e47e6d79c142078fa57655530
 
 ## Related
 

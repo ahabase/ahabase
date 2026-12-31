@@ -9,6 +9,10 @@
 - [AHA-0039](AHA-0039) (Entry)
 - [AHA-0041](AHA-0041) (Entry)
 - [AHA-0040](AHA-0040) (Entry)
+- [implementation-ahabase-development-capability-map](implementation-ahabase-development-capability-map) (Entry)
+- [AHABASE-Priorities](AHABASE-Priorities) (Entry)
+- [implementation-ahabase-transparency-blueprint](implementation-ahabase-transparency-blueprint) (Rule)
+- [AHA-0041-tests](AHA-0041-tests) (Check)
 
 ## Updated
 
