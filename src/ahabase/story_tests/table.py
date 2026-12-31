@@ -15,7 +15,9 @@ from pathlib import Path
 
 from .spec import TestResult
 
-RUN_AT_RE = re.compile(r"^Run at ([0-9a-f]{7,40})\s*$", re.MULTILINE)
+# ``[ \t]*``, not ``\s*``: under MULTILINE ``\s*$`` reaches past the newline,
+# and a replacement then swallows the blank line after the stamp (AHA-0042).
+RUN_AT_RE = re.compile(r"^Run at ([0-9a-f]{7,40})[ \t]*$", re.MULTILINE)
 
 
 def head_sha(path: Path) -> str | None:

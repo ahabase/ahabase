@@ -90,6 +90,8 @@ def get_instance_root() -> Path:
     Same resolution as :func:`get_workspace_dir` (the workspace when
     configured, ``~/ahabase`` default); the two names exist because the
     graduated consumers import both.
+
+    Capability: instance-state
     """
     return get_workspace_dir()
 
@@ -124,6 +126,8 @@ def get_machine_id() -> str:
 
     Ported behavior: the hostname is the id instances stamp into their
     collaboration rows.
+
+    Capability: instance-state
     """
     return socket.gethostname()
 
