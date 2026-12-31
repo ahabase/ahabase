@@ -64,8 +64,7 @@ tests:
 | R3_live_tree_verdict_equals_ci | ✅ | 2026-12-31 |
 | R4_three_os_matrix_green_at_the_tip | ✅ | 2026-12-31 |
 
-Run at 404df7c06ae739786f8ea9e208b992cf998c07e7
-
+Run at c26b37b13a37efb601997adc9c67a19177d40f7c
 ## Related
 
 - [AHA-0043](AHA-0043) - Parent story

@@ -4,9 +4,6 @@
 
 ## Consumed
 
-- [AHA-0043-tests](AHA-0043-tests) (Check)
-- [implementation-ahabase-safe-windows-blueprint](implementation-ahabase-safe-windows-blueprint) (Rule)
-- [ontology-portability-blueprint](ontology-portability-blueprint) (Rule)
 - [implementation-grid4d-format-core-blueprint](implementation-grid4d-format-core-blueprint) (Rule)
 - [ontology-grid4d-blueprint](ontology-grid4d-blueprint) (Rule)
 - [implementation-ahabase-architecture-blueprint](implementation-ahabase-architecture-blueprint) (Rule)
@@ -17,7 +14,11 @@
 
 ## Updated
 
+- [implementation-ahabase-safe-windows-blueprint](implementation-ahabase-safe-windows-blueprint) (Rule)
+- [ontology-portability-blueprint](ontology-portability-blueprint) (Rule)
+
 ## Created
 
 - [AHA-0043](AHA-0043) (Entry)
 - [AHA-0043-knowledge-map](AHA-0043-knowledge-map) (Entry)
+- [AHA-0043-tests](AHA-0043-tests) (Check)
