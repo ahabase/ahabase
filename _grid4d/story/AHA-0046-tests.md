@@ -72,7 +72,7 @@ tests:
 | R5_the_knowledge_says_what_is | ✅ | 2027-01-01 |
 | R6_three_os_matrix_green_at_the_tip | ✅ | 2027-01-01 |
 
-Run at cc953dd4dec135a1aa97c2ba9cd6f6a67ecf282e
+Run at 6b96d6073d0831c5c82a5bbdabb6d2fee4918d45
 
 ## Related
 
