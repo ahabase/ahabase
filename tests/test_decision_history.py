@@ -26,7 +26,9 @@ from ahabase.plugins import Registry
 
 ROOT = Path(__file__).resolve().parents[1]
 HISTORY = ROOT / "_grid4d/implementation/implementation-ahabase-decision-history.md"
-STORY = ROOT / "_grid4d/story/AHA-0045.md"
+# the story that carries this Epic's Precedent entries, wherever the window holds it
+STORY = next(path for path in (ROOT / "_grid4d/story/AHA-0045.md",
+                               ROOT / "_grid4d/story/history/AHA-0045.md") if path.is_file())
 
 
 def _entry(n: int, title: str, answer: str = "", extra: str = "") -> str:
@@ -316,7 +318,8 @@ def test_precedent_a_completed_story_is_not_rejudged(tmp_path):
 def test_precedent_validate_reports_an_open_storys_entry(tmp_path):
     epic = _copy(tmp_path)
     story = epic / STORY.relative_to(ROOT)
-    text = story.read_text(encoding="utf-8")
+    # opened again in the copy: a completed story is a record and is not re-judged
+    text = story.read_text(encoding="utf-8").replace("**Status:** completed", "**Status:** in_progress")
     story.write_text(text.replace("- **Precedent:** none\n- **Concerns:** decision-history, grid4d-format\n", ""),
                      encoding="utf-8")
     run = CliRunner().invoke(build_cli(Registry()), ["validate", "--root", str(epic)])

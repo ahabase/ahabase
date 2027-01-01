@@ -410,6 +410,13 @@ class GitCredentialTarget:
         return read is not None and _same(read, value)
 
 
+# The ambient token variables gh prefers over its own stored login: a
+# child gh runs without them, so its login is the only credential it sees
+# (the gh-login target and the story completion's release, AHA-0046).
+GH_TOKEN_VARIABLES = ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN",
+                      "GITHUB_ENTERPRISE_TOKEN")
+
+
 class GhLoginTarget:
     """A gh CLI login, fed on stdin (``gh auth login --with-token``).
 
@@ -430,8 +437,7 @@ class GhLoginTarget:
                "a login can exist with a different or stale token; run "
                "`gh auth status` by hand")
 
-    _drops = ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN",
-              "GITHUB_ENTERPRISE_TOKEN")
+    _drops = GH_TOKEN_VARIABLES
 
     def parse(self, args: list[str]) -> dict:
         if len(args) > 1 or (args and not args[0].strip()):

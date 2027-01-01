@@ -4,7 +4,7 @@
 
 **Implements:** [ontology-lineage-blueprint](ontology-lineage-blueprint), [ontology-projection-blueprint](ontology-projection-blueprint) - within [implementation-ahabase-architecture-blueprint](implementation-ahabase-architecture-blueprint)
 **Story:** [AHA-0009](AHA-0009)
-**Code:** epic, ontology_map, capability_map, lineage, cli_transparency, capabilities, containment
+**Code:** epic, ontology_map, capability_map, projection, lineage, cli_transparency, capabilities, containment
 
 ## Overview
 
@@ -32,7 +32,7 @@ The Epic is the directory with `_grid4d/`; its identity is the one story documen
 - **A need** - `need` (the row's text), `use`, `priority`, an optional `note`, and `parts`; each part is `{part, by}`, where `by` names the capability that covers it or is absent.
 - **Derived** - a part is covered when the capabilities index defines its `by` and a `Capability:` line of the package declares it. A need with every part covered is provided, with some partial (the cell names the parts not provided), with none missing. The base-capability cell names the covering capabilities in part order; the summary sentence counts the rows.
 - **Completeness** - every capability the index defines is named by a part or listed under `outside` with a reason. A `by` the index does not define or the code does not declare, an outside entry without a reason or also named by a row, and an unaccounted index capability are findings.
-- **Regeneration** - `ahabase projection` writes every base projection (the ontology maps where their markers stand, and the capability maps); `--check` writes nothing; `ahabase verify` reports a stale projection and every finding. Unbalanced markers or a declaration that does not parse are refused, never written over.
+- **Regeneration** - `ahabase projection` writes every base projection (the ontology maps where their markers stand, the capability maps and the decision history); `--check` writes nothing; `ahabase verify` reports a stale projection and every finding. The door, `verify` and the story completion read the projections through one function (`projection.scopes`, written by `projection.regenerate`), so a completion leaves what `verify` checks. Unbalanced markers or a declaration that does not parse are refused, never written over.
 
 ## The lineage (`lineage`)
 
@@ -48,7 +48,7 @@ The joins and classes are those of [ontology-lineage-blueprint](ontology-lineage
 
 ## Structure
 
-`src/ahabase/epic.py` (the Epic's tree: identity, `CodeArtifacts`), `src/ahabase/ontology_map.py` (the map: facets, relations, rendering, the markers), `src/ahabase/capability_map.py` (the capability map: the needs declaration, derived coverage, completeness), `src/ahabase/lineage.py` (joins, classes, the report), `src/ahabase/cli_transparency.py` (the three commands, added to the CLI by `cli.py`); tests in `tests/test_transparency.py` on fictional Epic trees.
+`src/ahabase/epic.py` (the Epic's tree: identity, `CodeArtifacts`), `src/ahabase/ontology_map.py` (the map: facets, relations, rendering, the markers), `src/ahabase/capability_map.py` (the capability map: the needs declaration, derived coverage, completeness), `src/ahabase/projection.py` (every base projection, read and regenerated: the door's, `verify`'s and the completion's one function), `src/ahabase/lineage.py` (joins, classes, the report), `src/ahabase/cli_transparency.py` (the three commands, added to the CLI by `cli.py`); tests in `tests/test_transparency.py` on fictional Epic trees.
 
 ## Template
 
