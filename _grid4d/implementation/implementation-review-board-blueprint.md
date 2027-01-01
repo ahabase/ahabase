@@ -29,6 +29,8 @@ The first part of the review fabric in the base (capability map rows 11 and 13).
 | `src/ahabase/cli_review.py` | the `review` group: `board` and `wait` |
 | `tests/test_review.py` | each branch on fixture rows, the door's exit codes |
 | `tests/test_review_mutants.py` | a mutant per guarantee, killed on a copy of the source, and the harness's surviving-mutant control |
+| `tests/test_review_parity.py` | the cold parity against the recorded reference, a planted difference per dimension |
+| `tests/fixtures/review-journal.jsonl`, `tests/fixtures/review-reference.json` | the synthetic journal, one story per scenario, and the proven digest's recorded readings over it |
 
 ## Structure
 

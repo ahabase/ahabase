@@ -4,7 +4,7 @@
 
 ## Design
 
-One row per requirement. R1 to R5 run from a clean export with nothing but the base installed; each red control named in a requirement lives inside the suite its row calls. The R4 live leg needs the proven digest, which a clean export does not carry: it runs on the development machine (a harness kept off the public tree), and its measurement is recorded in the story's Notes. R6 reads the dispatched three-OS CI run of the branch and pins it to the tip.
+One row per requirement. R1 to R5 run from a clean export with nothing but the base installed; each red control named in a requirement lives inside the suite its row calls. The R4 live leg needs the proven digest, which a clean export does not carry: it runs on the development machine (a harness kept off the public tree), and its measurement is recorded in the story's Notes. Both parity levels compare the readings, not the loader (both sides read through `load_journal`), and the cold reference renders its lines without a repository, so the loader and the delta by class (`delta_classes`, `sha_known`) are pinned by `test_review.py` and its mutants, the delta also by the live leg. R6 reads the dispatched three-OS CI run of the branch and pins it to the tip.
 
 ## Definition
 

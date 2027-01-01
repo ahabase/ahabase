@@ -110,6 +110,11 @@ def test_story_tip_text_fallback_keeps_unannounced_short_out():
     assert review.story_tip([], {AUTHOR}) == (None, None)
 
 
+def test_story_tip_arrow_announces_a_short_sha():
+    rows = [row(1, "t1", from_session=AUTHOR, text="the delta abcdef1 -> 1234567 is up")]
+    assert review.story_tip(rows, {AUTHOR}) == ("1234567", "text")
+
+
 # the board
 
 def test_board_verdict_after_the_latest_request():
@@ -180,6 +185,12 @@ def test_board_named_seat_without_request_answers_after_the_newest_ask():
     assert r["state"] == "verdict" and r["verdict"]["seq"] == 3 and r["previous"]["seq"] == 1
 
 
+def test_board_named_seat_verdict_between_two_asks_is_not_this_round():
+    rows = [ask(1, "t1", S1), verdict(2, "t2", S2), ask(3, "t3", S1)]
+    r = only(review.verdict_board(rows, "S-1", seats=[S1, S2]), S2)
+    assert r["state"] == "asked, silent" and r["previous"]["seq"] == 2
+
+
 def test_board_include_unasked_adds_late_verdict_senders():
     rows = [verdict(1, "t0", S2), ask(2, "t1", S1)]
     assert [r["seat"] for r in review.verdict_board(rows, "S-1", include_unasked=True)] \
@@ -220,6 +231,14 @@ def test_wait_verdicts_stops_at_the_deadline_and_at_the_answer():
     state, board = review.wait_verdicts(lambda: rows, "S-1", start + timedelta(seconds=60),
                                         interval=1, sleep=sleep, now=lambda: clock[0])
     assert state == "all-answered" and board[0]["verdict"]["seq"] == 2
+
+
+def test_wait_verdicts_sees_an_unasked_changes_verdict():
+    start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+    rows = [ask(1, "t1", S1), verdict(2, "t2", S2, outcome="changes")]
+    state, board = review.wait_verdicts(lambda: rows, "S-1", start, interval=1,
+                                        sleep=lambda s: None, now=lambda: start)
+    assert state == "changes" and [r["seat"] for r in board] == [S1[:8], S2[:8]]
 
 
 # the delta and the lines
@@ -322,6 +341,31 @@ def test_door_wait_named_seats_hold_until_each_answers(tmp_path):
                 f"{S1[:8]},{S2[:8]}"], tmp_path, done)
     assert out.exit_code == 1 and out.output.startswith("wait S-1: deadline\n")
     assert "  seat2222: no request on this instance - asked, silent" in out.output
+
+
+def test_door_board_named_seats(tmp_path):
+    out = _cli(["board", "--story", "S-1", "--seats", S2[:8]], tmp_path,
+               [ask(1, "t1", S1), ask(2, "t1", S2)])
+    assert out.exit_code == 0
+    assert [x.split(":")[0] for x in out.output.splitlines()[1:]] == ["  seat2222"]
+
+
+def test_door_board_shows_an_unasked_verdict_sender(tmp_path):
+    out = _cli(["board", "--story", "S-1"], tmp_path, [ask(1, "t1", S1), verdict(2, "t2", S2)])
+    assert out.exit_code == 0
+    assert "  seat2222: no request on this instance - approved in home-2 (seat2222)" \
+        in out.output
+
+
+def test_door_board_and_wait_read_the_delta_in_the_named_repo(tmp_path):
+    repo, first, second = _repo(tmp_path)
+    rows = [ask(1, "t1", S1, tip=first), verdict(2, "t2", S1, tip=first),
+            row(3, "t3", from_session=AUTHOR, tip=second)]
+    delta = f"since then to {second[:8]}: src 1, tests 1, md 1"
+    out = _cli(["board", "--story", "S-1", "--repo", str(repo)], tmp_path, rows)
+    assert out.exit_code == 0 and delta in out.output
+    out = _cli(["wait", "--story", "S-1", "--timeout", "0", "--repo", str(repo)], tmp_path, rows)
+    assert out.exit_code == 0 and delta in out.output
 
 
 def test_door_needs_a_journal_or_an_epic(tmp_path):

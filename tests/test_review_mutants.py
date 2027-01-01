@@ -53,6 +53,8 @@ MUTANTS = [
     # the story tip
     ("story-tip-field-dropped", "review.py", '        return str(tipped[-1]["tip"]), "field"\n',
      "        pass\n", "test_story_tip_field"),
+    ("arrow-announces-nothing", "review.py", 'return "tip now" in text or "->" in text',
+     'return "tip now" in text', "test_story_tip_arrow"),
     ("story-tip-short-unannounced-kept", "review.py",
      "and (len(commit_of(m)) == 40 or _announces_tip(m))", "", "test_story_tip_text"),
     # the board
@@ -81,10 +83,15 @@ MUTANTS = [
     ("unasked-answer-any-time", "review.py",
      "                           if str(v.get(\"ts\") or \"\") >= newest_ask), None)",
      "                           ), None)", "test_board_named_seat_without"),
+    ("newest-ask-is-the-oldest", "review.py", "newest_ask = max(", "newest_ask = min(",
+     "test_board_named_seat_verdict_between"),
     ("include-unasked-ignored", "review.py",
      "                requests.setdefault(str(m[\"from_session\"])[:8], [])\n", "                pass\n",
      "test_board_include_unasked"),
     # the wait
+    ("wait-drops-unasked", "review.py",
+     "board = verdict_board(load(), story, seats=seats, include_unasked=True)",
+     "board = verdict_board(load(), story, seats=seats)", "test_wait_verdicts_sees"),
     ("rejected-not-changes", "review.py", 'in ("changes", "rejected")', 'in ("changes",)',
      "test_wait_state"),
     ("empty-board-answered", "review.py", "    if board and all(", "    if all(", "test_wait_state"),
@@ -114,6 +121,18 @@ MUTANTS = [
      "test_door_needs"),
     ("door-seats-dropped", "cli_review.py", "interval=interval, seats=_seats(seats))",
      "interval=interval, seats=None)", "test_door_wait_named"),
+    ("door-board-seats-dropped", "cli_review.py",
+     "verdict_board(rows, story, seats=_seats(seats), include_unasked=True)",
+     "verdict_board(rows, story, seats=None, include_unasked=True)", "test_door_board_named"),
+    ("door-board-drops-unasked", "cli_review.py",
+     "verdict_board(rows, story, seats=_seats(seats), include_unasked=True)",
+     "verdict_board(rows, story, seats=_seats(seats))", "test_door_board_shows_an_unasked"),
+    ("door-board-repo-dropped", "cli_review.py",
+     "repo=repo):\n        click.echo(line)\n\n",
+     "repo=None):\n        click.echo(line)\n\n", "test_door_board_and_wait_read"),
+    ("door-wait-repo-dropped", "cli_review.py",
+     "repo=repo):\n        click.echo(line)\n    sys.exit",
+     "repo=None):\n        click.echo(line)\n    sys.exit", "test_door_board_and_wait_read"),
 ]
 
 
