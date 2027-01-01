@@ -224,7 +224,7 @@ def test_the_check_folds_into_validate(tmp_path: Path) -> None:
     story = (f"# DEMO-0001: t\n\n> s\n\n**Type:** default\n**Epic:** [DEMO](DEMO)\n"
              f"**Status:** in_progress\n\n## Goal\n\ng\n\n## Requirements\n\nr\n\n"
              f"## Acceptance Criteria\n\n- [ ] R1\n\n"
-             + GOOD.replace("Again?", "Again", 1))
+             + GOOD.replace("Again?", "Again", 1).replace("- **Changed:**", "- **Precedent:** none\n- **Changed:**"))
     (grid / "DEMO-0001.md").write_text(story, encoding="utf-8")
     (tmp_path / "doc.md").write_text("x", encoding="utf-8")
     findings = [f for f in grid4d.validate(load(tmp_path)) if f.rule == "decision"]

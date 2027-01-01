@@ -7,8 +7,8 @@ subepic's (maps render at their own level). Exit codes:
 0 holds, 1 a finding (a divergence, a stale map), 2 a usage problem or a
 tree that is not an Epic.
 
-``projection`` regenerates every base projection (the ontology maps and
-the capability maps; ``--check`` writes nothing).
+``projection`` regenerates every base projection (the ontology maps, the
+capability maps and the decision history; ``--check`` writes nothing).
 
 ``verify`` checks four things, one exit code: the lineage (concept ->
 implementation blueprint -> code, both directions), the capability
@@ -32,7 +32,7 @@ from pathlib import Path
 
 import click
 
-from . import capabilities, capability_map, containment, lineage, ontology_map
+from . import capabilities, capability_map, containment, decision_history, lineage, ontology_map
 from .epic import EpicError, load
 
 ROOT = click.option("--root", type=click.Path(file_okay=False, path_type=Path), default=".",
@@ -118,6 +118,12 @@ def _projections(epic) -> tuple[list[tuple[Path, str, str, str]], list[str]]:
             findings += [f"capability map: {source} - {finding}" for finding in built.findings]
     except capability_map.MapError as error:
         findings.append(f"capability map: {error}")
+    try:
+        for path, current, wanted, built in decision_history.expected(epic):
+            out.append((path, current, wanted, "decision history"))
+            findings += [f"decision history: {finding}" for finding in built.findings]
+    except decision_history.HistoryError as error:
+        findings.append(f"decision history: {error}")
     return out, findings
 
 
@@ -125,7 +131,7 @@ def _projections(epic) -> tuple[list[tuple[Path, str, str, str]], list[str]]:
 @ROOT
 @click.option("--check", is_flag=True, help="Write nothing; exit 1 when a projection is stale.")
 def projection(root: Path, check: bool):
-    """Generate every base projection: the ontology maps and the capability maps.
+    """Generate every base projection: the ontology maps, the capability maps, the decision history.
 
     The command a completion runs, so that every release carries current
     projections. A finding of a map's declaration is printed and turns the
