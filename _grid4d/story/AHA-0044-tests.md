@@ -75,8 +75,7 @@ tests:
 | R5_the_knowledge_says_what_is | ✅ | 2027-01-01 |
 | R6_three_os_matrix_green_at_the_tip | ✅ | 2027-01-01 |
 
-Run at 0a82ecd3dd75e567d489e48f0ac8c318f313a4e0
-
+Run at 847b0f647ba691ed75d03cb2d4bee77eb35fba78
 ## Related
 
 - [AHA-0044](AHA-0044) - Parent story
