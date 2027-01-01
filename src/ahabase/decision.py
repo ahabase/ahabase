@@ -87,6 +87,8 @@ class Entry:
     fields: dict[str, str] = field(default_factory=dict)
     options: list[tuple[str, str]] = field(default_factory=list)  # (label, consequences)
     lines: dict[str, list[str]] = field(default_factory=dict)  # each field's lines, stripped
+    heading: str = ""  # the entry's first line after ``**D-<n>``: its title and context
+    names: dict[str, str] = field(default_factory=dict)  # option label -> its name
 
 
 def block(text: str) -> str | None:
@@ -106,7 +108,7 @@ def entries(body: str) -> list[Entry]:
     parsed = []
     for i, start in enumerate(starts):
         chunk = body[start.start():starts[i + 1].start() if i + 1 < len(starts) else len(body)]
-        entry = Entry(number=int(start.group(1)))
+        entry = Entry(number=int(start.group(1)), heading=chunk.splitlines()[0][start.end() - start.start():])
         current: str | None = None
         for line in chunk.splitlines()[1:]:
             top = _FIELD.match(line)
@@ -117,8 +119,10 @@ def entries(body: str) -> list[Entry]:
                 continue
             option = _OPTION.match(line)
             if option and current == "Options":
-                label = option.group(1).split(" - ", 1)[0].strip()
+                label, _, name = option.group(1).partition(" - ")
+                label = label.strip()
                 entry.options.append((label, option.group(2).strip()))
+                entry.names[label] = name.strip()
                 continue
             if line.strip() and not line[0].isspace():
                 current = None  # unindented prose after the bullets: the entry's fields end
@@ -250,3 +254,74 @@ def check(text: str, root: Path, story_folder: Path, completed: bool) -> list[st
             elif not _supersession_target(story_folder, target.group("story"), int(target.group("n"))):
                 problems.append(f"{tag}: supersedes {supersedes.strip()}, which does not exist")
     return problems
+
+
+_STORY_STEM = re.compile(r"^[A-Z][A-Z0-9-]*-\d+$")  # a story document, not its -tests or -map
+
+
+@dataclass
+class Record:
+    """One entry of the decision history: where it was asked, what was chosen, what replaced it."""
+
+    story: str
+    number: int
+    title: str
+    asked: str | None  # the date of the heading's context
+    question: str
+    chosen: str | None  # the option label the answer names; None while the ask is open
+    chosen_name: str
+    answered: str | None  # the answer's date
+    precedent: str | None
+    supersedes: str | None  # the earlier entry, as ``<STORY> D-<k>``
+    superseded_by: list[str] = field(default_factory=list)
+
+    @property
+    def key(self) -> str:
+        return f"{self.story} D-{self.number}"
+
+
+def story_documents(grid: Path) -> list[Path]:
+    """Every story document under ``grid`` - active and archived, the Epic's and each subepic's."""
+    folders = [grid / "story"] + sorted((grid / "subepic").glob("*/story"))
+    paths = []
+    for folder in folders:
+        for sub in (folder, folder / "history"):
+            paths += [p for p in sorted(sub.glob("*.md")) if _STORY_STEM.match(p.stem)]
+    return paths
+
+
+def _record(story: str, entry: Entry) -> Record:
+    title, _, context = entry.heading.partition("**")
+    asked = _DATE.search(context)
+    answer = entry.fields.get("Answer", "").strip()
+    chosen = re.split(r"[\s(,.]", answer, maxsplit=1)[0] if answer else None
+    if chosen is not None and chosen not in entry.names:
+        chosen = None  # an answer naming no option is the check's finding, not a choice
+    answered = _DATE.search(answer) if chosen else None
+    supersedes = entry.fields.get("Supersedes", "").strip().rstrip(".")
+    target = _SUPERSEDES.match(supersedes) if supersedes else None
+    return Record(
+        story=story, number=entry.number, title=title.strip(" -\t"),
+        asked=asked.group(0) if asked else None,
+        question=entry.fields.get("Question", ""),
+        chosen=chosen, chosen_name=entry.names.get(chosen, "") if chosen else "",
+        answered=answered.group(0) if answered else None,
+        precedent=entry.fields.get("Precedent") or None,
+        supersedes=(f"{target.group('story') or story} D-{target.group('n')}" if target else None))
+
+
+def history(grid: Path) -> list[Record]:
+    """One record per entry of every story document under ``grid``, each successor linked back.
+
+    Ordered by the answer's date (open asks last), then story and number.
+    """
+    records = []
+    for path in story_documents(grid):
+        body = block(path.read_text(encoding="utf-8", errors="replace"))
+        if body:
+            records += [_record(path.stem, entry) for entry in entries(body)]
+    by_key = {record.key: record for record in records}
+    for record in records:
+        if record.supersedes in by_key:
+            by_key[record.supersedes].superseded_by.append(record.key)
+    return sorted(records, key=lambda r: (r.answered is None, r.answered or "", r.story, r.number))
