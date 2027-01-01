@@ -155,10 +155,22 @@ def release_tag(epic: Epic, story: str) -> str:
     later segments stay zero - the lifecycle completes the Epic's own stories
     only, so no subepic series interleaves and no release string repeats."""
     number = story[len(epic.story_prefix) + 1:]
+    if not story.startswith(f"{epic.story_prefix}-") or not number.isdigit():
+        raise StoryError(f"{story} is not a story of this Epic ({epic.story_prefix}-<NNNN>) "
+                         f"- it has no release version")
     return f"v0.{int(number):04d}.0.0000.00"
 
 
 _GITHUB_REPO = re.compile(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?/?$")
+# A URL's userinfo (``user:password@``, scheme form or scp form) - a refusal
+# names the remote without it, so a credential in the URL never reaches the
+# terminal, the transcript or a pasted refusal.
+_USERINFO = re.compile(r"^((?:[a-z][a-z0-9+.-]*://)?)[^/\s]*@", re.IGNORECASE)
+
+
+def _without_userinfo(url: str) -> str:
+    """The remote URL with its userinfo removed."""
+    return _USERINFO.sub(r"\1", url)
 
 
 class _Release:
@@ -190,7 +202,7 @@ def _release_plan(epic: Epic, story: str) -> _Release:
     match = _GITHUB_REPO.search(url)
     if not match:
         raise StoryError(f"the Epic declares Release: true but origin's URL names no GitHub "
-                         f"repository ({url}) - the hosted release needs one")
+                         f"repository ({_without_userinfo(url)}) - the hosted release needs one")
     repo = f"{match.group(1)}/{match.group(2)}"
     gh = shutil.which("gh")
     if not gh:

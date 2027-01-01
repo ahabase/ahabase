@@ -166,6 +166,27 @@ def test_an_epic_without_the_declaration_keeps_the_local_lifecycle(repo: Path) -
     assert _tags(repo) == ["vDEMO-0002"]
 
 
+@pytest.mark.parametrize("url", ["https://demo-owner:SECRETPW@example.test/demo.git",
+                                 "ssh://demo-owner:SECRETPW@example.test/demo.git",
+                                 "demo-owner:SECRETPW@example.test:demo.git"])
+def test_a_non_github_refusal_names_the_remote_without_its_credential(released: Path,
+                                                                     url: str) -> None:
+    name = story.create(load(released), "first story").name
+    _git(released, "remote", "set-url", "origin", url)
+    with pytest.raises(story.StoryError) as refusal:
+        story.complete(load(released), name)
+    assert "names no GitHub repository" in str(refusal.value)
+    assert "example.test" in str(refusal.value)
+    assert "SECRETPW" not in str(refusal.value) and "demo-owner" not in str(refusal.value)
+
+
+def test_a_name_outside_the_epics_series_has_no_release_version(released: Path) -> None:
+    for name in ("DEMO-004X", "OTHER-0007", "DEMO-"):
+        with pytest.raises(story.StoryError, match="no release version"):
+            story.release_tag(load(released), name)
+    assert story.release_tag(load(released), "DEMO-0046") == "v0.0046.0.0000.00"
+
+
 @pytest.mark.parametrize("case", ["no_origin", "not_github", "no_gh", "another_account",
                                   "tag_of_another_story", "lightweight_tag"])
 def test_each_precondition_refuses_before_any_write(released: Path, case: str,
@@ -327,6 +348,11 @@ RELEASE_MUTANTS = [
     ("r3_main_not_pushed", [('    _git(root, "push", "origin", main)\n', "")], "test_release_tags_pushes"),
     ("r3_token_reaches_gh",
      [("if key not in GH_TOKEN_VARIABLES}", "if True}")], "test_release_tags_pushes"),
+    ("r3_refusal_echoes_the_credential",
+     [("({_without_userinfo(url)})", "({url})")], "without_its_credential"),
+    ("r2_foreign_name_numbered",
+     [('    if not story.startswith(f"{epic.story_prefix}-") or not number.isdigit():\n',
+       "    if False:\n")], "outside_the_epics_series"),
     ("r3_account_unchecked", [("    if account:\n", "    if False:\n")], "another_account"),
     ("r3_failed_push_keeps_the_tag", [('        _git(root, "tag", "-d", tag)\n', "")],
      "test_a_failed_tag_push"),

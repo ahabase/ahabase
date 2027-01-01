@@ -19,16 +19,16 @@ tests:
     exit_code: 0
     timeout: 300
 - name: R2_a_release_epic_tags_its_release_version
-  description: "the annotated v0.0002.0.0000.00 'Release DEMO-0002' on the main tip and no v<STORY>; v<STORY> without the declaration; a tag of another story and a lightweight tag refuse before any write"
+  description: "the annotated v0.0002.0.0000.00 'Release DEMO-0002' on the main tip and no v<STORY>; v<STORY> without the declaration; a tag of another story and a lightweight tag refuse before any write; a name outside the Epic's series has no release version"
   command: |
-    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_release.py -k "release_tags or without_the_declaration or tag_of_another_story or lightweight_tag or r2_"
+    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_release.py -k "release_tags or without_the_declaration or tag_of_another_story or lightweight_tag or outside_the_epics_series or r2_"
   expect:
     exit_code: 0
     timeout: 300
 - name: R3_a_release_epic_pushes_and_publishes
-  description: "main and the tag on origin, the gh calls' arguments and notes, no ambient token in gh, the pushed story branch removed; no origin, a non-GitHub URL, no gh, another account refuse before any write; a failed tag push leaves no local tag; a failed release and its re-run end in one release; an existing release is not created again"
+  description: "main and the tag on origin, the gh calls' arguments and notes, no ambient token in gh, the pushed story branch removed; no origin, a non-GitHub URL (named without its userinfo), no gh, another account refuse before any write; a failed tag push leaves no local tag; a failed release and its re-run end in one release; an existing release is not created again"
   command: |
-    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_release.py -k "release_tags or no_origin or not_github or no_gh or another_account or failed or exists or r3_"
+    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_release.py -k "release_tags or no_origin or not_github or without_its_credential or no_gh or another_account or failed or exists or r3_"
   expect:
     exit_code: 0
     timeout: 300
@@ -52,7 +52,7 @@ tests:
   description: "the latest successful dispatched run on the branch passed its three OS jobs, nothing under src, tests, .github, .gitattributes or pyproject.toml changed since its commit, and the full suite is green locally in strict mode"
   command: |
     set -- $(gh run list --workflow tests --branch feature/AHA-0046-base-story-complete-passes --event workflow_dispatch --status success --limit 1 --json databaseId,headSha --jq '.[0] | "\(.databaseId) \(.headSha)"')
-    test -n "$2"
+    test -n "$2" && test "$2" != null
     git diff --quiet "$2" HEAD -- src tests .github .gitattributes pyproject.toml
     test "$(gh run view "$1" --json jobs --jq '[.jobs[] | select(.conclusion == "success")] | length')" -eq 3
     .venv/bin/python -X warn_default_encoding -m pytest -q -p no:cacheprovider -W error::EncodingWarning tests
