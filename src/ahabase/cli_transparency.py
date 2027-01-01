@@ -32,7 +32,7 @@ from pathlib import Path
 
 import click
 
-from . import capabilities, capability_map, containment, decision_history, lineage, ontology_map
+from . import capabilities, containment, lineage, ontology_map, projection as projections
 from .epic import EpicError, load
 
 ROOT = click.option("--root", type=click.Path(file_okay=False, path_type=Path), default=".",
@@ -96,37 +96,6 @@ def graph(root: Path, check: bool):
             click.echo(f"ontology map: unchanged in {path.name} ({summary(built)})")
 
 
-def _projections(epic) -> tuple[list[tuple[Path, str, str, str]], list[str]]:
-    """Every base projection's (path, current, wanted, label) and the maps' findings.
-
-    The ontology map counts only where its markers already stand - an
-    index that never carried the map is not stale. Unreadable markers or a
-    declaration that does not parse are findings, never a write.
-    """
-    out: list[tuple[Path, str, str, str]] = []
-    findings: list[str] = []
-    try:
-        for path, current, wanted, _ in ontology_map.expected_scopes(epic):
-            if ontology_map.BEGIN in current:
-                out.append((path, current, wanted, "ontology map"))
-    except ontology_map.MarkerError as error:
-        findings.append(f"ontology map: {error}")
-    try:
-        for path, current, wanted, built in capability_map.expected(epic):
-            out.append((path, current, wanted, "capability map"))
-            source = path.relative_to(epic.root).as_posix()
-            findings += [f"capability map: {source} - {finding}" for finding in built.findings]
-    except capability_map.MapError as error:
-        findings.append(f"capability map: {error}")
-    try:
-        for path, current, wanted, built in decision_history.expected(epic):
-            out.append((path, current, wanted, "decision history"))
-            findings += [f"decision history: {finding}" for finding in built.findings]
-    except decision_history.HistoryError as error:
-        findings.append(f"decision history: {error}")
-    return out, findings
-
-
 @click.command()
 @ROOT
 @click.option("--check", is_flag=True, help="Write nothing; exit 1 when a projection is stale.")
@@ -141,7 +110,7 @@ def projection(root: Path, check: bool):
     Capability: capability-map
     """
     epic = _epic(root)
-    scopes, findings = _projections(epic)
+    scopes, findings = projections.scopes(epic)
     for line in findings:
         click.echo(line)
     stale = 0
@@ -183,7 +152,7 @@ def verify(root: Path):
         click.echo(line)
     findings += 0 if links.holds else 1
 
-    scopes, map_findings = _projections(epic)
+    scopes, map_findings = projections.scopes(epic)
     stale = [(path, label) for path, current, wanted, label in scopes if current != wanted]
     for line in map_findings:
         click.echo(line)
