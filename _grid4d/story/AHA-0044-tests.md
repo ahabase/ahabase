@@ -68,12 +68,14 @@ tests:
 
 | Test | Result | Date |
 |------|--------|------|
-| R1_the_board_reads_a_round | ⚪ | |
-| R2_the_door_reads_a_named_journal | ⚪ | |
-| R3_every_guarantee_has_a_red_control | ⚪ | |
-| R4_the_same_readings_as_the_proven_digest | ⚪ | |
-| R5_the_knowledge_says_what_is | ⚪ | |
-| R6_three_os_matrix_green_at_the_tip | ⚪ | |
+| R1_the_board_reads_a_round | ✅ | 2027-01-01 |
+| R2_the_door_reads_a_named_journal | ✅ | 2027-01-01 |
+| R3_every_guarantee_has_a_red_control | ✅ | 2027-01-01 |
+| R4_the_same_readings_as_the_proven_digest | ✅ | 2027-01-01 |
+| R5_the_knowledge_says_what_is | ✅ | 2027-01-01 |
+| R6_three_os_matrix_green_at_the_tip | ✅ | 2027-01-01 |
+
+Run at 0a82ecd3dd75e567d489e48f0ac8c318f313a4e0
 
 ## Related
 
