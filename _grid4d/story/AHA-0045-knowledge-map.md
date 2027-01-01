@@ -26,4 +26,5 @@
 ## Created
 
 - [AHA-0045-tests](AHA-0045-tests) (Check)
+- [implementation-ahabase-decision-history](implementation-ahabase-decision-history) (Entry)
 - {DOC} - why it was created

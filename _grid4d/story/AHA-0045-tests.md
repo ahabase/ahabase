@@ -4,7 +4,7 @@
 
 ## Design
 
-One row per requirement. R1 to R4 run from a clean export with nothing but the base installed, on fixture stories inside `tests/test_decision_history.py`. R3's row is written once D-2 is answered, because the mechanism it checks is that answer. R5 reads the dispatched three-OS CI run of the branch and pins it to the tip.
+One row per requirement. R1 to R4 run from a clean export with nothing but the base installed, on fixture stories inside `tests/test_decision_history.py`; each of R1 to R3 also runs the mutants of its own code (a parametrized id names the part it breaks), each killed by the row's tests. R5 reads the dispatched three-OS CI run of the branch and pins it to the tip.
 
 ## Definition
 
@@ -14,22 +14,24 @@ tests:
 - name: R1_the_history_reads_every_entry
   description: "every record field on fixture stories: an archived story read, a successor from another story, an open entry without a chosen option, a story without a Decisions block contributing nothing"
   command: |
-    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_decision_history.py -k "history and not projection"
+    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_decision_history.py -k "test_history_ or successor"
   expect:
     exit_code: 0
     timeout: 300
 - name: R2_the_history_is_a_projection
-  description: "the projection is idempotent over its own output and stale after an entry is added, found by projection --check and verify"
+  description: "grouped by capability under the index headings, an entry under each capability it concerns; idempotent over its own output and stale after an entry is added, found by projection --check and verify; each classification finding; this Epic's history current with every entry classified"
   command: |
     .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_decision_history.py -k projection
   expect:
     exit_code: 0
     timeout: 300
 - name: R3_a_new_ask_names_its_precedent
-  description: "TODO - written once D-2 is answered"
-  command: echo "TODO"
+  description: "an open story's entry without a precedent or concerns, with a precedent that is no earlier entry or still open, or with an undefined capability is reported by check_links and by validate; a completed story is not re-judged; the story pattern names both fields"
+  command: |
+    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_decision_history.py -k "precedent or concerns"
   expect:
     exit_code: 0
+    timeout: 300
 - name: R4_the_knowledge_says_what_is
   description: "validate and verify hold with current projections; the map's decision-history row reads provided"
   command: |

@@ -17,6 +17,7 @@ Capabilities are functional categories that classify what the package's code doe
 - **grid4d-format** → [Grid4d](ontology-grid4d-blueprint) - the knowledge-tree format core: an Epic's _grid4d/ folders, identity, naming, structure and links validated (grid4d.py, cli_grid4d.py, AHA-0030)
 - **story-lifecycle** → [Grid4d](ontology-grid4d-blueprint) - the local story lifecycle: mint by scan-numbering, worktree + branch, status from the documents, complete with tag + merge + archive, gated by the story's rows and an archive rehearsal on an export of the tip (story.py, cli_story.py, AHA-0030, AHA-0041)
 - **story-test-runner** → [Story](ontology-story-blueprint) - a story's tests file run: the yaml rows in their frame from the tree root, judged by their expect blocks, the Execution table flipped and the head stamped; `ahabase story test` (story_tests/, cli_story.py, AHA-0041)
+- **decision-history** → [Decision](ontology-decision-blueprint) - every answered ask of the Epic in one generated history, grouped by the capabilities each concerns; the precedent and the concerns a new ask names, checked by `validate` (AHA-0045)
 
 ### Config
 

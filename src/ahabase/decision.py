@@ -273,6 +273,7 @@ class Record:
     answered: str | None  # the answer's date
     precedent: str | None
     supersedes: str | None  # the earlier entry, as ``<STORY> D-<k>``
+    concerns: list[str] = field(default_factory=list)  # the capabilities it concerns
     superseded_by: list[str] = field(default_factory=list)
 
     @property
@@ -307,7 +308,62 @@ def _record(story: str, entry: Entry) -> Record:
         chosen=chosen, chosen_name=entry.names.get(chosen, "") if chosen else "",
         answered=answered.group(0) if answered else None,
         precedent=entry.fields.get("Precedent") or None,
-        supersedes=(f"{target.group('story') or story} D-{target.group('n')}" if target else None))
+        supersedes=(f"{target.group('story') or story} D-{target.group('n')}" if target else None),
+        concerns=names(entry.fields.get("Concerns", "")))
+
+
+def names(value: str) -> list[str]:
+    """The comma-separated names of a field, backticks and a final period removed."""
+    return [name.strip(" `") for name in value.strip().rstrip(".").split(",") if name.strip(" `")]
+
+
+def _reference(value: str, story: str) -> str | None:
+    """``<STORY> D-<k>`` for a reference to an entry (``D-<k>`` is of ``story``); None when malformed."""
+    target = _SUPERSEDES.match(value.strip().rstrip("."))
+    return f"{target.group('story') or story} D-{target.group('n')}" if target else None
+
+
+def check_links(text: str, story: str, records: list[Record], capabilities: set[str] | None,
+                completed: bool) -> list[str]:
+    """The precedent and the concerns of every entry of a story that is not completed (AHA-0045).
+
+    Each entry names its ``Precedent`` - an earlier answered entry whose
+    question it repeats, or ``none`` - and the capabilities it ``Concerns``;
+    a completed story is a record and is not re-judged. An Epic whose
+    capabilities index defines none (``capabilities`` None) has no key to group by, so
+    its entries name no concerns; the precedent is required everywhere.
+    """
+    body = block(text)
+    if body is None or completed:
+        return []
+    answered = {record.key for record in records if record.chosen}
+    known = {record.key for record in records}
+    problems = []
+    for entry in entries(body):
+        tag = f"D-{entry.number}"
+        precedent = entry.fields.get("Precedent", "").strip()
+        if not precedent:
+            problems.append(f"{tag}: no precedent - name the earlier entry it repeats, "
+                            "or none after searching the decision history")
+        elif precedent.rstrip(".").lower() != "none":
+            key = _reference(precedent, story)
+            if key is None:
+                problems.append(f"{tag}: 'Precedent' reads <STORY> D-<k>, D-<k> or none")
+            elif key == f"{story} {tag}" or key not in known:
+                problems.append(f"{tag}: precedent {precedent} is no earlier entry")
+            elif key not in answered:
+                problems.append(f"{tag}: precedent {precedent} is still open - "
+                                "only an answered entry is a precedent")
+        if capabilities is None:
+            continue
+        concerns = names(entry.fields.get("Concerns", ""))
+        if not concerns:
+            problems.append(f"{tag}: no concerns - name the capabilities of the index it concerns")
+        for name in concerns:
+            if name not in capabilities:
+                problems.append(f"{tag}: concerns {name}, which the capabilities index "
+                                "does not define")
+    return problems
 
 
 def history(grid: Path) -> list[Record]:

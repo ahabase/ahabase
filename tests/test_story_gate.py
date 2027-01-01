@@ -267,6 +267,7 @@ OPEN_ASK = """
 - **Options:**
   - **A - left** - enables: speed; excludes: depth; obliges: nothing
   - **B - right** - enables: depth; excludes: speed; obliges: a review
+- **Precedent:** none
 """
 
 

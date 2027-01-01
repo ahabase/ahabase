@@ -66,7 +66,7 @@ from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
 
-from . import containment, decision
+from . import capabilities, containment, decision
 from .epic import Epic, header, prefix_from, subepics
 
 #: The knowledge folders of ``_grid4d/`` and of every subepic directory.
@@ -322,13 +322,22 @@ def _check_structure(epic: Epic, structure: list[tuple[Path, str, str | None]],
 
 def _check_decisions(epic: Epic, structure: list[tuple[Path, str, str | None]],
                      findings: list[Finding]) -> None:
-    """Every active story document's decision entries carry the ask's shape."""
+    """Every active story document's decision entries carry the ask's shape, and
+    an entry of a story still open names its precedent and its concerns (AHA-0045)."""
+    records: list[decision.Record] | None = None
+    index = epic.ontology / capabilities.INDEX_NAME
+    # an index defining no capability (a fresh Epic's) has no key to group by, as no index has
+    names = (set(capabilities.INDEX_RE.findall(_read(index))) if index.is_file() else set()) or None
     for path, doc_type, _ in structure:
         if doc_type != "story":
             continue
         text = _read(path)
         completed = header(text, "Status") == "completed"
-        for problem in decision.check(text, epic.root, path.parent, completed):
+        problems = decision.check(text, epic.root, path.parent, completed)
+        if not completed and decision.block(text) is not None:
+            records = decision.history(epic.grid) if records is None else records
+            problems += decision.check_links(text, path.stem, records, names, completed)
+        for problem in problems:
             findings.append(Finding("decision", _rel(epic, path), problem))
 
 

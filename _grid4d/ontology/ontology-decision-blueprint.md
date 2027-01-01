@@ -5,7 +5,7 @@
 **Ontology:** [00-ahabase-ontology-index](00-ahabase-ontology-index) → Knowledge structure → Decision
 **Placement:** base - the shape of the record and its structural check; the craft of deciding well is method
 **State:** defined - the shape lands in the story pattern with AHA-0038; the structural check lands with the same story
-**Story:** [AHA-0038](AHA-0038)
+**Story:** [AHA-0038](AHA-0038), [AHA-0045](AHA-0045)
 
 ## Overview
 
@@ -27,6 +27,8 @@ A Decision is one `D-<n>` entry of a story's `### Decisions` block, numbered wit
   - **obliges** - what the team must do because of it.
 - **Answer** - the chosen option, who answered, the date, and **Changed** - the paths in the tree the answer changed (any existing path, code included).
 - **Supersedes** - optional, `D-<k>` or `<STORY> D-<k>`: the earlier Decision this one replaces.
+- **Precedent** - `D-<k>`, `<STORY> D-<k>` or `none`: the earlier answered Decision whose question this one repeats, named after the history was searched.
+- **Concerns** - the capabilities of the capabilities index the Decision concerns, one or more: the key the history is grouped by.
 
 ## Relations
 
@@ -40,6 +42,7 @@ A Decision is one `D-<n>` entry of a story's `### Decisions` block, numbered wit
 - **Picture first** - the Situation is drawn before the Options are written; options are drawn together with what follows from them.
 - **Software checks the shape, never the judgement** - the check verifies that the question, at least two options, consequences per option and a dated answer are present, that `Changed` and `Supersedes` resolve, and flags options whose consequence text is identical. Whether the consequences differ materially stays with review and the Human.
 - **Frozen once answered** - an answered Decision is not edited; a changed mind is a new Decision with `Supersedes`.
+- **The precedent is the default** - a Decision already answered is the default the next time the same situation and the same options come up, also when they are worded differently. When its situation still holds, the LLM decides by it without an ask and says so in the story's Notes; when the situation changed, the new ask names it as its Precedent. Finding the same question is judgement; the [decision history](implementation-ahabase-decision-history) groups every Decision by the capabilities it concerns so the search reads one group.
 - **Base and method** - the shape and its check are base. The craft stays method in the methods that inherit the base: drawing the minimal picture, criteria and scorecards for weighed choices, agreeing a picture across several seats.
 
 ## Example
