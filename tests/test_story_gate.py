@@ -396,9 +396,9 @@ STORY_MUTANTS = [
     ("r5_rehearsal_delta_misses_the_storys_own_break", DELTA,
      "test_r5_a_link_the_story_itself_breaks_refuses"),
     ("r5_real_marking_diverges",
-     [("            doc.write_text(_mark_completed(doc.read_text(encoding=\"utf-8\")), "
-       "encoding=\"utf-8\")\n",
-       "            doc.write_text(re.sub(r\"^(\\*\\*Status:\\*\\*).*$\", r\"\\1 completed\", "
+     [("                    doc.write_text(_mark_completed(doc.read_text(encoding=\"utf-8\")),\n"
+       "                                   encoding=\"utf-8\")\n",
+       "                    doc.write_text(re.sub(r\"^(\\*\\*Status:\\*\\*).*$\", r\"\\1 completed\", "
        "doc.read_text(encoding=\"utf-8\"), count=1, flags=re.MULTILINE), encoding=\"utf-8\")\n")],
      SHARED),
 ]
