@@ -65,12 +65,14 @@ tests:
 
 | Test | Result | Date |
 |------|--------|------|
-| R1_one_row_function_writes_the_map | ⚪ | |
-| R2_the_agent_hook_records_the_sessions_reads_and_writes | ⚪ | |
-| R3_only_the_storys_own_repository_enters | ⚪ | |
-| R4_the_completion_adds_the_rows_git_shows | ⚪ | |
-| R5_the_knowledge_says_what_is | ⚪ | |
-| R6_three_os_matrix_green_at_the_tip | ⚪ | |
+| R1_one_row_function_writes_the_map | ✅ | 2027-01-02 |
+| R2_the_agent_hook_records_the_sessions_reads_and_writes | ✅ | 2027-01-02 |
+| R3_only_the_storys_own_repository_enters | ✅ | 2027-01-02 |
+| R4_the_completion_adds_the_rows_git_shows | ✅ | 2027-01-02 |
+| R5_the_knowledge_says_what_is | ✅ | 2027-01-02 |
+| R6_three_os_matrix_green_at_the_tip | ✅ | 2027-01-02 |
+
+Run at 1f345cbb9bfc91658c394954681a3260d412a436
 
 ## Related
 
