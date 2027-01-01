@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import json
 import subprocess
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 
 from click.testing import CliRunner
@@ -366,6 +368,28 @@ def test_door_board_and_wait_read_the_delta_in_the_named_repo(tmp_path):
     assert out.exit_code == 0 and delta in out.output
     out = _cli(["wait", "--story", "S-1", "--timeout", "0", "--repo", str(repo)], tmp_path, rows)
     assert out.exit_code == 0 and delta in out.output
+
+
+def test_door_wait_holds_until_the_answer_lands(tmp_path):
+    journal = tmp_path / "j.jsonl"
+    journal.write_text(json.dumps(ask(1, "t1", S1)) + "\n", encoding="utf-8")
+
+    def answer():
+        with journal.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(verdict(2, "t2", S1)) + "\n")
+
+    timer = threading.Timer(0.4, answer)
+    start = time.monotonic()
+    timer.start()
+    try:
+        out = CliRunner().invoke(build_cli(Registry()), [
+            "review", "wait", "--story", "S-1", "--journal", str(journal),
+            "--timeout", "10", "--interval", "0.05"])
+    finally:
+        timer.cancel()
+    elapsed = time.monotonic() - start
+    assert out.exit_code == 0 and out.output.startswith("wait S-1: all-answered\n")
+    assert 0.3 < elapsed < 5, elapsed
 
 
 def test_door_needs_a_journal_or_an_epic(tmp_path):
