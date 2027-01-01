@@ -27,7 +27,7 @@ The skeleton of the whole Epic. Layers 2 and 3 are defined now, because the next
 | 1 Knowledge structure (the grid4d format) | Epic, SubEpic, Repository, Instance, Knowledge, Knowledge Class, Scope (ontology, implementation, story), Document Pattern, Story, Decision, Competence Boundary, Requirement, Test, Issue, Idea, Artifact, Identity, Epic Inheritance, Plugged-in Epic, Knowledge Map (the record of what a story used; its evaluation is a method's), Lineage, Projection, Wiki Projection | named - defined when the format moves; Lineage and Projection defined first, because the transparency core verifies them (AHA-0009); Wiki Projection defined with its landing (AHA-0036); Story, Decision and Competence Boundary defined together, because the decision ask lives in the story and its check builds on both (AHA-0038) |
 | 2 Trust and boundaries | Trust Zone, Boundary (the safe's concepts - Safe Value through Scan Finding - are the ahabase-safe subepic's vocabulary, [00-ahabase-safe-ontology-index](00-ahabase-safe-ontology-index)) | defined - implementation state per concept (Agent Guard, Output Watch and Scan Finding planned) |
 | 3 Platform | Door, Registry, Plugin, Health Check, Portability, Config | defined - implementation state per concept |
-| Collaboration (basis) | Instance, Sharing, Review, Verdict | named - defined with the collaboration story |
+| Collaboration (basis) | Instance, Sharing, Review, Verdict | Review (with its Verdict) defined, the reading implemented (AHA-0044); Instance and Sharing named - defined with the collaboration stories |
 
 ## Vocabulary
 
@@ -56,6 +56,10 @@ The safe's concepts - Safe Value through Scan Finding - moved to the ahabase-saf
 - [Health Check](ontology-health-check-blueprint) - a named check that `doctor` runs
 - [Portability](ontology-portability-blueprint) - one codebase on the OSes its users run: library, then dispatch, then own code; both variants in the same story
 - [Config](ontology-config-blueprint) - where everything lives: the workspace, each epic's settings and data, the machine id - the first graduated capability (AHA-0021)
+
+### Collaboration
+
+- [Review](ontology-review-blueprint) - another seat judges a story at a named commit; its verdict answers one request and is read from the journal, never from prose
 
 ## Relations
 
@@ -101,7 +105,10 @@ flowchart LR
         portability[portability]
         config[config]
     end
-    subgraph F3[Capability subepics]
+    subgraph F3[Collaboration]
+        review[review]
+    end
+    subgraph F4[Capability subepics]
         ahabase_llm[ahabase-llm]
         ahabase_safe[ahabase-safe]
     end
@@ -117,6 +124,9 @@ flowchart LR
     plugin -->|registers_into| registry
     projection -->|run_by| door
     registry -->|read_by| door
+    review -->|judges| story
+    review -->|run_by| door
+    review -->|bounded_by| competence_boundary
     story -->|part_of| grid4d
     story -->|contains| decision
     story -->|bounded_by| competence_boundary
