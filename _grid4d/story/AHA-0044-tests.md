@@ -47,7 +47,7 @@ tests:
     .venv/bin/ahabase validate --root . | grep -x "grid4d: holds"
     .venv/bin/ahabase verify --root . | grep -x "projections: current.*"
     grep -F "| 11 | Review requests and verdicts bound to a tip | every review | partial - not provided: sending them | review-board | 5 |" _grid4d/implementation/implementation-ahabase-development-capability-map.md
-    grep -E "^\| 13 \| Review seats derived from the chat log \| every review \| provided .*\| review-board \| 5 \|$" _grid4d/implementation/implementation-ahabase-development-capability-map.md
+    grep -F "| 13 | Review seats derived from the chat log | every review | partial - not provided: the per-request seat records | review-board | 5 |" _grid4d/implementation/implementation-ahabase-development-capability-map.md
   expect:
     exit_code: 0
     timeout: 300
