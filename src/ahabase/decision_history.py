@@ -40,9 +40,11 @@ from .capabilities import INDEX_NAME, INDEX_RE
 from .epic import Epic
 
 BEGIN, END = "<!-- decision-history:begin -->", "<!-- decision-history:end -->"
-CLASSIFICATION = re.compile(r"^## Classification\n.*?^```yaml\n(.*?)^```", re.MULTILINE | re.DOTALL)
+SECTION = re.compile(r"^## Classification\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+FENCE = re.compile(r"^```yaml\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 HEADER = "| Decision | Question | Chosen | Answered | Precedent | State |"
 UNCLASSIFIED = "Not classified"
+UNGROUPED = "Ungrouped"
 
 
 class HistoryError(Exception):
@@ -74,16 +76,26 @@ def index_groups(epic: Epic) -> list[tuple[str, list[str]]]:
             groups.append((line[4:].strip(), []))
             continue
         name = INDEX_RE.match(line)
-        if name and groups:
+        if name:
+            if not groups:  # a name above every heading stays defined, as validate reads it
+                groups.append((UNGROUPED, []))
             groups[-1][1].append(name.group(1))
     return groups
 
 
 def classification(text: str, source: str) -> dict[str, list[str]]:
-    """The declared capabilities per entry key; empty when the section is absent."""
-    match = CLASSIFICATION.search(text)
-    if not match:
+    """The declared capabilities per entry key; empty when the section is absent.
+
+    A section present without a readable ``yaml`` fence is refused, as the
+    markers are: read as absent it would unclassify every frozen entry.
+    """
+    section = SECTION.search(text)
+    if not section:
         return {}
+    match = FENCE.search(section.group(1))
+    if not match:
+        raise HistoryError(f"{source}: the classification carries no readable yaml fence - "
+                           "repair it by hand; nothing was written")
     try:
         data = _yaml_unique.load(match.group(1), source, strict=True)
     except Exception as error:  # yaml syntax or a duplicated key

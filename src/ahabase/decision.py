@@ -327,8 +327,11 @@ def check_links(text: str, story: str, records: list[Record], capabilities: set[
                 completed: bool) -> list[str]:
     """The precedent and the concerns of every entry of a story that is not completed (AHA-0045).
 
-    Each entry names its ``Precedent`` - an earlier answered entry whose
-    question it repeats, or ``none`` - and the capabilities it ``Concerns``;
+    Each entry names its ``Precedent`` - an entry already answered, other
+    than itself, whose question it repeats, or ``none`` - and the
+    capabilities it ``Concerns``. "Earlier" is the answer, not the number
+    or the ask date: an open ask is resolved by an answer that landed
+    after it was asked, the default the next time;
     a completed story is a record and is not re-judged. An Epic whose
     capabilities index defines none (``capabilities`` None) has no key to group by, so
     its entries name no concerns; the precedent is required everywhere.

@@ -194,8 +194,24 @@ def test_projection_classification_refused_not_guessed(tmp_path):
         _build(tmp_path, "DEMO-0001 D-1: alpha\nDEMO-0001 D-1: beta\n")  # a duplicated key
     with pytest.raises(decision_history.HistoryError, match="not a mapping"):
         _build(tmp_path, "- alpha\n")
+    for broken in ("```yaml\nDEMO-0001 D-1: alpha\n``", "``` yaml\nDEMO-0001 D-1: alpha\n```",
+                   "DEMO-0001 D-1: alpha"):
+        text = "# h\n\n## Classification\n\n" + broken + "\n\n## History\n"
+        with pytest.raises(decision_history.HistoryError, match="no readable yaml fence"):
+            decision_history.classification(text, "h.md")
+    assert decision_history.classification("# h\n\n## Classification\n\n```yaml\n```\n", "h.md") == {}
     with pytest.raises(decision_history.HistoryError, match="unbalanced"):
         decision_history.render("no markers", "x", "h.md")
+
+
+def test_projection_index_name_above_every_heading_stays_defined(tmp_path):
+    (tmp_path / "_grid4d" / "ontology").mkdir(parents=True)
+    (tmp_path / "_grid4d" / "story").mkdir()
+    (tmp_path / "_grid4d" / "story" / "DEMO.md").write_text(
+        "# DEMO\n\n> d\n\n**Type:** Epic\n**StoryPrefix:** DEMO-\n", encoding="utf-8")
+    (tmp_path / "_grid4d" / "ontology" / "ontology-capabilities-index.md").write_text(
+        "# C\n\n- **alpha** → [A](a) - x\n\n### Core\n\n- **beta** → [B](b) - y\n", encoding="utf-8")
+    assert decision_history.index_groups(load(tmp_path)) == [("Ungrouped", ["alpha"]), ("Core", ["beta"])]
 
 
 def test_projection_of_this_epic_is_current_and_every_entry_classified():
@@ -320,6 +336,9 @@ MUTANTS = {
     "projection: undefined capability placed": ("valid = [name for name in names if name in known]",
                                                 "valid = list(names)"),
     "projection: nowhere not reported": ("        if not names:\n            findings", "        if False:\n            findings"),
+    "projection: unreadable fence read as absent": ("        raise HistoryError(f\"{source}: the classification carries no readable",
+                                                    "        return {}\n        raise HistoryError(f\"{source}: the classification carries no readable"),
+    "projection: name above the headings dropped": ("        if name:\n            if not groups:", "        if name and groups:\n            if not groups:"),
     "precedent: open entry accepted": ("            elif key not in answered:", "            elif False:"),
     "precedent: self accepted": ('elif key == f"{story} {tag}" or key not in known:', "elif key not in known:"),
     "concerns: undefined accepted": ("            if name not in capabilities:", "            if False:"),
