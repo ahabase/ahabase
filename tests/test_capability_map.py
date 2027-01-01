@@ -42,7 +42,7 @@ UNCHANGED = {
     "The completion gate: test rows run, story set present, trees clean":
         ("provided", "story-lifecycle, story-test-runner"),
     "Validate the tree as the archive will leave it, before completing": ("provided", "story-lifecycle"),
-    "Release: the version tag, the hosted release, the push": ("partial", "story-lifecycle"),
+    "Release: the version tag, the hosted release, the push": ("provided", "story-lifecycle"),  # AHA-0046
     "The artifact map of a completed story": ("missing", "-"),
     "Git credentials for pushes from the safe": ("provided", "secrets-door"),
     "The pre-push guard: the pinned remote must match the push URL": ("missing", "-"),

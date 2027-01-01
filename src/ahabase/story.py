@@ -35,13 +35,22 @@ whichever tree the command runs from.
   calls, then validated and verified - a finding the tip itself does not
   show refuses) or a red row (AHA-0041 R4: the
   completion gate runs the story's tests rows through the engine and
-  restores the tests file, so the gate itself writes nothing) - every
-  refusal precedes every write - then marks the story
-  completed, tags ``v<STORY>`` at the head, merges ``--no-ff`` into
-  the declared main branch, and archives: completed sets beyond the
+  restores the tests file, so the gate itself writes nothing) or, on
+  an Epic that declares ``**Release:** true``, a release precondition
+  (AHA-0046: ``origin`` naming a GitHub repository, ``gh``, the declared
+  ``**GitHubAccount:**``, a release tag of another story) - every
+  refusal precedes every write - then marks the story completed with
+  every projection regenerated in the same commit, tags ``v<STORY>`` at
+  the head (an Epic without releases), merges ``--no-ff`` into the
+  declared main branch, and archives: completed sets beyond the
   declared window move to ``story/history/`` - archived, never
-  deleted, the history keeps them all - then the worktree and the
-  branch go. A conflicted merge is ABORTED (nothing left mid-merge),
+  deleted, the history keeps them all - in a ``chore:`` commit, the
+  first line a main-tree story guard accepts. A release Epic then
+  pushes the main branch, tags ``v0.<NNNN>.0.0000.00`` (annotated,
+  ``Release <STORY>``) on the main tip, pushes it and publishes the
+  hosted release through ``gh`` with no ambient token. Then the
+  worktree and the branch go (and the pushed story branch, on a
+  release Epic). A conflicted merge is ABORTED (nothing left mid-merge),
   the error carries git's own words, and the worktree and branch stay
   intact; complete is idempotent, so a re-run after the conflict is
   resolved on the main branch succeeds.
@@ -59,7 +68,9 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -69,10 +80,11 @@ from pathlib import Path
 
 from filelock import Timeout
 
-from . import capabilities, containment, grid4d, lineage, story_tests
+from . import capabilities, containment, grid4d, lineage, projection, story_tests
 from .config import get_workspace_dir
 from .epic import Epic, header, load
 from .grid4d import fill, pattern_template
+from .safe import GH_TOKEN_VARIABLES
 
 if sys.platform == "win32":  # pragma: no cover - exercised on the CI Windows lane
     from . import _win as _platform
@@ -125,9 +137,130 @@ def history_keep(epic: Epic) -> int:
     move to ``story/history/``."""
     value = header(epic.identity.read_text(encoding="utf-8", errors="replace"),
                    "StoryHistoryKeep")
-    if not value or not value.isdigit():
+    if not value or not re.fullmatch(r"[0-9]+", value):  # ASCII digits: int() takes no other
         return 2
     return int(value)
+
+
+def releases(epic: Epic) -> bool:
+    """Whether the def file declares ``**Release:** true``: the completion is
+    then the Epic's release path - the release tag, the pushes, the hosted
+    release (AHA-0046)."""
+    value = header(epic.identity.read_text(encoding="utf-8", errors="replace"), "Release")
+    return (value or "").strip().lower() == "true"
+
+
+def release_tag(epic: Epic, story: str) -> str:
+    """The Epic's release version of a story: ``v0.<NNNN>.0.0000.00``. The
+    later segments stay zero - the lifecycle completes the Epic's own stories
+    only, so no subepic series interleaves and no release string repeats."""
+    number = story[len(epic.story_prefix) + 1:]
+    if not story.startswith(f"{epic.story_prefix}-") or not re.fullmatch(r"[0-9]+", number):
+        raise StoryError(f"{story} is not a story of this Epic ({epic.story_prefix}-<NNNN>) "
+                         f"- it has no release version")
+    return f"v0.{int(number):04d}.0.0000.00"
+
+
+_GITHUB_REPO = re.compile(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?/?$")
+# A URL's userinfo (``user:password@``, scheme form or scp form) - a refusal
+# names the remote without it, so a credential in the URL never reaches the
+# terminal, the transcript or a pasted refusal.
+_USERINFO = re.compile(r"^((?:[a-z][a-z0-9+.-]*://)?)[^/]*@", re.IGNORECASE)
+
+
+def _without_userinfo(url: str) -> str:
+    """The remote URL with its userinfo removed."""
+    return _USERINFO.sub(r"\1", url)
+
+
+class _Release:
+    """What a release completion needs, resolved before any write."""
+
+    def __init__(self, tag: str, repo: str, gh: str) -> None:
+        self.tag, self.repo, self.gh = tag, repo, gh
+
+
+def _gh(gh: str, *args: str) -> subprocess.CompletedProcess:
+    """One gh call with no ambient token variable - gh's own login is the
+    only credential the child sees."""
+    env = {key: value for key, value in os.environ.items() if key not in GH_TOKEN_VARIABLES}
+    return subprocess.run([gh, *args], capture_output=True, text=True, encoding="utf-8", env=env)
+
+
+def _release_plan(epic: Epic, story: str) -> _Release:
+    """The release's preconditions - each refusal precedes every write:
+    ``origin`` and the GitHub repository its URL names, ``gh`` on PATH and,
+    when the def file declares ``**GitHubAccount:**``, gh's login is that
+    account; an existing release tag must be annotated and name this story."""
+    root = epic.root
+    result = subprocess.run(["git", "config", "--get", "remote.origin.url"],
+                            cwd=root, capture_output=True, text=True, encoding="utf-8")
+    url = result.stdout.strip()
+    if not url:
+        raise StoryError(f"the Epic declares Release: true but the repository has no "
+                         f"'origin' remote - add it before completing {story}")
+    match = _GITHUB_REPO.search(url)
+    if not match:
+        raise StoryError(f"the Epic declares Release: true but origin's URL names no GitHub "
+                         f"repository ({_without_userinfo(url)}) - the hosted release needs one")
+    repo = f"{match.group(1)}/{match.group(2)}"
+    gh = shutil.which("gh")
+    if not gh:
+        raise StoryError(f"the Epic declares Release: true but gh is not on PATH - "
+                         f"install the GitHub CLI before completing {story}")
+    account = header(epic.identity.read_text(encoding="utf-8", errors="replace"), "GitHubAccount")
+    if account:
+        who = _gh(gh, "api", "user", "--jq", ".login")
+        login = who.stdout.strip()
+        if who.returncode != 0 or login != account:
+            seen = login or (who.stderr.strip().splitlines() or [f"exit {who.returncode}"])[-1]
+            raise StoryError(f"gh's login is not the declared GitHubAccount '{account}' "
+                             f"({seen}) - switch gh's login before completing {story}")
+    tag = release_tag(epic, story)
+    if _git(root, "tag", "-l", tag):
+        kind = _git(root, "cat-file", "-t", tag)
+        message = _git(root, "tag", "-l", "--format=%(contents:subject)", tag) if kind == "tag" else ""
+        if message != f"Release {story}":
+            named = f"'{message}'" if kind == "tag" else "a lightweight tag"
+            raise StoryError(f"the release tag {tag} exists and is {named}, not 'Release {story}' "
+                             f"- nothing was written")
+    return _Release(tag, repo, gh)
+
+
+def _summary(doc: Path, story: str) -> str:
+    """The story's summary line (its first ``> `` line), the release notes' body."""
+    match = re.search(r"^> (.+)$", doc.read_text(encoding="utf-8"), re.MULTILINE)
+    return match.group(1).strip() if match else story
+
+
+def _release(root: Path, main: str, story: str, release: _Release, summary: str) -> None:
+    """The release on the main tip the completion left: the main branch
+    pushed, the annotated tag created and pushed (a failed push removes the
+    local tag), the hosted release published unless it exists. Each step
+    is idempotent, so a re-run after a failure completes."""
+    _git(root, "push", "origin", main)
+    tag = release.tag
+    if not _git(root, "tag", "-l", tag):
+        _git(root, "tag", "-a", tag, "-m", f"Release {story}")
+    try:
+        _git(root, "push", "origin", tag)
+    except StoryError as failure:
+        _git(root, "tag", "-d", tag)
+        raise StoryError(f"{failure} - the local tag {tag} is removed; the worktree and the "
+                         f"branch are intact, re-run complete {story}") from failure
+    if _gh(release.gh, "release", "view", tag, "--repo", release.repo).returncode == 0:
+        return
+    # the notes ride a file: a multi-line argument does not survive every
+    # platform's command line
+    with tempfile.TemporaryDirectory() as tmp:
+        notes = Path(tmp) / "notes.md"
+        notes.write_text(f"## {tag}\n\n**Story:** {story}\n\n{summary}", encoding="utf-8")
+        created = _gh(release.gh, "release", "create", tag, "--repo", release.repo,
+                      "--title", tag, "--notes-file", str(notes))
+    if created.returncode != 0:
+        detail = created.stderr.strip() or f"exit {created.returncode}"
+        raise StoryError(f"gh release create {tag} failed: {detail} - the tag is pushed, the "
+                         f"worktree and the branch are intact, re-run complete {story}")
 
 
 def _worktrees_dir(epic: Epic) -> Path:
@@ -383,13 +516,16 @@ def status(epic: Epic) -> list[str]:
 
 
 def complete(epic: Epic, story: str) -> None:
-    """Complete a story: verify the set and the root (on the declared main
-    branch, clean - every refusal precedes every write), mark completed,
-    tag ``v<STORY>``, merge into the main branch (a conflict aborts, the
-    story stays recoverable, a re-run is idempotent), archive beyond the
-    history window, remove the worktree and the branch - the whole
-    completion under the lifecycle lock, so concurrent sessions complete
-    serially, each landing its own merge."""
+    """Complete a story: verify the set, the root (on the declared main
+    branch, clean) and a release's preconditions - every refusal precedes
+    every write - mark completed with the projections regenerated, tag
+    ``v<STORY>`` (an Epic without releases), merge into the main branch (a
+    conflict aborts, the story stays recoverable, a re-run is idempotent),
+    archive beyond the history window, release (a release Epic: push, the
+    release tag, the hosted release - a failure leaves the worktree for the
+    re-run), remove the worktree and the branch - the whole completion
+    under the lifecycle lock, so concurrent sessions complete serially,
+    each landing its own merge."""
     root = epic.root
     worktree = _worktrees_dir(epic) / story
     with _lifecycle_lock(root):
@@ -408,6 +544,7 @@ def complete(epic: Epic, story: str) -> None:
                 f"the root is on '{on}', not the main branch '{main}' - "
                 f"checkout {main} before completing {story}")
         _require_clean(root)
+        release = _release_plan(epic, story) if releases(epic) else None
         findings = _rehearse(worktree, story)
         if findings:
             raise StoryError(
@@ -419,9 +556,11 @@ def complete(epic: Epic, story: str) -> None:
         doc = story_dir / f"{story}.md"
         if _status_of(doc) != "completed":
             doc.write_text(_mark_completed(doc.read_text(encoding="utf-8")), encoding="utf-8")
+        projection.regenerate(load(worktree))
+        if _git(worktree, "status", "--porcelain"):
             _git(worktree, "add", "-A")
             _git(worktree, "commit", "-m", f"{story}(chore): mark completed")
-        if not _git(worktree, "tag", "-l", f"v{story}"):
+        if release is None and not _git(worktree, "tag", "-l", f"v{story}"):
             _git(worktree, "tag", f"v{story}")
 
         branch = _git(worktree, "branch", "--show-current")
@@ -439,8 +578,20 @@ def complete(epic: Epic, story: str) -> None:
         _archive_window(epic)
         if _git(root, "status", "--porcelain"):
             _git(root, "add", "-A")
-            _git(root, "commit", "-m", f"{story}(chore): archive beyond the history window")
+            _git(root, "commit", "-m", f"chore: archive beyond the history window ({story} complete)")
 
+        if release is not None:
+            _release(root, main, story, release, _summary(doc, story))
+
+        # The pushed story branch goes before the worktree: a refused delete
+        # leaves the worktree for the re-run (the local branch is checked out
+        # in it, so it goes last).
+        if release is not None and _git(root, "ls-remote", "--heads", "origin", branch):
+            try:
+                _git(root, "push", "origin", "--delete", branch)
+            except StoryError as failure:
+                raise StoryError(f"{failure} - the release is published; the worktree and the "
+                                 f"branch are intact, re-run complete {story}") from failure
         _git(root, "worktree", "remove", str(worktree))
         _git(root, "branch", "-d", branch)
 
@@ -461,6 +612,7 @@ def _findings(epic: Epic) -> list[str]:
               if line.startswith("LINK ")]
     lines += [line for line in lineage.report(lineage.compute(epic))
               if line.startswith("DIVERGENCE ")]
+    lines += projection.scopes(epic)[1]
     return lines
 
 
