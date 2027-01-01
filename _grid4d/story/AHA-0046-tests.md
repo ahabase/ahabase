@@ -65,12 +65,14 @@ tests:
 
 | Test | Result | Date |
 |------|--------|------|
-| R1_the_main_tree_commit_passes_a_story_guard | ⚪ | |
-| R2_a_release_epic_tags_its_release_version | ⚪ | |
-| R3_a_release_epic_pushes_and_publishes | ⚪ | |
-| R4_the_completion_leaves_every_projection_current | ⚪ | |
-| R5_the_knowledge_says_what_is | ⚪ | |
-| R6_three_os_matrix_green_at_the_tip | ⚪ | |
+| R1_the_main_tree_commit_passes_a_story_guard | ✅ | 2027-01-01 |
+| R2_a_release_epic_tags_its_release_version | ✅ | 2027-01-01 |
+| R3_a_release_epic_pushes_and_publishes | ✅ | 2027-01-01 |
+| R4_the_completion_leaves_every_projection_current | ✅ | 2027-01-01 |
+| R5_the_knowledge_says_what_is | ✅ | 2027-01-01 |
+| R6_three_os_matrix_green_at_the_tip | ✅ | 2027-01-01 |
+
+Run at e869ce60394af43d1f0d21af2f1ccf596c9f4afd
 
 ## Related
 
