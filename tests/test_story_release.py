@@ -168,7 +168,8 @@ def test_an_epic_without_the_declaration_keeps_the_local_lifecycle(repo: Path) -
 
 @pytest.mark.parametrize("url", ["https://demo-owner:SECRETPW@example.test/demo.git",
                                  "ssh://demo-owner:SECRETPW@example.test/demo.git",
-                                 "demo-owner:SECRETPW@example.test:demo.git"])
+                                 "demo-owner:SECRETPW@example.test:demo.git",
+                                 "https://demo-owner:SECRET PW@example.test/demo.git"])
 def test_a_non_github_refusal_names_the_remote_without_its_credential(released: Path,
                                                                      url: str) -> None:
     name = story.create(load(released), "first story").name
@@ -177,11 +178,11 @@ def test_a_non_github_refusal_names_the_remote_without_its_credential(released: 
         story.complete(load(released), name)
     assert "names no GitHub repository" in str(refusal.value)
     assert "example.test" in str(refusal.value)
-    assert "SECRETPW" not in str(refusal.value) and "demo-owner" not in str(refusal.value)
+    assert "SECRET" not in str(refusal.value) and "demo-owner" not in str(refusal.value)
 
 
 def test_a_name_outside_the_epics_series_has_no_release_version(released: Path) -> None:
-    for name in ("DEMO-004X", "OTHER-0007", "DEMO-"):
+    for name in ("DEMO-004X", "OTHER-0007", "DEMO-", "DEMO-00\u00b2", "DEMO-\u0660\u0660\u0664\u0666"):
         with pytest.raises(story.StoryError, match="no release version"):
             story.release_tag(load(released), name)
     assert story.release_tag(load(released), "DEMO-0046") == "v0.0046.0.0000.00"
@@ -373,7 +374,7 @@ RELEASE_MUTANTS = [
     ("r3_refusal_echoes_the_credential",
      [("({_without_userinfo(url)})", "({url})")], "without_its_credential"),
     ("r2_foreign_name_numbered",
-     [('    if not story.startswith(f"{epic.story_prefix}-") or not number.isdigit():\n',
+     [('    if not story.startswith(f"{epic.story_prefix}-") or not re.fullmatch(r"[0-9]+", number):\n',
        "    if False:\n")], "outside_the_epics_series"),
     ("r3_account_unchecked", [("    if account:\n", "    if False:\n")], "another_account"),
     ("r3_failed_push_keeps_the_tag", [('        _git(root, "tag", "-d", tag)\n', "")],

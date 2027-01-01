@@ -155,7 +155,7 @@ def release_tag(epic: Epic, story: str) -> str:
     later segments stay zero - the lifecycle completes the Epic's own stories
     only, so no subepic series interleaves and no release string repeats."""
     number = story[len(epic.story_prefix) + 1:]
-    if not story.startswith(f"{epic.story_prefix}-") or not number.isdigit():
+    if not story.startswith(f"{epic.story_prefix}-") or not re.fullmatch(r"[0-9]+", number):
         raise StoryError(f"{story} is not a story of this Epic ({epic.story_prefix}-<NNNN>) "
                          f"- it has no release version")
     return f"v0.{int(number):04d}.0.0000.00"
@@ -165,7 +165,7 @@ _GITHUB_REPO = re.compile(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?/?$")
 # A URL's userinfo (``user:password@``, scheme form or scp form) - a refusal
 # names the remote without it, so a credential in the URL never reaches the
 # terminal, the transcript or a pasted refusal.
-_USERINFO = re.compile(r"^((?:[a-z][a-z0-9+.-]*://)?)[^/\s]*@", re.IGNORECASE)
+_USERINFO = re.compile(r"^((?:[a-z][a-z0-9+.-]*://)?)[^/]*@", re.IGNORECASE)
 
 
 def _without_userinfo(url: str) -> str:
