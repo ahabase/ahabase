@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -186,6 +187,19 @@ def test_a_name_outside_the_epics_series_has_no_release_version(released: Path) 
         with pytest.raises(story.StoryError, match="no release version"):
             story.release_tag(load(released), name)
     assert story.release_tag(load(released), "DEMO-0046") == "v0.0046.0.0000.00"
+
+
+@pytest.mark.parametrize("value, window", [("1", 1), ("7", 7), ("\u00b2", 2), ("\u0663", 2),
+                                           ("two", 2), ("+3", 2), ("-1", 2)])
+def test_the_window_reads_ascii_digits_only(released: Path, value: str, window: int) -> None:
+    identity = released / "_grid4d/story/DEMO.md"
+    text = identity.read_text(encoding="utf-8")
+    identity.write_text(re.sub(r"\*\*StoryHistoryKeep:\*\* \S+", f"**StoryHistoryKeep:** {value}", text)
+                        if "**StoryHistoryKeep:**" in text else
+                        text.replace("**StoryPrefix:** DEMO-\n",
+                                     f"**StoryPrefix:** DEMO-\n**StoryHistoryKeep:** {value}\n"),
+                        encoding="utf-8")
+    assert story.history_keep(load(released)) == window
 
 
 @pytest.mark.parametrize("case", ["no_origin", "not_github", "no_gh", "another_account",
@@ -371,6 +385,9 @@ RELEASE_MUTANTS = [
     ("r3_main_not_pushed", [('    _git(root, "push", "origin", main)\n', "")], "test_release_tags_pushes"),
     ("r3_token_reaches_gh",
      [("if key not in GH_TOKEN_VARIABLES}", "if True}")], "test_release_tags_pushes"),
+    ("r1_window_any_digit",
+     [('    if not value or not re.fullmatch(r"[0-9]+", value):', "    if not value or not value.isdigit():")],
+     "window_reads_ascii"),
     ("r3_refusal_echoes_the_credential",
      [("({_without_userinfo(url)})", "({url})")], "without_its_credential"),
     ("r2_foreign_name_numbered",

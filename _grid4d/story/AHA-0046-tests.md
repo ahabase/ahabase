@@ -12,9 +12,9 @@ One row per requirement. R1 to R4 run `tests/test_story_release.py` on a scratch
 pipefail: true
 tests:
 - name: R1_the_main_tree_commit_passes_a_story_guard
-  description: "with a commit-msg hook refusing a direct main-tree commit without a chore: or wiki: first line, a second completion lands the archive commit; the story-prefixed message is refused by the hook"
+  description: "with a commit-msg hook refusing a direct main-tree commit without a chore: or wiki: first line, a second completion lands the archive commit; the story-prefixed message is refused by the hook; the window reads ASCII digits only"
   command: |
-    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_release.py -k "story_guard or r1_"
+    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_release.py -k "story_guard or window_reads_ascii or r1_"
   expect:
     exit_code: 0
     timeout: 300

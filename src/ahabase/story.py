@@ -137,7 +137,7 @@ def history_keep(epic: Epic) -> int:
     move to ``story/history/``."""
     value = header(epic.identity.read_text(encoding="utf-8", errors="replace"),
                    "StoryHistoryKeep")
-    if not value or not value.isdigit():
+    if not value or not re.fullmatch(r"[0-9]+", value):  # ASCII digits: int() takes no other
         return 2
     return int(value)
 
