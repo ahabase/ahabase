@@ -5,7 +5,8 @@ Three commands over the consumer's own git repository: ``create``
 pattern templates), ``status`` (what is: open stories, completed
 count) and ``complete`` (mark, tag ``v<STORY>``, merge to the main
 branch, archive, remove the worktree), plus ``test`` - a tests file's
-rows through the story test runner. No collab, no team log, no
+rows through the story test runner - and ``record`` - the agent hook's
+entry that writes the story's knowledge map. No collab, no team log, no
 phases - the local lifecycle only. Every refusal names its reason;
 exit codes: 0 done, 1 refused, 2 a usage problem.
 
@@ -17,12 +18,13 @@ Capability: story-lifecycle
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
 import click
 
-from . import story, story_tests
+from . import knowledge_map, story, story_tests
 from .epic import EpicError, load
 
 
@@ -103,3 +105,24 @@ def test_command(tests_file: Path, dry_run: bool, only: str | None):
     names = [n.strip() for n in only.split(",") if n.strip()] if only else None
     _, code = story_tests.run_tests_from_file(tests_file, dry_run=dry_run, only=names)
     sys.exit(code)
+
+
+@story_group.command("record")
+def record_command():
+    """Record a tool event's knowledge documents into the story's knowledge map.
+
+    The agent hook's entry: the event JSON on stdin (tool_name, tool_input,
+    cwd - the PostToolUse shape). Read is Consumed, Write Created, Edit
+    Updated, a shell command's documents Consumed; the story is the one the
+    calling tree's branch names. One line per document on stderr - what was
+    recorded or why not. Always exits 0: a hook never fails the tool.
+    """
+    try:
+        event = json.loads(sys.stdin.read() or "{}")
+        if not isinstance(event, dict):
+            raise ValueError("not an object")
+        lines = knowledge_map.hook(event)
+    except (ValueError, knowledge_map.MapError, OSError) as error:
+        lines = [f"not recorded: {error}"]
+    for line in lines:
+        click.echo(f"record: {line}", err=True)
