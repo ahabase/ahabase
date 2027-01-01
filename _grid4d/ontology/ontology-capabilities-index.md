@@ -59,6 +59,10 @@ Capabilities are functional categories that classify what the package's code doe
 - **capability-vocabulary** → [Lineage](ontology-lineage-blueprint) - the capability gate: every `Capability:` name the Epic's code declares is defined in the Epic's capabilities index (verify, AHA-0016 R3)
 - **link-containment** → [Trust Zone](ontology-trust-zone-blueprint) - the open-zone rule as a check: every wiki link of the Epic's documents resolves within the repository; only the knowledge-map hook rows that declare themselves are exempt (verify, AHA-0016 R5, AHA-0039)
 
+### Collaboration
+
+- **review-board** → [Review](ontology-review-blueprint) - the review round read from a chat journal: each seat's latest request, the verdict that answers it, the commit both name and the delta to the story tip by class, and the wait for every seat's answer; `ahabase review board / wait` (review.py, cli_review.py, AHA-0044)
+
 ### Trust
 
 - **artifact-containment** → [Trust Zone](ontology-trust-zone-blueprint) - the Users-zone channel guard as a check: the built wheel and sdist carry only allowlisted, canonical, pattern-clean bytes (artifact_containment.py, AHA-0029)

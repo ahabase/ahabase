@@ -1,0 +1,2255 @@
+{
+ "cases": [
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 1,
+      "story": "X-01",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 3,
+      "story": "X-01",
+      "text": "",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    },
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 2,
+      "story": "X-01",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat2222-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat2222",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat2222-0000",
+      "kind": "approval",
+      "outcome": null,
+      "seq": 4,
+      "story": "X-01",
+      "text": "",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-1 (author00) at aaaaaaaa - approved in home-3 (seat1111)",
+    "  seat2222: asked in home-2 (author00) at aaaaaaaa - verdict in home-4 (seat2222)"
+   ],
+   "mode": "plain",
+   "story": "X-01",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 1,
+      "story": "X-01",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 3,
+      "story": "X-01",
+      "text": "",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    },
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 2,
+      "story": "X-01",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat2222-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat2222",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat2222-0000",
+      "kind": "approval",
+      "outcome": null,
+      "seq": 4,
+      "story": "X-01",
+      "text": "",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-1 (author00) at aaaaaaaa - approved in home-3 (seat1111)",
+    "  seat2222: asked in home-2 (author00) at aaaaaaaa - verdict in home-4 (seat2222)"
+   ],
+   "mode": "include_unasked",
+   "story": "X-01",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 1,
+      "story": "X-01",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 3,
+      "story": "X-01",
+      "text": "",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    },
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 2,
+      "story": "X-01",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat2222-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat2222",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat2222-0000",
+      "kind": "approval",
+      "outcome": null,
+      "seq": 4,
+      "story": "X-01",
+      "text": "",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-1 (author00) at aaaaaaaa - approved in home-3 (seat1111)",
+    "  seat2222: asked in home-2 (author00) at aaaaaaaa - verdict in home-4 (seat2222)"
+   ],
+   "mode": "seats",
+   "story": "X-01",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 6,
+      "story": "X-02",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 7,
+      "story": "X-02",
+      "text": "",
+      "tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [
+      {
+       "from": "home",
+       "from_session": "author00-0000",
+       "kind": "review-request",
+       "seq": 5,
+       "story": "X-02",
+       "text": "",
+       "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "to_session": "seat1111-0000",
+       "ts": "2027-01-01T00:01:00Z",
+       "type": "chat"
+      }
+     ],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-7 (author00) at bbbbbbbb - asked, silent (last: approved in home-6 (seat1111)) (1 earlier request(s) superseded)"
+   ],
+   "mode": "plain",
+   "story": "X-02",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 6,
+      "story": "X-02",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 7,
+      "story": "X-02",
+      "text": "",
+      "tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [
+      {
+       "from": "home",
+       "from_session": "author00-0000",
+       "kind": "review-request",
+       "seq": 5,
+       "story": "X-02",
+       "text": "",
+       "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "to_session": "seat1111-0000",
+       "ts": "2027-01-01T00:01:00Z",
+       "type": "chat"
+      }
+     ],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-7 (author00) at bbbbbbbb - asked, silent (last: approved in home-6 (seat1111)) (1 earlier request(s) superseded)"
+   ],
+   "mode": "include_unasked",
+   "story": "X-02",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 6,
+      "story": "X-02",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 7,
+      "story": "X-02",
+      "text": "",
+      "tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [
+      {
+       "from": "home",
+       "from_session": "author00-0000",
+       "kind": "review-request",
+       "seq": 5,
+       "story": "X-02",
+       "text": "",
+       "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "to_session": "seat1111-0000",
+       "ts": "2027-01-01T00:01:00Z",
+       "type": "chat"
+      }
+     ],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    },
+    {
+     "previous": null,
+     "request": null,
+     "request_commit": null,
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-7 (author00) at bbbbbbbb - asked, silent (last: approved in home-6 (seat1111)) (1 earlier request(s) superseded)",
+    "  seat2222: no request on this instance - asked, silent"
+   ],
+   "mode": "seats",
+   "story": "X-02",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 10,
+      "story": "X-03",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 9,
+      "story": "X-03",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-10 (author00) at aaaaaaaa - approved in home-9 (seat1111) at aaaaaaaa"
+   ],
+   "mode": "plain",
+   "story": "X-03",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 10,
+      "story": "X-03",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 9,
+      "story": "X-03",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-10 (author00) at aaaaaaaa - approved in home-9 (seat1111) at aaaaaaaa"
+   ],
+   "mode": "include_unasked",
+   "story": "X-03",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 10,
+      "story": "X-03",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 9,
+      "story": "X-03",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "previous": null,
+     "request": null,
+     "request_commit": null,
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-10 (author00) at aaaaaaaa - approved in home-9 (seat1111) at aaaaaaaa",
+    "  seat2222: no request on this instance - asked, silent"
+   ],
+   "mode": "seats",
+   "story": "X-03",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_seq": 11,
+      "seq": 13,
+      "story": "X-04",
+      "text": "",
+      "ts": "2027-01-01T00:04:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 12,
+      "story": "X-04",
+      "text": "",
+      "tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [
+      {
+       "from": "home",
+       "from_session": "author00-0000",
+       "kind": "review-request",
+       "seq": 11,
+       "story": "X-04",
+       "text": "",
+       "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "to_session": "seat1111-0000",
+       "ts": "2027-01-01T00:01:00Z",
+       "type": "chat"
+      }
+     ],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-12 (author00) at bbbbbbbb - asked, silent (last: approved in home-13 (seat1111)) (1 earlier request(s) superseded)"
+   ],
+   "mode": "plain",
+   "story": "X-04",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_seq": 11,
+      "seq": 13,
+      "story": "X-04",
+      "text": "",
+      "ts": "2027-01-01T00:04:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 12,
+      "story": "X-04",
+      "text": "",
+      "tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [
+      {
+       "from": "home",
+       "from_session": "author00-0000",
+       "kind": "review-request",
+       "seq": 11,
+       "story": "X-04",
+       "text": "",
+       "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "to_session": "seat1111-0000",
+       "ts": "2027-01-01T00:01:00Z",
+       "type": "chat"
+      }
+     ],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-12 (author00) at bbbbbbbb - asked, silent (last: approved in home-13 (seat1111)) (1 earlier request(s) superseded)"
+   ],
+   "mode": "include_unasked",
+   "story": "X-04",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_seq": 11,
+      "seq": 13,
+      "story": "X-04",
+      "text": "",
+      "ts": "2027-01-01T00:04:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 12,
+      "story": "X-04",
+      "text": "",
+      "tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [
+      {
+       "from": "home",
+       "from_session": "author00-0000",
+       "kind": "review-request",
+       "seq": 11,
+       "story": "X-04",
+       "text": "",
+       "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "to_session": "seat1111-0000",
+       "ts": "2027-01-01T00:01:00Z",
+       "type": "chat"
+      }
+     ],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    },
+    {
+     "previous": null,
+     "request": null,
+     "request_commit": null,
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-12 (author00) at bbbbbbbb - asked, silent (last: approved in home-13 (seat1111)) (1 earlier request(s) superseded)",
+    "  seat2222: no request on this instance - asked, silent"
+   ],
+   "mode": "seats",
+   "story": "X-04",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_id": "old",
+      "reply_to_seq": 500,
+      "seq": 16,
+      "story": "X-05",
+      "text": "",
+      "ts": "2027-01-01T00:04:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "id": "new",
+      "kind": "review-request",
+      "seq": 500,
+      "story": "X-05",
+      "text": "",
+      "tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [
+      {
+       "from": "home",
+       "from_session": "author00-0000",
+       "id": "old",
+       "kind": "review-request",
+       "seq": 500,
+       "story": "X-05",
+       "text": "",
+       "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "to_session": "seat1111-0000",
+       "ts": "2027-01-01T00:01:00Z",
+       "type": "chat"
+      }
+     ],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-500 (author00) at bbbbbbbb - asked, silent (last: approved in home-16 (seat1111)) (1 earlier request(s) superseded)"
+   ],
+   "mode": "plain",
+   "story": "X-05",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_id": "old",
+      "reply_to_seq": 500,
+      "seq": 16,
+      "story": "X-05",
+      "text": "",
+      "ts": "2027-01-01T00:04:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "id": "new",
+      "kind": "review-request",
+      "seq": 500,
+      "story": "X-05",
+      "text": "",
+      "tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [
+      {
+       "from": "home",
+       "from_session": "author00-0000",
+       "id": "old",
+       "kind": "review-request",
+       "seq": 500,
+       "story": "X-05",
+       "text": "",
+       "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "to_session": "seat1111-0000",
+       "ts": "2027-01-01T00:01:00Z",
+       "type": "chat"
+      }
+     ],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-500 (author00) at bbbbbbbb - asked, silent (last: approved in home-16 (seat1111)) (1 earlier request(s) superseded)"
+   ],
+   "mode": "include_unasked",
+   "story": "X-05",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_id": "old",
+      "reply_to_seq": 500,
+      "seq": 16,
+      "story": "X-05",
+      "text": "",
+      "ts": "2027-01-01T00:04:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "id": "new",
+      "kind": "review-request",
+      "seq": 500,
+      "story": "X-05",
+      "text": "",
+      "tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "request_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [
+      {
+       "from": "home",
+       "from_session": "author00-0000",
+       "id": "old",
+       "kind": "review-request",
+       "seq": 500,
+       "story": "X-05",
+       "text": "",
+       "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "to_session": "seat1111-0000",
+       "ts": "2027-01-01T00:01:00Z",
+       "type": "chat"
+      }
+     ],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    },
+    {
+     "previous": null,
+     "request": null,
+     "request_commit": null,
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-500 (author00) at bbbbbbbb - asked, silent (last: approved in home-16 (seat1111)) (1 earlier request(s) superseded)",
+    "  seat2222: no request on this instance - asked, silent"
+   ],
+   "mode": "seats",
+   "story": "X-05",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_installation": "work",
+      "reply_to_seq": 9999,
+      "seq": 18,
+      "story": "X-06",
+      "text": "",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 17,
+      "story": "X-06",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-17 (author00) at aaaaaaaa - asked, silent (last: approved in home-18 (seat1111))"
+   ],
+   "mode": "plain",
+   "story": "X-06",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_installation": "work",
+      "reply_to_seq": 9999,
+      "seq": 18,
+      "story": "X-06",
+      "text": "",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 17,
+      "story": "X-06",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-17 (author00) at aaaaaaaa - asked, silent (last: approved in home-18 (seat1111))"
+   ],
+   "mode": "include_unasked",
+   "story": "X-06",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_installation": "work",
+      "reply_to_seq": 9999,
+      "seq": 18,
+      "story": "X-06",
+      "text": "",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 17,
+      "story": "X-06",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    },
+    {
+     "previous": null,
+     "request": null,
+     "request_commit": null,
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-17 (author00) at aaaaaaaa - asked, silent (last: approved in home-18 (seat1111))",
+    "  seat2222: no request on this instance - asked, silent"
+   ],
+   "mode": "seats",
+   "story": "X-06",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 19,
+      "story": "X-06b",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_seq": 9999,
+      "seq": 20,
+      "story": "X-06b",
+      "text": "",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-19 (author00) at aaaaaaaa - approved in home-20 (seat1111)"
+   ],
+   "mode": "plain",
+   "story": "X-06b",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 19,
+      "story": "X-06b",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_seq": 9999,
+      "seq": 20,
+      "story": "X-06b",
+      "text": "",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-19 (author00) at aaaaaaaa - approved in home-20 (seat1111)"
+   ],
+   "mode": "include_unasked",
+   "story": "X-06b",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 19,
+      "story": "X-06b",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "reply_to_seq": 9999,
+      "seq": 20,
+      "story": "X-06b",
+      "text": "",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    },
+    {
+     "previous": null,
+     "request": null,
+     "request_commit": null,
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-19 (author00) at aaaaaaaa - approved in home-20 (seat1111)",
+    "  seat2222: no request on this instance - asked, silent"
+   ],
+   "mode": "seats",
+   "story": "X-06b",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 21,
+      "story": "X-07",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "replied, no verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    },
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 22,
+      "story": "X-07",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat2222-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat2222",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat2222-0000",
+      "kind": "review-verdict",
+      "outcome": "changes",
+      "seq": 24,
+      "story": "X-07",
+      "text": "",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-21 (author00) at aaaaaaaa - replied, no verdict",
+    "  seat2222: asked in home-22 (author00) at aaaaaaaa - changes in home-24 (seat2222)"
+   ],
+   "mode": "plain",
+   "story": "X-07",
+   "wait_state": "changes"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 21,
+      "story": "X-07",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "replied, no verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    },
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 22,
+      "story": "X-07",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat2222-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat2222",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat2222-0000",
+      "kind": "review-verdict",
+      "outcome": "changes",
+      "seq": 24,
+      "story": "X-07",
+      "text": "",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-21 (author00) at aaaaaaaa - replied, no verdict",
+    "  seat2222: asked in home-22 (author00) at aaaaaaaa - changes in home-24 (seat2222)"
+   ],
+   "mode": "include_unasked",
+   "story": "X-07",
+   "wait_state": "changes"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 21,
+      "story": "X-07",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "replied, no verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    },
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 22,
+      "story": "X-07",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat2222-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat2222",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat2222-0000",
+      "kind": "review-verdict",
+      "outcome": "changes",
+      "seq": 24,
+      "story": "X-07",
+      "text": "",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-21 (author00) at aaaaaaaa - replied, no verdict",
+    "  seat2222: asked in home-22 (author00) at aaaaaaaa - changes in home-24 (seat2222)"
+   ],
+   "mode": "seats",
+   "story": "X-07",
+   "wait_state": "changes"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 26,
+      "story": "X-08",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-26 (author00) at aaaaaaaa - asked, silent"
+   ],
+   "mode": "plain",
+   "story": "X-08",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 26,
+      "story": "X-08",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    },
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat2222-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 25,
+      "story": "X-08",
+      "text": "",
+      "ts": "2027-01-01T00:00:00Z",
+      "type": "chat"
+     },
+     "request": null,
+     "request_commit": null,
+     "seat": "seat2222",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat2222-0000",
+      "kind": "review-verdict",
+      "outcome": "rejected",
+      "seq": 27,
+      "story": "X-08",
+      "text": "",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-26 (author00) at aaaaaaaa - asked, silent",
+    "  seat2222: no request on this instance - rejected in home-27 (seat2222)"
+   ],
+   "mode": "include_unasked",
+   "story": "X-08",
+   "wait_state": "changes"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 26,
+      "story": "X-08",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "asked, silent",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    },
+    {
+     "previous": {
+      "from": "home",
+      "from_session": "seat2222-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 25,
+      "story": "X-08",
+      "text": "",
+      "ts": "2027-01-01T00:00:00Z",
+      "type": "chat"
+     },
+     "request": null,
+     "request_commit": null,
+     "seat": "seat2222",
+     "state": "verdict",
+     "story_tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat2222-0000",
+      "kind": "review-verdict",
+      "outcome": "rejected",
+      "seq": 27,
+      "story": "X-08",
+      "text": "",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-26 (author00) at aaaaaaaa - asked, silent",
+    "  seat2222: no request on this instance - rejected in home-27 (seat2222)"
+   ],
+   "mode": "seats",
+   "story": "X-08",
+   "wait_state": "changes"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "needs-action",
+      "seq": 28,
+      "story": "X-09",
+      "text": "review at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "cccccccccccccccccccccccccccccccccccccccc",
+     "superseded": [],
+     "tip_source": "text",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 29,
+      "story": "X-09",
+      "text": "approved at aaaaaaaa",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "aaaaaaaa"
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-28 (author00) at aaaaaaaa - approved in home-29 (seat1111) at aaaaaaaa, since then to cccccccc (tip from text): unknown (commit not in this repo)"
+   ],
+   "mode": "plain",
+   "story": "X-09",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "needs-action",
+      "seq": 28,
+      "story": "X-09",
+      "text": "review at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "cccccccccccccccccccccccccccccccccccccccc",
+     "superseded": [],
+     "tip_source": "text",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 29,
+      "story": "X-09",
+      "text": "approved at aaaaaaaa",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "aaaaaaaa"
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-28 (author00) at aaaaaaaa - approved in home-29 (seat1111) at aaaaaaaa, since then to cccccccc (tip from text): unknown (commit not in this repo)"
+   ],
+   "mode": "include_unasked",
+   "story": "X-09",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "needs-action",
+      "seq": 28,
+      "story": "X-09",
+      "text": "review at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "cccccccccccccccccccccccccccccccccccccccc",
+     "superseded": [],
+     "tip_source": "text",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 29,
+      "story": "X-09",
+      "text": "approved at aaaaaaaa",
+      "ts": "2027-01-01T00:02:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "aaaaaaaa"
+    },
+    {
+     "previous": null,
+     "request": null,
+     "request_commit": null,
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "cccccccccccccccccccccccccccccccccccccccc",
+     "superseded": [],
+     "tip_source": "text",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-28 (author00) at aaaaaaaa - approved in home-29 (seat1111) at aaaaaaaa, since then to cccccccc (tip from text): unknown (commit not in this repo)",
+    "  seat2222: no request on this instance - asked, silent"
+   ],
+   "mode": "seats",
+   "story": "X-09",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 31,
+      "story": "X-10",
+      "text": "please review at pin 1234567",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "1234567",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "abcdef1",
+     "superseded": [],
+     "tip_source": "text",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 33,
+      "story": "X-10",
+      "text": "ok at 1234567",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "1234567"
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-31 (author00) at 1234567 - approved in home-33 (seat1111) at 1234567, since then to abcdef1 (tip from text): unknown (commit not in this repo)"
+   ],
+   "mode": "plain",
+   "story": "X-10",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 31,
+      "story": "X-10",
+      "text": "please review at pin 1234567",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "1234567",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "abcdef1",
+     "superseded": [],
+     "tip_source": "text",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 33,
+      "story": "X-10",
+      "text": "ok at 1234567",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "1234567"
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-31 (author00) at 1234567 - approved in home-33 (seat1111) at 1234567, since then to abcdef1 (tip from text): unknown (commit not in this repo)"
+   ],
+   "mode": "include_unasked",
+   "story": "X-10",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 31,
+      "story": "X-10",
+      "text": "please review at pin 1234567",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "1234567",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "abcdef1",
+     "superseded": [],
+     "tip_source": "text",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 33,
+      "story": "X-10",
+      "text": "ok at 1234567",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "1234567"
+    },
+    {
+     "previous": null,
+     "request": null,
+     "request_commit": null,
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "abcdef1",
+     "superseded": [],
+     "tip_source": "text",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-31 (author00) at 1234567 - approved in home-33 (seat1111) at 1234567, since then to abcdef1 (tip from text): unknown (commit not in this repo)",
+    "  seat2222: no request on this instance - asked, silent"
+   ],
+   "mode": "seats",
+   "story": "X-10",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 34,
+      "story": "X-11",
+      "text": "old bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "cccccccccccccccccccccccccccccccccccccccc",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 36,
+      "story": "X-11",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat1111: asked in home-34 (author00) at aaaaaaaa - approved in home-36 (seat1111) at aaaaaaaa, since then to cccccccc: unknown (commit not in this repo)"
+   ],
+   "mode": "plain",
+   "story": "X-11",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 34,
+      "story": "X-11",
+      "text": "old bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "cccccccccccccccccccccccccccccccccccccccc",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 36,
+      "story": "X-11",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat1111: asked in home-34 (author00) at aaaaaaaa - approved in home-36 (seat1111) at aaaaaaaa, since then to cccccccc: unknown (commit not in this repo)"
+   ],
+   "mode": "include_unasked",
+   "story": "X-11",
+   "wait_state": "all-answered"
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "home",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 34,
+      "story": "X-11",
+      "text": "old bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to_session": "seat1111-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "seat": "seat1111",
+     "state": "verdict",
+     "story_tip": "cccccccccccccccccccccccccccccccccccccccc",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": {
+      "from": "home",
+      "from_session": "seat1111-0000",
+      "kind": "review-verdict",
+      "outcome": "approved",
+      "seq": 36,
+      "story": "X-11",
+      "text": "",
+      "tip": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ts": "2027-01-01T00:03:00Z",
+      "type": "chat"
+     },
+     "verdict_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "previous": null,
+     "request": null,
+     "request_commit": null,
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "cccccccccccccccccccccccccccccccccccccccc",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat1111",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat1111: asked in home-34 (author00) at aaaaaaaa - approved in home-36 (seat1111) at aaaaaaaa, since then to cccccccc: unknown (commit not in this repo)",
+    "  seat2222: no request on this instance - asked, silent"
+   ],
+   "mode": "seats",
+   "story": "X-11",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "work",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 37,
+      "story": "X-12",
+      "text": "",
+      "tip": "cccccccccccccccccccccccccccccccccccccccc",
+      "to_session": "seat2222-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "cccccccccccccccccccccccccccccccccccccccc",
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "cccccccccccccccccccccccccccccccccccccccc",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {},
+   "lines": [
+    "  seat2222: asked in work-37 (author00) at cccccccc - asked, silent"
+   ],
+   "mode": "plain",
+   "story": "X-12",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "work",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 37,
+      "story": "X-12",
+      "text": "",
+      "tip": "cccccccccccccccccccccccccccccccccccccccc",
+      "to_session": "seat2222-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "cccccccccccccccccccccccccccccccccccccccc",
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "cccccccccccccccccccccccccccccccccccccccc",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "include_unasked": true
+   },
+   "lines": [
+    "  seat2222: asked in work-37 (author00) at cccccccc - asked, silent"
+   ],
+   "mode": "include_unasked",
+   "story": "X-12",
+   "wait_state": null
+  },
+  {
+   "board": [
+    {
+     "previous": null,
+     "request": {
+      "from": "work",
+      "from_session": "author00-0000",
+      "kind": "review-request",
+      "seq": 37,
+      "story": "X-12",
+      "text": "",
+      "tip": "cccccccccccccccccccccccccccccccccccccccc",
+      "to_session": "seat2222-0000",
+      "ts": "2027-01-01T00:01:00Z",
+      "type": "chat"
+     },
+     "request_commit": "cccccccccccccccccccccccccccccccccccccccc",
+     "seat": "seat2222",
+     "state": "asked, silent",
+     "story_tip": "cccccccccccccccccccccccccccccccccccccccc",
+     "superseded": [],
+     "tip_source": "field",
+     "verdict": null,
+     "verdict_commit": null
+    }
+   ],
+   "kwargs": {
+    "seats": [
+     "seat2222",
+     "seat2222"
+    ]
+   },
+   "lines": [
+    "  seat2222: asked in work-37 (author00) at cccccccc - asked, silent"
+   ],
+   "mode": "seats",
+   "story": "X-12",
+   "wait_state": null
+  }
+ ],
+ "source": "the method's collab digest at ebfe00092ead"
+}

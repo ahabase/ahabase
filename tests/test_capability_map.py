@@ -34,9 +34,9 @@ UNCHANGED = {
     "Run a story's test rows, fill the Execution table, stamp the head": ("provided", "story-test-runner"),
     "A Status-line vocabulary for issues and ideas": ("missing", "-"),
     "Chat between seats: send, list, show, read, digest, watch": ("missing", "-"),
-    "Review requests and verdicts bound to a tip": ("missing", "-"),
+    "Review requests and verdicts bound to a tip": ("partial", "review-board"),  # AHA-0044
     "The story team log: join a seat with its role": ("missing", "-"),
-    "Review seats derived from the chat log": ("missing", "-"),
+    "Review seats derived from the chat log": ("partial", "review-board"),  # AHA-0044
     "The board of open asks": ("missing", "-"),
     "Complete: mark, merge, archive beyond the window, remove the worktree": ("provided", "story-lifecycle"),
     "The completion gate: test rows run, story set present, trees clean":
