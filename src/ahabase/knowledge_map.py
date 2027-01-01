@@ -195,24 +195,28 @@ def _document(path: Path, tree: Path, story: str) -> tuple[str, str]:
         raise MapError(f"{path} belongs to another repository")
     rel = path.relative_to(Path(_git(path.parent, "rev-parse", "--show-toplevel")).resolve())
     if not rel.parts or rel.parts[0] != "_grid4d":
-        raise MapError(f"{rel} is not under _grid4d")
+        raise MapError(f"{rel.as_posix()} is not under _grid4d")
     name = path.stem
     if name == story or STORY_MAP_RE.fullmatch(name):
         raise MapError(f"{name} is the story's own record")
     kind = role(name, rel.as_posix())
     if kind != "Generated" and not (tree / rel).is_file():
-        raise MapError(f"{rel} is not in the story tree - its row would not resolve there")
+        raise MapError(f"{rel.as_posix()} is not in the story tree - "
+                       "its row would not resolve there")
     return name, kind
 
 
-# A .md knowledge path inside a command line - absolute or relative; stops
-# at whitespace and shell metacharacters. A ':' directly before the path
-# (git's REV:path) excludes it: it names a revision, not the tree.
+# A .md knowledge path inside a command line - absolute or relative, either
+# separator, a drive letter's colon (C:\...); stops at whitespace and shell
+# metacharacters. A ':' directly before the path (git's REV:path) excludes
+# it: it names a revision, not the tree.
 _MD_IN_COMMAND = re.compile(
-    r"(?<![:\w/.-])((?:[^\s'\"`;|&()<>\[\]*$:]*/)?_grid4d/[^\s'\"`;|&()<>\[\]*$:]+\.md)")
+    r"(?<![:\w/\\.-])((?:(?:[A-Za-z]:)?[^\s'\"`;|&()<>\[\]*$:]*[/\\])?"
+    r"_grid4d[/\\][^\s'\"`;|&()<>\[\]*$:]+\.md)")
 # any relative .md token (a bare name, ../x.md); kept only when it
 # resolves into a _grid4d folder
-_ANY_MD = re.compile(r"(?<![:\w/.~-])([^\s'\"`;|&()<>\[\]*$:]+\.md)(?![\w.])")
+_ANY_MD = re.compile(r"(?<![:\w/\\.~-])([^\s'\"`;|&()<>\[\]*$:]+\.md)(?![\w.])")
+_GRID4D_PART = re.compile(r"_grid4d[/\\]")
 
 
 def shell_paths(command: str, cwd: str | None) -> list[Path]:
@@ -231,7 +235,7 @@ def shell_paths(command: str, cwd: str | None) -> list[Path]:
     raws = list(_MD_IN_COMMAND.findall(command))
     if base is not None:
         raws += [raw for raw in _ANY_MD.findall(command)
-                 if "_grid4d/" not in raw and not raw.startswith(("/", "~"))]
+                 if not _GRID4D_PART.search(raw) and not raw.startswith(("/", "\\", "~"))]
     out: list[Path] = []
     for raw in raws:
         path = Path(raw).expanduser()
@@ -251,11 +255,19 @@ def shell_paths(command: str, cwd: str | None) -> list[Path]:
 def hook(event: dict) -> list[str]:
     """Record one tool event; one line per document, what was written or why not."""
     tool = event.get("tool_name") or ""
+    if not isinstance(tool, str):
+        raise ValueError("tool_name is not a string")
     action = TOOL_ACTIONS.get(tool)
     if action is None:
         return [f"{tool or '(no tool)'}: not a document tool"]
     tool_input = event.get("tool_input") or {}
     cwd = event.get("cwd")
+    if not isinstance(tool_input, dict):
+        raise ValueError("tool_input is not an object")
+    for field, value in (("cwd", cwd), ("file_path", tool_input.get("file_path")),
+                         ("command", tool_input.get("command"))):
+        if value is not None and not isinstance(value, str):
+            raise ValueError(f"{field} is not a string")
     if tool == "Bash":
         paths = shell_paths(tool_input.get("command") or "", cwd)
     elif tool_input.get("file_path"):

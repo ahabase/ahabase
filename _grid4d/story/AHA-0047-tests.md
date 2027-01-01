@@ -19,23 +19,23 @@ tests:
     exit_code: 0
     timeout: 300
 - name: R2_the_agent_hook_records_the_sessions_reads_and_writes
-  description: "Read, Write and Edit in the story tree recorded; a main-tree read of a document the story holds recorded; a generated page recorded as Generated; a completed story and a tree on no story branch record nothing; the door exits 0 on any input; the frozen-map and door mutants are killed"
+  description: "Read, Write and Edit in the story tree recorded; a main-tree read of a document the story holds recorded; a generated page recorded as Generated; a completed story and a tree on no story branch record nothing; the door exits 0 on any input and any event shape; a held map lock refuses the hook by name and frees after the release; the frozen-map, door, shape and lock mutants are killed"
   command: |
-    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_knowledge_map.py -k "reads_writes_and_edits or main_tree_read or generated_page or completed_story or always_exits_zero or completed_not_frozen or door_exits_red"
+    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_knowledge_map.py -k "reads_writes_and_edits or main_tree_read or generated_page or completed_story or always_exits_zero or completed_not_frozen or door_exits_red or event_shape_unchecked or refuses_the_hook or lock_removed"
   expect:
     exit_code: 0
     timeout: 300
 - name: R3_only_the_storys_own_repository_enters
-  description: "a shell command records its documents but not a revision; another repository's document, the story's record and what the tree lacks are skipped; the four containment mutants are killed"
+  description: "a shell command records its documents but not a revision; another repository's document, the story's record and what the tree lacks are skipped; a drive letter and either separator spell one path; the containment and spelling mutants are killed"
   command: |
-    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_knowledge_map.py -k "shell_command or another_repositorys or what_the_tree_lacks or foreign_repository_recorded or absent_in_tree_recorded or story_record_recorded or revision_spelling_recorded"
+    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_knowledge_map.py -k "shell_command or another_repositorys or what_the_tree_lacks or foreign_repository_recorded or absent_in_tree_recorded or story_record_recorded or revision_spelling_recorded or windows_spelling or windows_drive_dropped or backslash_separator_dropped"
   expect:
     exit_code: 0
     timeout: 300
 - name: R4_the_completion_adds_the_rows_git_shows
-  description: "complete writes the Created and Updated rows in the mark commit, not for a removed document nor a non-story commit; the net state folds adds, deletes and renames; the id ends at a word boundary; the four reconcile mutants are killed"
+  description: "complete writes the Created and Updated rows in the mark commit, not for a removed document nor a non-story commit; the net state folds adds, deletes and renames; the id ends at a word boundary; a held map lock refuses complete with the tree unchanged and the re-run completes; the reconcile and lock-order mutants are killed"
   command: |
-    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_knowledge_map.py -k "rows_git_shows or net_state or word_boundary or complete_without_the_rows or removed_document_gets_a_row or foreign_commits_taken or rename_out_of_archive"
+    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_knowledge_map.py -k "rows_git_shows or net_state or word_boundary or complete_without_the_rows or removed_document_gets_a_row or foreign_commits_taken or rename_out_of_archive or refuses_complete_before_any_write or mark_before_the_lock"
   expect:
     exit_code: 0
     timeout: 300

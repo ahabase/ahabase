@@ -555,12 +555,15 @@ def complete(epic: Epic, story: str) -> None:
         _gate(worktree, story)
 
         doc = story_dir / f"{story}.md"
-        if _status_of(doc) != "completed":
-            doc.write_text(_mark_completed(doc.read_text(encoding="utf-8")), encoding="utf-8")
+        # the lock first: a refused lock leaves the tree as it was, so the
+        # named re-run reaches; the mark under it freezes the map for the hook
         try:
             with knowledge_map.map_lock(worktree, story):
                 knowledge_map.reconcile(worktree, story_dir / f"{story}-knowledge-map.md",
                                         changes)
+                if _status_of(doc) != "completed":
+                    doc.write_text(_mark_completed(doc.read_text(encoding="utf-8")),
+                                   encoding="utf-8")
         except knowledge_map.MapError as failure:
             raise StoryError(f"{failure} - re-run complete {story}") from None
         projection.regenerate(load(worktree))

@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -153,6 +155,18 @@ def test_a_shell_command_records_its_documents_but_not_a_revision(wt: Path) -> N
     assert "- [DEMO](DEMO) (Entry)" in _rows(_map(wt), "Consumed")
 
 
+def test_a_windows_spelling_is_one_path_a_revision_none() -> None:
+    # a drive letter and either separator: the whole path, never a relative tail
+    for spelled in (r"D:\a\ahabase\DEMO-0002/_grid4d/story/DEMO-Priorities.md",
+                    r"D:\a\ahabase\DEMO-0002\_grid4d\ontology\x.md",
+                    r"_grid4d\ontology\x.md"):
+        assert knowledge_map._MD_IN_COMMAND.findall(f"type {spelled}") == [spelled]
+        assert knowledge_map._ANY_MD.findall(f"type {spelled}") in ([], [spelled])
+    for revision in ("git show HEAD:_grid4d/a.md", "git show HEAD:./_grid4d/a.md"):
+        assert knowledge_map._MD_IN_COMMAND.findall(revision) == []
+        assert knowledge_map._ANY_MD.findall(revision) == []
+
+
 def test_another_repositorys_document_never_enters(wt: Path, tmp_path: Path) -> None:
     other = tmp_path / "other"
     _write(other / ALPHA, "# Alpha elsewhere\n")
@@ -215,12 +229,78 @@ def test_the_door_records_and_always_exits_zero(wt: Path, tmp_path: Path) -> Non
     result = runner.invoke(story_group, ["record"], input=event)
     assert result.exit_code == 0
     assert "record: recorded: ontology-alpha-blueprint (Rule) as Consumed" in result.output
-    for feed in ("not json", "[1, 2]", json.dumps(_event("Read", tmp_path, file_path=str(wt / ALPHA)))):
+    shapes = [{"tool_name": "Read", "cwd": str(wt), "tool_input": "x"},
+              {"tool_name": "Read", "cwd": str(wt), "tool_input": [1]},
+              {"tool_name": "Read", "cwd": str(wt), "tool_input": {"file_path": 5}},
+              {"tool_name": "Read", "cwd": 5, "tool_input": {"file_path": str(wt / ALPHA)}},
+              {"tool_name": "Bash", "cwd": str(wt), "tool_input": {"command": ["cat"]}},
+              {"tool_name": ["Read"], "cwd": str(wt), "tool_input": {}}]
+    feeds = ["not json", "[1, 2]", json.dumps(_event("Read", tmp_path, file_path=str(wt / ALPHA)))]
+    for feed in feeds + [json.dumps(shape) for shape in shapes]:
         result = runner.invoke(story_group, ["record"], input=feed)
         assert result.exit_code == 0 and "record: not recorded: " in result.output, result.output
 
 
+_HOLDER = """
+import sys
+from pathlib import Path
+from ahabase import knowledge_map
+with knowledge_map.map_lock(Path(sys.argv[1]), sys.argv[2]):
+    print("held", flush=True)
+    sys.stdin.read()
+"""
+
+
+def _hold(tree: Path) -> subprocess.Popen:
+    """Another process holding the story's map lock until its stdin closes."""
+    holder = subprocess.Popen([sys.executable, "-c", _HOLDER, str(tree), STORY],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              text=True, encoding="utf-8")
+    assert holder.stdout.readline().strip() == "held"
+    return holder
+
+
+def _release(holder: subprocess.Popen) -> None:
+    holder.stdin.close()
+    holder.wait(timeout=30)
+
+
+def test_a_held_map_lock_refuses_the_hook_by_name(wt: Path, monkeypatch) -> None:
+    monkeypatch.setattr(knowledge_map, "_LOCK_TIMEOUT", 0.5)
+    holder = _hold(wt)
+    try:
+        started = time.monotonic()
+        with pytest.raises(knowledge_map.MapError,
+                           match="the knowledge map of DEMO-0002 is locked"):
+            knowledge_map.hook(_event("Read", wt, file_path=str(wt / ALPHA)))
+        assert time.monotonic() - started >= 0.5
+        assert "ontology-alpha-blueprint" not in _map(wt)
+    finally:
+        _release(holder)
+    knowledge_map.hook(_event("Read", wt, file_path=str(wt / ALPHA)))
+    assert "- [ontology-alpha-blueprint](ontology-alpha-blueprint) (Rule)" in _rows(_map(wt), "Consumed")
+
+
 # -- R4: the completion derives Created and Updated from git --------------------
+
+def test_a_held_map_lock_refuses_complete_before_any_write(wt: Path, repo: Path,  # noqa: F811
+                                                           monkeypatch) -> None:
+    monkeypatch.setattr(knowledge_map, "_LOCK_TIMEOUT", 0.5)
+    head = story._git(repo, "rev-parse", "HEAD")
+    holder = _hold(wt)
+    try:
+        with pytest.raises(story.StoryError,
+                           match="DEMO-0002 is locked .* - re-run complete DEMO-0002"):
+            story.complete(load(repo), STORY)
+    finally:
+        _release(holder)
+    # the tree as it was: the named re-run reaches and completes
+    assert story._git(wt, "status", "--porcelain") == ""
+    assert "**Status:** in_progress" in (wt / "_grid4d/story/DEMO-0002.md").read_text(encoding="utf-8")
+    assert story._git(repo, "rev-parse", "HEAD") == head
+    story.complete(load(repo), STORY)
+    assert "**Status:** completed" in (repo / "_grid4d/story/DEMO-0002.md").read_text(encoding="utf-8")
+
 
 def test_complete_writes_the_rows_git_shows(wt: Path, repo: Path) -> None:  # noqa: F811
     # written by plain file operations - no hook saw them
@@ -300,13 +380,29 @@ MAP_MUTANTS = [
      "    if name == story or STORY_MAP_RE.fullmatch(name):\n", "    if False:\n",
      "what_the_tree_lacks"),
     ("revision_spelling_recorded", "knowledge_map.py",
-     """    r"(?<![:\\w/.-])((?:""", """    r"(?<![\\w/.-])((?:""", "not_a_revision"),
+     """    r"(?<![:\\w/\\\\.-])((?:(?:""", """    r"(?<![\\w/\\\\.-])((?:(?:""",
+     "not_a_revision or a_revision_none"),
+    ("windows_drive_dropped", "knowledge_map.py",
+     """((?:(?:[A-Za-z]:)?[^""", """((?:(?:)?[^""", "windows_spelling"),
+    ("backslash_separator_dropped", "knowledge_map.py",
+     """    r"_grid4d[/\\\\][^""", """    r"_grid4d/[^""", "windows_spelling"),
     ("completed_not_frozen", "knowledge_map.py",
      "    if doc.is_file() and re.search(", "    if False and re.search(", "completed_story"),
     ("door_exits_red", "cli_story.py",
      '        lines = [f"not recorded: {error}"]\n',
      '        click.echo(f"record: not recorded: {error}", err=True)\n        sys.exit(1)\n',
      "always_exits_zero"),
+    ("event_shape_unchecked", "knowledge_map.py",
+     '    if not isinstance(tool_input, dict):\n', "    if False:\n", "always_exits_zero"),
+    ("lock_removed", "knowledge_map.py",
+     '        with _platform.lock(_common_dir(tree) / f"ahabase-km-{story}.lock",\n'
+     "                            timeout=_LOCK_TIMEOUT):\n",
+     "        with contextlib.nullcontext():\n", "held_map_lock"),
+    ("mark_before_the_lock", "story.py",
+     "        try:\n            with knowledge_map.map_lock(worktree, story):\n",
+     '        doc.write_text(_mark_completed(doc.read_text(encoding="utf-8")), encoding="utf-8")\n'
+     "        try:\n            with knowledge_map.map_lock(worktree, story):\n",
+     "refuses_complete_before_any_write"),
     ("complete_without_the_rows", "story.py",
      '                knowledge_map.reconcile(worktree, story_dir / f"{story}-knowledge-map.md",\n'
      '                                        changes)\n',
