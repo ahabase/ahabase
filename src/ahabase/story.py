@@ -80,7 +80,7 @@ from pathlib import Path
 
 from filelock import Timeout
 
-from . import capabilities, containment, grid4d, lineage, projection, story_tests
+from . import capabilities, containment, grid4d, knowledge_map, lineage, projection, story_tests
 from .config import get_workspace_dir
 from .epic import Epic, header, load
 from .grid4d import fill, pattern_template
@@ -545,6 +545,7 @@ def complete(epic: Epic, story: str) -> None:
                 f"checkout {main} before completing {story}")
         _require_clean(root)
         release = _release_plan(epic, story) if releases(epic) else None
+        changes = _map_changes(worktree, story)
         findings = _rehearse(worktree, story)
         if findings:
             raise StoryError(
@@ -556,6 +557,12 @@ def complete(epic: Epic, story: str) -> None:
         doc = story_dir / f"{story}.md"
         if _status_of(doc) != "completed":
             doc.write_text(_mark_completed(doc.read_text(encoding="utf-8")), encoding="utf-8")
+        try:
+            with knowledge_map.map_lock(worktree, story):
+                knowledge_map.reconcile(worktree, story_dir / f"{story}-knowledge-map.md",
+                                        changes)
+        except knowledge_map.MapError as failure:
+            raise StoryError(f"{failure} - re-run complete {story}") from None
         projection.regenerate(load(worktree))
         if _git(worktree, "status", "--porcelain"):
             _git(worktree, "add", "-A")
@@ -614,6 +621,15 @@ def _findings(epic: Epic) -> list[str]:
               if line.startswith("DIVERGENCE ")]
     lines += projection.scopes(epic)[1]
     return lines
+
+
+def _map_changes(worktree: Path, story: str) -> dict[str, list[str]]:
+    """The knowledge documents the story's commits created and updated -
+    the rows the completion writes into its knowledge map."""
+    try:
+        return knowledge_map.change_set(worktree, story)
+    except knowledge_map.MapError as failure:
+        raise StoryError(f"the knowledge map of {story} cannot be derived: {failure}") from None
 
 
 def _rehearse(worktree: Path, story: str) -> list[str]:

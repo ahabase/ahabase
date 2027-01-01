@@ -30,7 +30,7 @@ UNCHANGED = {
     "Verify lineage, capability vocabulary and inward links":
         ("provided", "lineage-validation, capability-vocabulary, link-containment"),
     "Validate a document against its pattern as it is written": ("partial", "grid4d-format"),
-    "Record the knowledge a story consumes into its knowledge map": ("missing", "-"),
+    "Record the knowledge a story consumes into its knowledge map": ("provided", "knowledge-map-logging"),
     "Run a story's test rows, fill the Execution table, stamp the head": ("provided", "story-test-runner"),
     "A Status-line vocabulary for issues and ideas": ("missing", "-"),
     "Chat between seats: send, list, show, read, digest, watch": ("missing", "-"),
