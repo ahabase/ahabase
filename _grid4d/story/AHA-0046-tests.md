@@ -26,9 +26,9 @@ tests:
     exit_code: 0
     timeout: 300
 - name: R3_a_release_epic_pushes_and_publishes
-  description: "main and the tag on origin, the gh calls' arguments and notes, no ambient token in gh, the pushed story branch removed; no origin, a non-GitHub URL (named without its userinfo), no gh, another account refuse before any write; a failed tag push leaves no local tag; a failed release and its re-run end in one release; an existing release is not created again"
+  description: "main and the tag on origin, the gh calls' arguments and notes, no ambient token in gh, the pushed story branch removed; no origin, a non-GitHub URL (named without its userinfo), no gh, another account refuse before any write; a failed tag push leaves no local tag; a refused delete of the pushed story branch leaves the worktree and its re-run completes; a failed release and its re-run end in one release; an existing release is not created again"
   command: |
-    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_release.py -k "release_tags or no_origin or not_github or without_its_credential or no_gh or another_account or failed or exists or r3_"
+    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_story_release.py -k "release_tags or no_origin or not_github or without_its_credential or no_gh or another_account or failed or refused_branch_delete or exists or r3_"
   expect:
     exit_code: 0
     timeout: 300

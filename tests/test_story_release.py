@@ -239,6 +239,28 @@ def test_a_failed_tag_push_removes_the_local_tag_and_a_rerun_completes(released:
     assert len(_releases(released)) == 1
 
 
+def test_a_refused_branch_delete_leaves_the_worktree_and_a_rerun_completes(released: Path) -> None:
+    hook = _origin(released) / "hooks" / "pre-receive"
+    hook.write_text("#!/bin/sh\nwhile read old new ref; do case $new in 0000000000000000000000000000000000000000) "
+                    "echo 'deletes are refused' >&2; exit 1;; esac; done\nexit 0\n", encoding="utf-8")
+    hook.chmod(0o755)
+    name = story.create(load(released), "first story").name
+    worktree = released.parent / "_worktrees" / released.name / name
+    branch = _out(worktree, "branch", "--show-current")
+    _git(worktree, "push", "-q", "-u", "origin", branch)
+    with pytest.raises(story.StoryError) as refusal:
+        story.complete(load(released), name)
+    assert f"re-run complete {name}" in str(refusal.value)
+    assert worktree.is_dir()
+    assert _out(_origin(released), "tag", "-l", "--format=%(contents:subject)", TAG) == "Release DEMO-0002"
+    hook.unlink()
+    story.complete(load(released), name)
+    assert not worktree.exists()
+    assert _out(released, "branch", "--list", branch) == ""
+    assert _out(_origin(released), "branch", "--list", branch) == ""
+    assert len(_releases(released)) == 1
+
+
 def test_a_failed_release_and_its_rerun_end_in_one_release(released: Path) -> None:
     state = released.parent / "gh-state"
     (state / "fail-create").write_text("", encoding="utf-8")
@@ -363,6 +385,13 @@ RELEASE_MUTANTS = [
     ("r3_pushed_branch_left",
      [('            _git(root, "push", "origin", "--delete", branch)\n', "            pass\n")],
      "test_release_tags_pushes"),
+    ("r3_branch_deleted_after_the_worktree",
+     [('        _git(root, "worktree", "remove", str(worktree))\n        _git(root, "branch", "-d", branch)\n',
+       '        _git(root, "branch", "-d", branch)\n'),
+      ('        if release is not None and _git(root, "ls-remote", "--heads", "origin", branch):\n',
+       '        _git(root, "worktree", "remove", str(worktree))\n'
+       '        if release is not None and _git(root, "ls-remote", "--heads", "origin", branch):\n')],
+     "refused_branch_delete"),
     ("r3_release_before_the_merge",
      [("        if release is not None:\n            _release(", "        if False:\n            _release("),
       ("        branch = _git(worktree, \"branch\", \"--show-current\")\n",

@@ -583,9 +583,16 @@ def complete(epic: Epic, story: str) -> None:
         if release is not None:
             _release(root, main, story, release, _summary(doc, story))
 
-        _git(root, "worktree", "remove", str(worktree))
+        # The pushed story branch goes before the worktree: a refused delete
+        # leaves the worktree for the re-run (the local branch is checked out
+        # in it, so it goes last).
         if release is not None and _git(root, "ls-remote", "--heads", "origin", branch):
-            _git(root, "push", "origin", "--delete", branch)
+            try:
+                _git(root, "push", "origin", "--delete", branch)
+            except StoryError as failure:
+                raise StoryError(f"{failure} - the release is published; the worktree and the "
+                                 f"branch are intact, re-run complete {story}") from failure
+        _git(root, "worktree", "remove", str(worktree))
         _git(root, "branch", "-d", branch)
 
 
