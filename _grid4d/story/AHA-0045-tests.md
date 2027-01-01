@@ -58,11 +58,13 @@ tests:
 
 | Test | Result | Date |
 |------|--------|------|
-| R1_the_history_reads_every_entry | pending | |
-| R2_the_history_is_a_projection | pending | |
-| R3_a_new_ask_names_its_precedent | pending | |
-| R4_the_knowledge_says_what_is | pending | |
-| R5_three_os_matrix_green_at_the_tip | pending | |
+| R1_the_history_reads_every_entry | ✅ | 2027-01-01 |
+| R2_the_history_is_a_projection | ✅ | 2027-01-01 |
+| R3_a_new_ask_names_its_precedent | ✅ | 2027-01-01 |
+| R4_the_knowledge_says_what_is | ✅ | 2027-01-01 |
+| R5_three_os_matrix_green_at_the_tip | ✅ | 2027-01-01 |
+
+Run at 41cfb1671d3d36e7c558a15e196e7a8f5848739a
 
 ## Related
 
