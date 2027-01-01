@@ -7,6 +7,13 @@
 
 ## Consumed
 
+- [implementation-decision-check-blueprint](implementation-decision-check-blueprint) (Rule)
+- [idea-decision-driven-stories](idea-decision-driven-stories) (Entry)
+- [ontology-decision-blueprint](ontology-decision-blueprint) (Rule)
+- [implementation-ahabase-development-capability-map](implementation-ahabase-development-capability-map) (Entry)
+- [AHA-0044](AHA-0044) (Entry)
+- [AHA-0044-tests](AHA-0044-tests) (Check)
+- [00-ahabase-ontology-index](00-ahabase-ontology-index) (Entry)
 - {DOC} - why it was consumed
 
 ## Updated
@@ -15,4 +22,5 @@
 
 ## Created
 
+- [AHA-0045-tests](AHA-0045-tests) (Check)
 - {DOC} - why it was created
