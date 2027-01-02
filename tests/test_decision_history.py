@@ -317,9 +317,12 @@ def test_precedent_a_completed_story_is_not_rejudged(tmp_path):
 
 def test_precedent_validate_reports_an_open_storys_entry(tmp_path):
     epic = _copy(tmp_path)
-    story = epic / STORY.relative_to(ROOT)
-    # opened again in the copy: a completed story is a record and is not re-judged
-    text = story.read_text(encoding="utf-8").replace("**Status:** completed", "**Status:** in_progress")
+    archived = epic / STORY.relative_to(ROOT)
+    # opened again in the copy: a completed story is a record and is not re-judged,
+    # and an open story lives in story/, wherever the window has moved it
+    story = epic / "_grid4d/story" / STORY.name
+    text = archived.read_text(encoding="utf-8").replace("**Status:** completed", "**Status:** in_progress")
+    archived.unlink()
     story.write_text(text.replace("- **Precedent:** none\n- **Concerns:** decision-history, grid4d-format\n", ""),
                      encoding="utf-8")
     run = CliRunner().invoke(build_cli(Registry()), ["validate", "--root", str(epic)])
