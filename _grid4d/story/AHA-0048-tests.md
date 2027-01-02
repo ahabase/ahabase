@@ -59,11 +59,13 @@ tests:
 
 | Test | Result | Date |
 |------|--------|------|
-| R1_the_rows_are_the_story_commits_and_nothing_else | ⚪ | |
-| R2_the_net_state_and_the_names_are_exact | ⚪ | |
-| R3_the_completion_writes_the_map_into_the_mark_commit | ⚪ | |
-| R4_the_knowledge_says_what_is | ⚪ | |
-| R5_three_os_matrix_green_at_the_tip | ⚪ | |
+| R1_the_rows_are_the_story_commits_and_nothing_else | ✅ | 2027-01-02 |
+| R2_the_net_state_and_the_names_are_exact | ✅ | 2027-01-02 |
+| R3_the_completion_writes_the_map_into_the_mark_commit | ✅ | 2027-01-02 |
+| R4_the_knowledge_says_what_is | ✅ | 2027-01-02 |
+| R5_three_os_matrix_green_at_the_tip | ✅ | 2027-01-02 |
+
+Run at 5b81e966955ba75e0f89d0dad02d21ba70843873
 
 ## Related
 
