@@ -80,7 +80,8 @@ from pathlib import Path
 
 from filelock import Timeout
 
-from . import capabilities, containment, grid4d, knowledge_map, lineage, projection, story_tests
+from . import (artifact_map, capabilities, containment, grid4d, knowledge_map, lineage, projection,
+               story_tests)
 from .config import get_workspace_dir
 from .epic import Epic, header, load
 from .grid4d import fill, pattern_template
@@ -561,15 +562,16 @@ def complete(epic: Epic, story: str) -> None:
             with knowledge_map.map_lock(worktree, story):
                 knowledge_map.reconcile(worktree, story_dir / f"{story}-knowledge-map.md",
                                         changes)
+                artifact_map.write(worktree, story, story_dir / f"{story}-artifact-map.md")
                 if _status_of(doc) != "completed":
                     doc.write_text(_mark_completed(doc.read_text(encoding="utf-8")),
                                    encoding="utf-8")
-        except knowledge_map.MapError as failure:
+        except (knowledge_map.MapError, artifact_map.ArtifactMapError) as failure:
             raise StoryError(f"{failure} - re-run complete {story}") from None
         projection.regenerate(load(worktree))
         if _git(worktree, "status", "--porcelain"):
             _git(worktree, "add", "-A")
-            _git(worktree, "commit", "-m", f"{story}(chore): mark completed")
+            _git(worktree, "commit", "-m", artifact_map.mark_subject(story))
         if release is None and not _git(worktree, "tag", "-l", f"v{story}"):
             _git(worktree, "tag", f"v{story}")
 
