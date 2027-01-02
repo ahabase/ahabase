@@ -24,7 +24,7 @@ The skeleton of the whole Epic. Layers 2 and 3 are defined now, because the next
 | Layer | Concepts | State |
 |---|---|---|
 | 0 Primitives | Concept, Attribute, Relation, is_a, Ontology, Language | named - defined with layer 1 |
-| 1 Knowledge structure (the grid4d format) | Epic, SubEpic, Repository, Instance, Knowledge, Knowledge Class, Scope (ontology, implementation, story), Document Pattern, Story, Decision, Competence Boundary, Requirement, Test, Issue, Idea, Artifact, Identity, Epic Inheritance, Plugged-in Epic, Knowledge Map (the record of what a story used; its evaluation is a method's), Lineage, Projection, Wiki Projection | named - defined when the format moves; Lineage and Projection defined first, because the transparency core verifies them (AHA-0009); Wiki Projection defined with its landing (AHA-0036); Story, Decision and Competence Boundary defined together, because the decision ask lives in the story and its check builds on both (AHA-0038); Knowledge Map defined with its writer (AHA-0047) |
+| 1 Knowledge structure (the grid4d format) | Epic, SubEpic, Repository, Instance, Knowledge, Knowledge Class, Scope (ontology, implementation, story), Document Pattern, Story, Decision, Competence Boundary, Requirement, Test, Issue, Idea, Artifact, Identity, Epic Inheritance, Plugged-in Epic, Knowledge Map (the record of what a story used; its evaluation is a method's), Artifact Map (the record of what a story changed), Lineage, Projection, Wiki Projection | named - defined when the format moves; Lineage and Projection defined first, because the transparency core verifies them (AHA-0009); Wiki Projection defined with its landing (AHA-0036); Story, Decision and Competence Boundary defined together, because the decision ask lives in the story and its check builds on both (AHA-0038); Knowledge Map defined with its writer (AHA-0047); Artifact Map defined with its writer (AHA-0048) |
 | 2 Trust and boundaries | Trust Zone, Boundary (the safe's concepts - Safe Value through Scan Finding - are the ahabase-safe subepic's vocabulary, [00-ahabase-safe-ontology-index](00-ahabase-safe-ontology-index)) | defined - implementation state per concept (Agent Guard, Output Watch and Scan Finding planned) |
 | 3 Platform | Door, Registry, Plugin, Health Check, Portability, Config | defined - implementation state per concept |
 | Collaboration (basis) | Instance, Sharing, Review, Verdict | Review (with its Verdict) defined, the reading implemented (AHA-0044); Instance and Sharing named - defined with the collaboration stories |
@@ -39,6 +39,7 @@ The skeleton of the whole Epic. Layers 2 and 3 are defined now, because the next
 - [Wiki Projection](ontology-wiki-blueprint) - a projection into a GitHub-wiki mirror: generated, checked, published under the declared account (AHA-0036)
 - [Story](ontology-story-blueprint) - the atomic increment of an Epic's change: requirements, tests, and the decisions asked of the Human
 - [Knowledge Map](ontology-knowledge-map-blueprint) - a story's record of the knowledge it consumed, updated and created: recorded as the work happens, completed from git (AHA-0047)
+- [Artifact Map](ontology-artifact-map-blueprint) - a story's record of the files it changed: its blast radius, derived from its own commits at completion (AHA-0048)
 - [Decision](ontology-decision-blueprint) - one ask to the Human inside a task: a picture, one question, options with their consequences, the dated answer
 - [Competence Boundary](ontology-competence-boundary-blueprint) - the Human decides, software validates, the LLM executes knowledge
 
@@ -92,6 +93,7 @@ flowchart LR
         wiki[wiki]
         story[story]
         knowledge_map[knowledge map]
+        artifact_map[artifact map]
         decision[decision]
         competence_boundary[competence boundary]
     end
@@ -114,6 +116,9 @@ flowchart LR
         ahabase_llm[ahabase-llm]
         ahabase_safe[ahabase-safe]
     end
+    artifact_map -->|part_of| story
+    artifact_map -->|complements| knowledge_map
+    artifact_map -->|bounded_by| trust_zone
     boundary -->|uses| trust_zone
     competence_boundary -->|records| decision
     competence_boundary -->|bounds| story

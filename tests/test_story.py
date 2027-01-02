@@ -225,7 +225,8 @@ def test_complete_tags_merges_and_keeps_the_set_in_window(repo: Path) -> None:
     assert not (repo.parent / "_worktrees" / repo.name / "DEMO-0002").exists()
     # within the window (default 2): the completed set stays reachable in story/
     kept = {p.name for p in (repo / "_grid4d/story").glob("DEMO-0002*")}
-    assert kept == {"DEMO-0002.md", "DEMO-0002-tests.md", "DEMO-0002-knowledge-map.md"}
+    assert kept == {"DEMO-0002.md", "DEMO-0002-tests.md", "DEMO-0002-knowledge-map.md",
+                    "DEMO-0002-artifact-map.md"}
     assert not (repo / "_grid4d/story/history/DEMO-0002.md").exists()
     text = (repo / "_grid4d/story/DEMO-0002.md").read_text(encoding="utf-8")
     assert "**Status:** completed" in text
@@ -281,11 +282,11 @@ def test_beyond_the_window_the_set_archives_never_deletes(repo: Path) -> None:
     story.complete(load(repo), story.create(load(repo), "second story").name)  # DEMO-0003
     # the newest completed set stays in story/
     assert {p.name for p in (repo / "_grid4d/story").glob("DEMO-0003*")} == {
-        "DEMO-0003.md", "DEMO-0003-tests.md", "DEMO-0003-knowledge-map.md"}
+        "DEMO-0003.md", "DEMO-0003-tests.md", "DEMO-0003-knowledge-map.md", "DEMO-0003-artifact-map.md"}
     # the older one moved to history/ (beside the fixture's DEMO-0001)
     history = repo / "_grid4d/story/history"
     assert {p.name for p in history.glob("DEMO-0002*")} == {
-        "DEMO-0002.md", "DEMO-0002-tests.md", "DEMO-0002-knowledge-map.md"}
+        "DEMO-0002.md", "DEMO-0002-tests.md", "DEMO-0002-knowledge-map.md", "DEMO-0002-artifact-map.md"}
     assert {p.name for p in history.glob("DEMO-0001*")}
     # the count reads both places: in-window and archived
     assert story.status(load(repo))[-1] == "completed: 3"

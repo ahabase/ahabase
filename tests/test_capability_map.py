@@ -43,7 +43,7 @@ UNCHANGED = {
         ("provided", "story-lifecycle, story-test-runner"),
     "Validate the tree as the archive will leave it, before completing": ("provided", "story-lifecycle"),
     "Release: the version tag, the hosted release, the push": ("provided", "story-lifecycle"),  # AHA-0046
-    "The artifact map of a completed story": ("missing", "-"),
+    "The artifact map of a completed story": ("provided", "artifact-map"),
     "Git credentials for pushes from the safe": ("provided", "secrets-door"),
     "The pre-push guard: the pinned remote must match the push URL": ("missing", "-"),
     "The session start: status and the recovery pack after a compaction": ("missing", "-"),
