@@ -12,10 +12,13 @@ name the story, the same convention the knowledge map reads), taken one at
 a time in order - a range diff would carry unrelated mainline commits, a
 merge adds nothing, the completion's own mark commit is not the story's
 work. Each file's lines are the sum over those commits; a file the story
-created and then deleted leaves no row, a file it deleted keeps its row
-(the deletion is blast radius). Nothing outside git reaches the map - an
-untracked cache, another session's tree, a regenerated store - so the map
-is the story's blast radius and nothing else. A rename counts as the
+created and whose last change is a deletion leaves no row, a file it
+created again is at the tip and keeps its row, a file that existed before
+the story and that it deleted keeps its row (the deletion is blast radius).
+A name that is not UTF-8 lands with its bytes escaped (``\\xff``).
+Nothing outside git reaches the map - an untracked cache, another
+session's tree, a regenerated store - so the map is the story's blast
+radius and nothing else. A rename counts as the
 deletion of the old path and the creation of the new one.
 
 Implements: implementation-artifact-map-blueprint
@@ -46,7 +49,7 @@ def mark_subject(story: str) -> str:
 def changes(repo: Path, story: str, rev: str = "HEAD") -> dict[str, tuple[int | None, int | None]]:
     """``{path: (added, deleted)}`` over the story's own commits reachable
     from ``rev``; a binary file's counts are None. A file the story
-    created and later deleted is gone."""
+    created and whose last change is a deletion is gone."""
     pattern = _subject_pattern(story)
     mark = mark_subject(story)
     counts: dict[str, tuple[int | None, int | None]] = {}
@@ -60,16 +63,21 @@ def changes(repo: Path, story: str, rev: str = "HEAD") -> dict[str, tuple[int | 
                 counts[path] = (None, None)
             else:
                 counts[path] = (before[0] + int(added), before[1] + int(deleted))
+    # a path is gone when the story created it and its LAST status is a
+    # deletion - created, deleted and created again, it is at the tip
     created: set[str] = set()
+    gone: set[str] = set()
     for commit in _commits(repo, rev, "--name-status"):
         if not commit.taken(pattern, mark):
             continue
         for status, path in zip(commit.body[0::2], commit.body[1::2]):
             if status == "A":
                 created.add(path)
+                gone.discard(path)
             elif status == "D" and path in created:
-                created.discard(path)
-                counts.pop(path, None)
+                gone.add(path)
+    for path in gone:
+        counts.pop(path, None)
     return counts
 
 
@@ -98,7 +106,7 @@ def _commits(repo: Path, rev: str, listing: str) -> list[_Commit]:
     result = subprocess.run(
         ["git", "-C", str(repo), "log", rev, "--reverse", "--no-renames", "--diff-merges=off", "-z",
          listing, "--format=C%H%x09%s"],
-        capture_output=True, text=True, encoding="utf-8")
+        capture_output=True, text=True, encoding="utf-8", errors="backslashreplace")
     if result.returncode != 0:
         raise ArtifactMapError(f"git log failed in {repo}: {result.stderr.strip()[:200]}")
     commits: list[_Commit] = []

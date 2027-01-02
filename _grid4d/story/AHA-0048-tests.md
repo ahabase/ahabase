@@ -19,9 +19,9 @@ tests:
     exit_code: 0
     timeout: 300
 - name: R2_the_net_state_and_the_names_are_exact
-  description: "created then deleted leaves no row, a deletion keeps its row, a rename is a deletion and a creation, a binary file says so, a quoted or header-shaped name lands verbatim; the net-state, binary, NUL and header mutants are killed"
+  description: "created then deleted leaves no row, created again keeps its row, a deletion keeps its row, a rename is a deletion and a creation, a binary file says so, a quoted or header-shaped name lands verbatim, a name that is not UTF-8 lands escaped (Linux); the net-state, binary, NUL, header and decode mutants are killed"
   command: |
-    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_artifact_map.py -k "created_then_deleted or rename_is or binary_file or shaped_like_a_header or binary_counted or every_deletion_dropped or nul_separation_dropped or path_tested_as_header"
+    .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_artifact_map.py -k "created_then_deleted or created_again or rename_is or binary_file or shaped_like_a_header or not_utf8 or binary_counted or every_deletion_dropped or nul_separation_dropped or path_tested_as_header or undecodable_name_crashes"
   expect:
     exit_code: 0
     timeout: 300

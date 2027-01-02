@@ -5,8 +5,9 @@ Artifacts (not a ``.md``) and Knowledge (a ``.md``), each with the lines
 summed over those commits - a commit that names no story, a merge and the
 completion's own mark commit add nothing, nothing outside git reaches the
 map. The net state (R2): a file created then deleted leaves no row, a
-deleted file keeps its row, a rename is a deletion and a creation, a
-binary file says so, a name git would quote lands verbatim. The completion
+deleted file keeps its row, a file created again keeps its row, a rename
+is a deletion and a creation, a binary file says so, a name git would
+quote lands verbatim, a name that is not UTF-8 lands escaped. The completion
 (R3): ``complete`` writes the map into the mark commit, a re-run writes
 nothing. Each guard is pinned by a mutant.
 """
@@ -117,6 +118,41 @@ def test_created_then_deleted_vanishes_deleted_keeps_its_row(wt: Path) -> None:
     assert rows[ALPHA][0] == 0 and rows[ALPHA][1] > 0
 
 
+def test_created_again_keeps_its_row_deleted_again_vanishes(wt: Path) -> None:
+    _write(wt / "src/tmp.py", "t\n")
+    _commit(wt, f"{STORY}(feat): tmp")
+    (wt / "src/tmp.py").unlink()
+    _commit(wt, f"{STORY}(chore): tmp goes")
+    _write(wt / "src/tmp.py", "t\nu\n")
+    _commit(wt, f"{STORY}(feat): tmp is back")
+    # at the tip: the story's work, the lines summed over all three commits
+    assert artifact_map.changes(wt, STORY)["src/tmp.py"] == (3, 1)
+    (wt / "src/tmp.py").unlink()
+    _commit(wt, f"{STORY}(chore): tmp goes again")
+    assert "src/tmp.py" not in artifact_map.changes(wt, STORY)
+
+
+def test_created_again_by_a_rename_round_trip_keeps_its_row(wt: Path) -> None:
+    _write(wt / "src/gen.py", "g\n")
+    _commit(wt, f"{STORY}(feat): gen")
+    (wt / "src/gen.py").rename(wt / "src/mid.py")
+    _commit(wt, f"{STORY}(refactor): gen is mid")
+    (wt / "src/mid.py").rename(wt / "src/gen.py")
+    _commit(wt, f"{STORY}(refactor): mid is gen again")
+    rows = artifact_map.changes(wt, STORY)
+    assert rows["src/gen.py"] == (2, 1)
+    assert "src/mid.py" not in rows
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="only Linux holds a name that is not UTF-8")
+def test_a_name_that_is_not_utf8_lands_escaped(wt: Path) -> None:
+    (wt / "src").mkdir()
+    with open(bytes(wt / "src") + b"/bad\xff.py", "w", encoding="utf-8") as handle:
+        handle.write("b\n")
+    _commit(wt, f"{STORY}(feat): a name that is not UTF-8")
+    assert artifact_map.changes(wt, STORY)["src/bad\\xff.py"] == (1, 0)
+
+
 def test_a_rename_is_a_deletion_and_a_creation(wt: Path) -> None:
     _git(wt, "mv", ALPHA, "_grid4d/ontology/ontology-renamed-blueprint.md")
     _commit(wt, f"{STORY}(refactor): alpha renamed")
@@ -194,7 +230,14 @@ ARTIFACT_MUTANTS = [
      '            if added == "-" or before[0] is None:\n',
      "            if before[0] is None:\n", "binary_file"),
     ("created_then_deleted_kept", "artifact_map.py",
-     "                counts.pop(path, None)\n", "                pass\n", "created_then_deleted"),
+     "        counts.pop(path, None)\n", "        pass\n", "created_then_deleted"),
+    ("created_again_dropped", "artifact_map.py",
+     "                gone.discard(path)\n", "", "created_again"),
+    pytest.param(("undecodable_name_crashes", "artifact_map.py",
+                  ', errors="backslashreplace")', ")", "not_utf8"),
+                 marks=pytest.mark.skipif(sys.platform != "linux",
+                                          reason="only Linux holds a name that is not UTF-8"),
+                 id="undecodable_name_crashes"),
     ("every_deletion_dropped", "artifact_map.py",
      '            elif status == "D" and path in created:\n', '            elif status == "D":\n',
      "created_then_deleted"),

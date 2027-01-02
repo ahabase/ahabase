@@ -16,7 +16,7 @@
 - **Row** - ``- `<path>` (+<added> -<deleted>)``: the file's path in the repository and its lines summed over the story's commits; a binary file reads `(binary)`
 - **Section** - Artifacts or Knowledge, by the file's extension; a section with no row is left out
 - **Story commit** - a commit whose subject names the story (the same convention the knowledge map reads); a merge and the completion's own mark commit are not the story's work
-- **Net state** - a file the story created and then deleted leaves no row; a file it deleted keeps its row; a rename is the deletion of one path and the creation of another
+- **Net state** - a path is judged by its last change: a file the story created and whose last change is a deletion leaves no row; a file it created again is at the tip and keeps its row; a file that existed before the story and that it deleted keeps its row; a rename is the deletion of one path and the creation of another
 
 ## Relations
 
