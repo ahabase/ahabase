@@ -4,17 +4,18 @@
 
 ## Consumed
 
-- [implementation-ahabase-development-capability-map](implementation-ahabase-development-capability-map) (Entry)
-- [ontology-capabilities-index](ontology-capabilities-index) (Entry)
-- [implementation-story-lifecycle-blueprint](implementation-story-lifecycle-blueprint) (Rule)
 - [ontology-knowledge-map-blueprint](ontology-knowledge-map-blueprint) (Rule)
 - [implementation-knowledge-map-blueprint](implementation-knowledge-map-blueprint) (Rule)
-- [00-ahabase-ontology-index](00-ahabase-ontology-index) (Entry)
 - [AHA-0047](AHA-0047) (Entry)
 - [AHA-0047-tests](AHA-0047-tests) (Check)
-- [implementation-ahabase-decision-history](implementation-ahabase-decision-history) (Entry)
 
 ## Updated
+
+- [implementation-ahabase-decision-history](implementation-ahabase-decision-history) (Entry)
+- [implementation-ahabase-development-capability-map](implementation-ahabase-development-capability-map) (Entry)
+- [implementation-story-lifecycle-blueprint](implementation-story-lifecycle-blueprint) (Rule)
+- [00-ahabase-ontology-index](00-ahabase-ontology-index) (Entry)
+- [ontology-capabilities-index](ontology-capabilities-index) (Entry)
 
 ## Created
 
